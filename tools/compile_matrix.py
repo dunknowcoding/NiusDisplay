@@ -1,0 +1,306 @@
+#!/usr/bin/env python3
+"""Compile NiusDisplay across every available toolchain.
+
+This is the honest measure of the word "universal": a target counts as
+supported only when it appears here with a PASS. Run it from the repo root:
+
+    conda run -n embedded python tools/compile_matrix.py            # everything ready
+    conda run -n embedded python tools/compile_matrix.py --group arduino
+    conda run -n embedded python tools/compile_matrix.py --sketch examples/st7789_hello_basic
+
+Toolchains marked "blocked" in tools/toolchains.json are reported as SKIP
+with their reason, never silently omitted.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+CFG = REPO / "tools" / "toolchains.json"
+WORK = REPO / "_work" / "matrix"
+MSYS_BASH = "C:/msys64/usr/bin/bash.exe"
+
+PASS, FAIL, SKIP = "PASS", "FAIL", "SKIP"
+
+# A sketch that exercises exactly the C++ the NiusDisplay facade relies on:
+# abstract base, virtual dispatch, templates, member init lists. If a
+# toolchain cannot build this, it cannot host the library.
+SMOKE_INO = """\
+#include <Arduino.h>
+
+class Surface {
+public:
+  virtual ~Surface() {}
+  virtual void pixel(int x, int y, unsigned int c) = 0;
+  void box(int x, int y, int w, int h, unsigned int c) {
+    for (int j = 0; j < h; j++)
+      for (int i = 0; i < w; i++) pixel(x + i, y + j, c);
+  }
+};
+
+template <typename T> struct Buf { T v; Buf(T a) : v(a) {} T get() const { return v; } };
+
+class Dummy : public Surface {
+  unsigned char acc;
+public:
+  Dummy() : acc(0) {}
+  void pixel(int x, int y, unsigned int c) { acc ^= (unsigned char)(x + y + c); }
+  unsigned char value() const { return acc; }
+};
+
+static Dummy surf;
+static Buf<int> buf(7);
+
+void setup() { surf.box(0, 0, 8, 8, 0xF800); }
+void loop()  { surf.box(1, 1, 2, 2, (unsigned int)(surf.value() + buf.get())); }
+"""
+
+SMOKE_CPP = """\
+class Surface {
+public:
+  virtual ~Surface() {}
+  virtual void pixel(int x, int y, unsigned c) = 0;
+  void box(int x, int y, int w, int h, unsigned c) {
+    for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) pixel(x + i, y + j, c);
+  }
+};
+template <typename T> struct Buf { T v; Buf(T a) : v(a) {} T get() const { return v; } };
+class Dummy : public Surface {
+  unsigned char acc;
+public:
+  Dummy() : acc(0) {}
+  void pixel(int x, int y, unsigned c) { acc ^= (unsigned char)(x + y + c); }
+  unsigned char value() const { return acc; }
+};
+static Dummy d;
+static Buf<int> b(7);
+int main(void) { d.box(0, 0, 4, 4, 0xF800); return d.value() + b.get(); }
+"""
+
+SMOKE_C = """\
+/* C-only path: the same shape via a function-pointer vtable, which is what
+   the NiusDuino shim gives Tier 3 targets that have no C++ compiler.
+ *
+ * ND_REENTRANT exists because of a real 8051 constraint discovered by
+ * compiling: SDCC's default mcs51 calling convention passes arguments in
+ * registers and places locals in a static overlay, so any function called
+ * THROUGH A POINTER with more than a couple of arguments fails with
+ *   "error 92: Functions called via pointers must be 'reentrant'".
+ * Marking the vtable signature __reentrant moves it to a stack frame.
+ * Every vtable entry in the portable core must carry this macro.
+ */
+#if defined(SDCC) || defined(__SDCC)
+#  define ND_REENTRANT __reentrant
+#else
+#  define ND_REENTRANT
+#endif
+
+struct Surface;
+struct SurfaceVt { void (*pixel)(struct Surface *, int, int, unsigned) ND_REENTRANT; };
+struct Surface { const struct SurfaceVt *vt; unsigned char acc; };
+
+static void dummy_pixel(struct Surface *s, int x, int y, unsigned c) ND_REENTRANT {
+  s->acc ^= (unsigned char)(x + y + c);
+}
+static const struct SurfaceVt DUMMY_VT = { dummy_pixel };
+
+static void box(struct Surface *s, int x, int y, int w, int h, unsigned c) {
+  int i, j;
+  for (j = 0; j < h; j++) for (i = 0; i < w; i++) s->vt->pixel(s, x + i, y + j, c);
+}
+
+struct Surface g_surf;
+void nd_smoke(void) { g_surf.vt = &DUMMY_VT; g_surf.acc = 0; box(&g_surf, 0, 0, 4, 4, 0xF800u); }
+"""
+
+
+def load_cfg() -> dict:
+    return json.loads(CFG.read_text(encoding="utf-8"))
+
+
+def run(cmd, cwd=None, timeout=900):
+    """Run a command, returning (ok, combined_output)."""
+    try:
+        p = subprocess.run(
+            cmd, cwd=cwd, capture_output=True, text=True,
+            timeout=timeout, errors="replace",
+        )
+        return p.returncode == 0, (p.stdout or "") + (p.stderr or "")
+    except FileNotFoundError as e:
+        return False, f"executable not found: {e}"
+    except subprocess.TimeoutExpired:
+        return False, f"timed out after {timeout}s"
+
+
+def write(path: Path, text: str) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+# --------------------------------------------------------------------------
+# Groups
+# --------------------------------------------------------------------------
+
+def check_arduino(cfg, sketch: Path | None) -> list[tuple]:
+    a = cfg["arduino"]
+    results = []
+    if sketch is None:
+        sketch_dir = WORK / "smoke_ino" / "smoke_ino"
+        write(sketch_dir / "smoke_ino.ino", SMOKE_INO)
+        sketch = sketch_dir
+
+    for name, spec in a["fqbns"].items():
+        fqbn = spec["fqbn"]
+        t0 = time.time()
+        ok, out = run([a["cli"], "compile", "-b", fqbn, "--warnings", "none",
+                       "--library", str(REPO / "src"), str(sketch)])
+        dt = time.time() - t0
+        results.append((f"arduino/{name}", PASS if ok else FAIL, fqbn,
+                        f"{dt:.1f}s", "" if ok else tail(out)))
+    return results
+
+
+def check_bare(cfg) -> list[tuple]:
+    b = cfg["bare"]
+    results = []
+    d = WORK / "bare"
+    cpp = write(d / "smoke.cpp", SMOKE_CPP)
+    c = write(d / "smoke.c", SMOKE_C)
+
+    def add(key, status, detail, note=""):
+        results.append((f"bare/{key}", status, detail, "", note))
+
+    for key, spec in b.items():
+        if spec.get("status") == "blocked":
+            add(key, SKIP, spec.get("planned_root", "-"), spec.get("blocker", "blocked"))
+            continue
+
+        if key == "sdcc_8051":
+            ok, out = run(["sdcc", "-mmcs51", "-c", str(c)], cwd=d)
+            add(key, PASS if ok else FAIL, "sdcc -mmcs51 (C only)", "" if ok else tail(out))
+
+        elif key == "iar_8051":
+            ok, out = run([spec["cmd"], spec["cxx_flag"], "-I", spec["inc"],
+                           str(cpp), "-o", str(d / "iar.r51")], cwd=d)
+            add(key, PASS if ok else FAIL, "icc8051 --eec++ (C++)", "" if ok else tail(out))
+
+        elif key == "c2000":
+            root = Path(spec["root"])
+            ok, out = run([str(root / spec["cmd"]), spec["target_flag"],
+                           f"--include_path={root / 'include'}", "-c", str(cpp)], cwd=d)
+            add(key, PASS if ok else FAIL, "cl2000 -v28 (C++)", "" if ok else tail(out))
+
+        elif key in ("msp430_gcc", "riscv_gcc"):
+            root = Path(spec["root"])
+            gpp = str(root / spec["cmd"]).replace("gcc.exe", "g++.exe")
+            extra = ["-mmcu=msp430f5529"] if key == "msp430_gcc" else ["-march=rv32imac", "-mabi=ilp32"]
+            ok, out = run([gpp, "-c", "-ffreestanding", "-fno-exceptions", "-fno-rtti",
+                           *extra, str(cpp), "-o", str(d / f"{key}.o")], cwd=d)
+            add(key, PASS if ok else FAIL, f"{Path(gpp).name} (C++)", "" if ok else tail(out))
+
+        elif key == "arm_gcc":
+            gpp = spec["cmd"].replace("gcc.exe", "g++.exe")
+            ok, out = run([gpp, "-c", "-mcpu=cortex-m4", "-mthumb", "-ffreestanding",
+                           "-fno-exceptions", "-fno-rtti", str(cpp),
+                           "-o", str(d / "arm.o")], cwd=d)
+            add(key, PASS if ok else FAIL, "arm-none-eabi-g++ (C++)", "" if ok else tail(out))
+    return results
+
+
+def check_fpga(cfg) -> list[tuple]:
+    f = cfg["fpga"]
+    results = []
+    d = WORK / "fpga"
+    write(d / "nd_smoke.v", (
+        "// Minimal lint target: proves the FPGA flow is wired up.\n"
+        "module nd_smoke(input wire clk, input wire rst_n, output reg sck);\n"
+        "  always @(posedge clk or negedge rst_n)\n"
+        "    if (!rst_n) sck <= 1'b0; else sck <= ~sck;\n"
+        "endmodule\n"
+    ))
+    # Both tools MUST be launched through MSYS2's bash with /ucrt64/bin on PATH.
+    #   verilator : its wrapper is a perl script, and Git Bash's perl has no
+    #               Pod::Usage in @INC, so the wrapper aborts at BEGIN.
+    #   iverilog  : links against MSYS2 ucrt64 DLLs; launched bare it dies with
+    #               0xC0000139 STATUS_ENTRYPOINT_NOT_FOUND before running.
+    def msys(script: str):
+        return run([MSYS_BASH, "-lc",
+                    f"export PATH=/ucrt64/bin:$PATH; cd '{d.as_posix()}' && {script}"])
+
+    ok, out = msys("verilator --lint-only nd_smoke.v")
+    results.append(("fpga/verilator", PASS if ok else FAIL, "--lint-only", "", "" if ok else tail(out)))
+
+    ok, out = msys("iverilog -o nd_smoke.vvp nd_smoke.v")
+    results.append(("fpga/iverilog", PASS if ok else FAIL, "compile", "", "" if ok else tail(out)))
+    return results
+
+
+def check_host(cfg) -> list[tuple]:
+    h = cfg["host"]
+    d = WORK / "host"
+    cpp = write(d / "smoke.cpp", SMOKE_CPP)
+    gpp = h["gcc"]["cmd"].replace("gcc.exe", "g++.exe")
+    ok, out = run([gpp, "-std=c++17", "-Wall", str(cpp), "-o", str(d / "smoke.exe")])
+    return [("host/gcc", PASS if ok else FAIL, "g++ -std=c++17", "", "" if ok else tail(out))]
+
+
+def tail(s: str, n: int = 3) -> str:
+    lines = [l.strip() for l in s.strip().splitlines() if l.strip()]
+    return " | ".join(lines[-n:])[:300]
+
+
+GROUPS = {
+    "host": check_host,
+    "arduino": check_arduino,
+    "bare": check_bare,
+    "fpga": check_fpga,
+}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--group", choices=list(GROUPS) + ["all"], default="all")
+    ap.add_argument("--sketch", type=Path, default=None,
+                    help="Arduino sketch directory to build instead of the smoke sketch")
+    args = ap.parse_args()
+
+    cfg = load_cfg()
+    WORK.mkdir(parents=True, exist_ok=True)
+
+    groups = list(GROUPS) if args.group == "all" else [args.group]
+    rows: list[tuple] = []
+    for g in groups:
+        fn = GROUPS[g]
+        rows += fn(cfg, args.sketch) if g == "arduino" else fn(cfg)
+
+    width = max(len(r[0]) for r in rows) + 2
+    print()
+    print(f"{'TARGET'.ljust(width)}{'RESULT'.ljust(8)}DETAIL")
+    print("-" * (width + 8 + 40))
+    for name, status, detail, dt, note in rows:
+        line = f"{name.ljust(width)}{status.ljust(8)}{detail}"
+        if dt:
+            line += f"  ({dt})"
+        print(line)
+        if note:
+            print(f"{''.ljust(width)}        -> {note}")
+
+    n_pass = sum(1 for r in rows if r[1] == PASS)
+    n_fail = sum(1 for r in rows if r[1] == FAIL)
+    n_skip = sum(1 for r in rows if r[1] == SKIP)
+    print("-" * (width + 8 + 40))
+    print(f"{n_pass} passed, {n_fail} failed, {n_skip} skipped")
+
+    return 1 if n_fail else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,21 @@
+# Normalise to LF in the repository. Source is shared across Windows, MSYS2,
+# and vendor toolchains (SDCC, IAR, cl2000, XC8) whose preprocessors are
+# happier with consistent endings, and mixed endings make golden-trace diffs
+# unreadable.
+* text=auto eol=lf
+
+# Windows-only build scripts keep CRLF so cmd/PowerShell never chokes.
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+*.ps1  text eol=crlf
+
+# Binary assets: never touch.
+*.png  binary
+*.gif  binary
+*.jpg  binary
+*.bin  binary
+*.hex  binary
+*.uf2  binary
+*.elf  binary
+*.r51  binary
+*.rel  binary

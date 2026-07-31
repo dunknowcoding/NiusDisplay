@@ -1,0 +1,116 @@
+# ---------------------------------------------------------------------------
+# NiusDisplay — .gitignore
+#
+# Rule of thumb: the repository contains the library, its examples, its docs
+# and its tests. Anything that is scratch, generated, machine-local, or
+# internal-only stays out.
+# ---------------------------------------------------------------------------
+
+# --- Internal working area -------------------------------------------------
+# All temporary files, build cache, throwaway scripts, and the internal
+# project plan / progress checklist live here. Never committed.
+_work/
+
+# --- Internal-use documents and notes --------------------------------------
+# Design scratch, private notes, and anything explicitly marked internal.
+*.internal.md
+*.private.md
+/notes/
+/private/
+/scratch/
+TODO.local.md
+NOTES.local.md
+
+# --- Build output ----------------------------------------------------------
+build/
+dist/
+out/
+bin/
+obj/
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dll
+*.dylib
+*.elf
+*.bin
+*.hex
+*.uf2
+*.map
+*.lst
+*.lss
+*.su
+*.d
+
+# SDCC / 8051
+*.rel
+*.rst
+*.sym
+*.asm
+*.ihx
+*.lk
+*.mem
+*.omf
+
+# IAR
+Debug/
+Release/
+settings/
+*.dep
+*.ewt
+*.pbi
+*.pbd
+*.r51
+*.dbgdt
+
+# Microchip XC / MPLAB
+*.p1
+*.sdb
+*.cof
+*.cmf
+*.mptags
+.generated_files/
+nbproject/private/
+dist/default/
+
+# TI C2000 / CCS
+*.obj
+*.out
+.launches/
+.settings/
+targetConfigs/
+
+# --- Arduino ---------------------------------------------------------------
+.arduino-cache/
+*.ino.cpp
+
+# --- FPGA / simulation -----------------------------------------------------
+obj_dir/
+*.vcd
+*.fst
+*.vvp
+work/
+*.jou
+*.str
+
+# --- Python / tooling ------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Editors and OS --------------------------------------------------------
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*~
+Thumbs.db
+Desktop.ini
+.DS_Store

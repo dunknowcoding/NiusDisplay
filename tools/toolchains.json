@@ -1,0 +1,118 @@
+{
+  "_comment": [
+    "Single source of truth for every toolchain the compile matrix drives.",
+    "Paths are machine-local; nothing here is installed inside the repo.",
+    "'status' is honest: 'ready' means a smoke build has actually passed,",
+    "'blocked' means the toolchain is not usable yet and why."
+  ],
+  "toolchain_root": "C:/embd_toolchains",
+
+  "host": {
+    "gcc": {
+      "status": "ready",
+      "cmd": "C:/msys64/ucrt64/bin/gcc.exe",
+      "note": "Host builds for unit tests and NiusDispVis."
+    },
+    "msys2_bash": {
+      "status": "ready",
+      "cmd": "C:/msys64/usr/bin/bash.exe",
+      "note": "Use for Verilator. Git Bash perl lacks Pod::Usage and breaks the verilator wrapper."
+    },
+    "conda_env": {
+      "status": "ready",
+      "name": "embedded",
+      "python": "3.12.13",
+      "packages": ["pillow 12.3.0", "numpy 2.5.1", "pyyaml", "jinja2", "pytest"]
+    }
+  },
+
+  "arduino": {
+    "cli": "arduino-cli",
+    "status": "ready",
+    "fqbns": {
+      "avr_uno":        { "fqbn": "arduino:avr:uno",                        "tier": 1, "note": "2KB RAM - exercises DIRECT/PAGE render modes" },
+      "avr_mega":       { "fqbn": "arduino:avr:mega",                       "tier": 1 },
+      "avr_1284":       { "fqbn": "MightyCore:avr:1284",                    "tier": 1, "status": "smoke-passed" },
+      "esp32":          { "fqbn": "esp32:esp32:esp32",                      "tier": 1 },
+      "esp32s3":        { "fqbn": "esp32:esp32:esp32s3",                    "tier": 1 },
+      "esp32c3":        { "fqbn": "esp32:esp32:esp32c3",                    "tier": 1 },
+      "esp8266":        { "fqbn": "esp8266:esp8266:generic",                "tier": 1 },
+      "rp2040":         { "fqbn": "rp2040:rp2040:rpipico",                  "tier": 1 },
+      "rp2350":         { "fqbn": "rp2040:rp2040:rpipico2",                 "tier": 1 },
+      "nrf52_arduinonrf":{ "fqbn": "arduinonrf:nrf52:promicro_nrf52840",    "tier": 1, "note": "the user's own core" },
+      "nrf52_official": { "fqbn": "arduino:mbed_nano:nano33ble",            "tier": 1 },
+      "samd":           { "fqbn": "arduino:samd:mkrzero",                   "tier": 1 },
+      "uno_r4":         { "fqbn": "arduino:renesas_uno:unor4wifi",          "tier": 1 },
+      "stm32":          { "fqbn": "STMicroelectronics:stm32:GenF4",         "tier": 1 },
+      "stm8":           { "fqbn": "STMicroelectronics:stm8:stm8s208",       "tier": 1, "note": "Cosmic compiler - proof Arduino needs no GCC" },
+      "pic32":          { "fqbn": "chipKIT:pic32:mega_pic32",               "tier": 1, "status": "smoke-passed", "note": "core abandoned 2019; tools installed manually, see tools/install_chipkit.md" },
+      "msp430":         { "fqbn": "energia:msp430:MSP-EXP430FR5994LP",      "tier": 1, "status": "smoke-passed", "note": "ships msp430-gcc 4.6.6" },
+      "silabs":         { "fqbn": "SiliconLabs:silabs:bgm220explorerkit",   "tier": 1 }
+    }
+  },
+
+  "bare": {
+    "sdcc_8051": {
+      "status": "ready", "tier": 3,
+      "cmd": "sdcc", "version": "4.5.0", "port": "mcs51",
+      "cxx": false,
+      "note": "No C++ at all. Tier 3 only - NiusDuino C shim + makefile."
+    },
+    "iar_8051": {
+      "status": "ready", "tier": 2,
+      "cmd": "C:/Program Files (x86)/IAR Systems/Embedded Workbench 8.0/8051/bin/icc8051.exe",
+      "inc": "C:/Program Files (x86)/IAR Systems/Embedded Workbench 8.0/8051/inc",
+      "version": "10.20.1.5333",
+      "cxx": true, "cxx_flag": "--eec++",
+      "verified": "Extended EC++ compiled abstract base + virtual dispatch + templates to 93 bytes CODE",
+      "note": "PC-locked license. Enables an 8051 Arduino core."
+    },
+    "c2000": {
+      "status": "ready", "tier": 2,
+      "root": "C:/embd_toolchains/c2000/25.11.1.LTS/ti-cgt-c2000_25.11.1.LTS",
+      "cmd": "bin/cl2000.exe", "version": "25.11.1.LTS",
+      "cxx": true, "target_flag": "-v28",
+      "verified": "compiled abstract base + virtual dispatch + templates to object"
+    },
+    "msp430_gcc": {
+      "status": "ready", "tier": 3,
+      "root": "C:/embd_toolchains/msp430/msp430-gcc-9.3.1.11_win64",
+      "cmd": "bin/msp430-elf-gcc.exe", "version": "9.3.1",
+      "cxx": true,
+      "note": "Modern replacement for the 4.6.6 mspgcc bundled with the Energia core."
+    },
+    "riscv_gcc": {
+      "status": "ready", "tier": 2,
+      "root": "C:/embd_toolchains/riscv/xpack-riscv-none-elf-gcc-15.2.0-1",
+      "cmd": "bin/riscv-none-elf-gcc.exe", "version": "15.2.0",
+      "cxx": true,
+      "note": "For the NEORV32 soft core."
+    },
+    "arm_gcc": {
+      "status": "ready", "tier": 3,
+      "cmd": "C:/msys64/ucrt64/bin/arm-none-eabi-gcc.exe",
+      "cxx": true
+    },
+    "xc8": {
+      "status": "blocked", "tier": 3,
+      "planned_root": "C:/embd_toolchains/pic/xc8/v3.00",
+      "installer": "C:/embd_toolchains/_downloads/xc8-v3.00-full-install-windows-x64-installer.exe",
+      "cxx": false,
+      "blocker": "Installer requires UAC elevation, which cannot be granted non-interactively.",
+      "action": "Run the installer as Administrator, or approve elevation. See tools/install_pic.md."
+    },
+    "xc16": { "status": "blocked", "tier": 3, "cxx": false, "blocker": "not downloaded; same elevation requirement expected" },
+    "xc32": { "status": "blocked", "tier": 1, "cxx": true,  "blocker": "not downloaded; chipKIT already covers PIC32 for Tier 1" }
+  },
+
+  "fpga": {
+    "verilator": {
+      "status": "ready", "version": "5.048",
+      "cmd": "verilator",
+      "invoke": "C:/msys64/usr/bin/bash.exe -lc 'export PATH=/ucrt64/bin:$PATH; verilator ...'",
+      "note": "MUST run under MSYS2 bash - Git Bash perl lacks Pod::Usage."
+    },
+    "iverilog": { "status": "ready", "version": "13.0", "cmd": "C:/msys64/ucrt64/bin/iverilog.exe" },
+    "gtkwave":  { "status": "ready", "version": "3.3.127", "cmd": "C:/msys64/ucrt64/bin/gtkwave.exe" }
+  }
+}
