@@ -271,6 +271,33 @@ def check_fpga(cfg) -> list[tuple]:
     return results
 
 
+def check_tests(cfg) -> list[tuple]:
+    """Build and RUN the host unit tests. Building is not enough: the packed
+    octet path is dead code where CHAR_BIT is 8, so it has to be executed."""
+    gcc = cfg["host"]["gcc"]["cmd"]
+    out_dir = WORK / "tests"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    results = []
+
+    suites = sorted((REPO / "tests").glob("test_*.c"))
+    for src in suites:
+        exe = out_dir / (src.stem + ".exe")
+        ok, out = run([gcc, "-std=c99", "-Wall", "-Wextra", "-Werror",
+                       "-I", str(REPO / "tests"), "-I", str(REPO / "src" / "core"),
+                       str(REPO / "tests" / "nd_test.c"), str(src), "-o", str(exe)])
+        if not ok:
+            results.append((f"tests/{src.stem}", FAIL, "build", "", tail(out)))
+            continue
+        ok, out = run([str(exe)])
+        summary = ""
+        for line in out.splitlines():
+            if line.startswith("TOTAL:"):
+                summary = line.strip()
+        results.append((f"tests/{src.stem}", PASS if ok else FAIL,
+                        summary or "ran", "", "" if ok else tail(out, 6)))
+    return results
+
+
 def check_host(cfg) -> list[tuple]:
     h = cfg["host"]
     d = WORK / "host"
@@ -286,6 +313,7 @@ def tail(s: str, n: int = 3) -> str:
 
 
 GROUPS = {
+    "tests": check_tests,
     "host": check_host,
     "arduino": check_arduino,
     "bare": check_bare,
