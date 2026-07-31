@@ -55,6 +55,15 @@ extern int nd_test_total_run;
 #define ND_ASSERT(cond)                                                       \
     do { if (!(cond)) ND_FAIL("assertion failed: %s", #cond); } while (0)
 
+/* Spelled-out forms. Worth having: at a call site "assert true that this is
+   lit" reads as an intent, where a bare ND_ASSERT of the same expression
+   reads as a condition and is easier to misread when negated. */
+#define ND_ASSERT_TRUE(cond)                                                  \
+    do { if (!(cond)) ND_FAIL("expected true: %s", #cond); } while (0)
+
+#define ND_ASSERT_FALSE(cond)                                                 \
+    do { if (cond) ND_FAIL("expected false: %s", #cond); } while (0)
+
 #define ND_ASSERT_EQ(got, want)                                               \
     do {                                                                      \
         long _g = (long)(got), _w = (long)(want);                             \
@@ -127,5 +136,18 @@ void nd_rec_dump(const nd_recorder *r, FILE *out);
  */
 int nd_rec_match(const nd_recorder *r, const char *golden_text,
                  char *err, size_t errlen);
+
+/*
+ * Like nd_rec_match, but succeeds if the golden appears as a contiguous run
+ * ANYWHERE in the trace rather than being the whole of it.
+ *
+ * This is what init sequences need. Pinning a driver's entire opening would
+ * lock down the gamma table too, so every future tuning change would fail the
+ * test without catching more real bugs. Finding a run lets a test assert the
+ * part that matters -- reset, sleep-out, pixel format, the window offset --
+ * while leaving the rest free to evolve.
+ */
+int nd_rec_find(const nd_recorder *r, const char *golden_text,
+                char *err, size_t errlen);
 
 #endif /* ND_TEST_H */

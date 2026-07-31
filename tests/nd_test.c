@@ -197,3 +197,89 @@ int nd_rec_match(const nd_recorder *r, const char *golden_text,
         i++;
     }
 }
+
+int nd_rec_find(const nd_recorder *r, const char *golden_text,
+                char *err, size_t errlen)
+{
+    nd_rec_entry want[256];
+    size_t n = 0, start;
+    const char *p = golden_text;
+
+    if (r->overflow) {
+        snprintf(err, errlen,
+                 "recorder overflowed at %d entries; raise ND_REC_CAPACITY",
+                 ND_REC_CAPACITY);
+        return -1;
+    }
+
+    /* Parse the golden once, so the scan below is a plain memcmp-style walk. */
+    for (;;) {
+        int kind; unsigned value;
+        const char *next = next_token(p, &kind, &value);
+        if (!next) break;
+        if (n >= sizeof want / sizeof want[0]) {
+            snprintf(err, errlen, "golden too long for nd_rec_find (max %lu)",
+                     (unsigned long)(sizeof want / sizeof want[0]));
+            return -1;
+        }
+        want[n].kind = (unsigned char)kind;
+        want[n].value = (unsigned char)value;
+        n++;
+        p = next;
+    }
+
+    if (n == 0) return 0;               /* an empty golden matches anything */
+
+    if (n > r->count) {
+        snprintf(err, errlen,
+                 "golden has %lu entries but only %lu were recorded",
+                 (unsigned long)n, (unsigned long)r->count);
+        return -1;
+    }
+
+    for (start = 0; start + n <= r->count; start++) {
+        size_t i;
+        for (i = 0; i < n; i++)
+            if (r->entries[start + i].kind != want[i].kind ||
+                r->entries[start + i].value != want[i].value)
+                break;
+        if (i == n) return 0;
+    }
+
+    /*
+     * Not found. Report where the first golden entry DOES occur, if anywhere:
+     * "the sequence starts here but diverges" is a far more useful message
+     * than "absent", and it is usually the actual situation.
+     */
+    {
+        size_t j;
+        for (j = 0; j < r->count; j++) {
+            if (r->entries[j].kind == want[0].kind &&
+                r->entries[j].value == want[0].value) {
+                size_t k = 0;
+                while (k < n && j + k < r->count &&
+                       r->entries[j + k].kind == want[k].kind &&
+                       r->entries[j + k].value == want[k].value) k++;
+                if (j + k < r->count)
+                    snprintf(err, errlen,
+                             "golden not found; closest run starts at entry %lu "
+                             "and diverges after %lu: got %c:%02X, golden %c:%02X",
+                             (unsigned long)j, (unsigned long)k,
+                             kind_tag(r->entries[j + k].kind),
+                             r->entries[j + k].value,
+                             kind_tag(want[k].kind), want[k].value);
+                else
+                    snprintf(err, errlen,
+                             "golden not found; closest run starts at entry %lu "
+                             "but the trace ends after %lu of %lu entries",
+                             (unsigned long)j, (unsigned long)k,
+                             (unsigned long)n);
+                return -1;
+            }
+        }
+    }
+
+    snprintf(err, errlen, "golden not found; first entry %c:%02X never appears",
+             kind_tag(want[0].kind), want[0].value);
+    return -1;
+}

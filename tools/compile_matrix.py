@@ -243,6 +243,90 @@ def check_bare(cfg) -> list[tuple]:
     return results
 
 
+def check_core(cfg) -> list[tuple]:
+    """Compile the real library sources on every bare-metal toolchain.
+
+    The `bare` group proves a toolchain runs at all, using a smoke file. This
+    group proves the toolchain compiles NiusDisplay itself, which is the claim
+    the README actually makes. Kept separate so a broken toolchain and a
+    broken library are distinguishable at a glance.
+    """
+    b = cfg["bare"]
+    results = []
+    d = WORK / "core"
+    d.mkdir(parents=True, exist_ok=True)
+    sources = sorted((REPO / "src" / "core").glob("*.c"))
+    sources += sorted((REPO / "src" / "panels").rglob("*.c"))
+    inc = str(REPO / "src" / "core")
+    panel_incs = [str(d) for d in sorted((REPO / "src" / "panels").glob("*"))
+                  if d.is_dir()]
+
+    if not sources:
+        return [("core/-", SKIP, "no sources yet", "", "")]
+
+    def add(key, status, detail, note=""):
+        results.append((f"core/{key}", status, detail, "", note))
+
+    for key, spec in b.items():
+        if key.startswith("_") or not isinstance(spec, dict):
+            continue
+        if spec.get("status") == "blocked":
+            add(key, SKIP, "-", spec.get("blocker", "blocked"))
+            continue
+
+        failed, label = [], key
+        for src in sources:
+            stem = src.stem
+            if key == "sdcc_8051":
+                args = ["sdcc", "-mmcs51", "-I", inc, *sum((["-I", i] for i in panel_incs), []), "-c", str(src),
+                        "-o", str(d / f"{stem}.rel")]
+                label = "sdcc -mmcs51"
+            elif key == "iar_8051":
+                # The C sources are C99; IAR builds them as C, not EC++.
+                args = [spec["cmd"], "-I", spec["inc"], "-I", inc,
+                        *sum((["-I", i] for i in panel_incs), []),
+                        str(src), "-o", str(d / f"{stem}.r51")]
+                label = "icc8051"
+            elif key == "c2000":
+                root = Path(spec["root"])
+                args = [str(root / spec["cmd"]), spec["target_flag"],
+                        f"--include_path={root / 'include'}",
+                        f"--include_path={inc}",
+                        *[f"--include_path={i}" for i in panel_incs],
+                        "-c", str(src)]
+                label = "cl2000 -v28"
+            elif key in ("msp430_gcc", "riscv_gcc"):
+                root = Path(spec["root"])
+                extra = (["-mmcu=msp430f5529"] if key == "msp430_gcc"
+                         else ["-march=rv32imac", "-mabi=ilp32"])
+                args = [str(root / spec["cmd"]), *extra, "-I", inc, *sum((["-I", i] for i in panel_incs), []), "-c",
+                        str(src), "-o", str(d / f"{stem}.{key}.o")]
+                label = Path(spec["cmd"]).name
+            elif key in ("xc8", "xc16", "xc32"):
+                root = Path(spec["root"])
+                cc = str(root / spec["cmd"])
+                devs = spec.get("devices") or []
+                dev = [f"-mcpu={devs[0]}"] if devs else []
+                args = [cc, *dev, "-I", inc, *sum((["-I", i] for i in panel_incs), []), "-c", str(src),
+                        "-o", str(d / f"{stem}.{key}.o")]
+                label = Path(cc).name
+            elif key == "arm_gcc":
+                args = [spec["cmd"], "-mcpu=cortex-m4", "-mthumb", "-I", inc,
+                        *sum((["-I", i] for i in panel_incs), []),
+                        "-c", str(src), "-o", str(d / f"{stem}.arm.o")]
+                label = "arm-none-eabi-gcc"
+            else:
+                continue
+
+            ok, out = run(args, cwd=d)
+            if not ok:
+                failed.append(f"{stem}: {tail(out)}")
+
+        add(key, PASS if not failed else FAIL,
+            f"{label} x{len(sources)}", "" if not failed else failed[0])
+    return results
+
+
 def check_fpga(cfg) -> list[tuple]:
     f = cfg["fpga"]
     results = []
@@ -283,13 +367,19 @@ def check_tests(cfg) -> list[tuple]:
     # the real nd_bus/nd_panel paths rather than a mock of them.
     support = [str(p) for p in sorted((REPO / "tests").glob("nd_*.c"))]
     core = [str(p) for p in sorted((REPO / "src" / "core").glob("*.c"))]
+    # Panel drivers, so driver suites link against the real driver rather than
+    # a copy of its tables.
+    panels = [str(p) for p in sorted((REPO / "src" / "panels").rglob("*.c"))]
+    incs = ["-I", str(REPO / "tests"), "-I", str(REPO / "src" / "core")]
+    for d in sorted((REPO / "src" / "panels").glob("*")):
+        if d.is_dir():
+            incs += ["-I", str(d)]
 
     suites = sorted((REPO / "tests").glob("test_*.c"))
     for src in suites:
         exe = out_dir / (src.stem + ".exe")
         ok, out = run([gcc, "-std=c99", "-Wall", "-Wextra", "-Werror",
-                       "-I", str(REPO / "tests"), "-I", str(REPO / "src" / "core"),
-                       *support, *core, str(src), "-o", str(exe)])
+                       *incs, *support, *core, *panels, str(src), "-o", str(exe)])
         if not ok:
             results.append((f"tests/{src.stem}", FAIL, "build", "", tail(out)))
             continue
@@ -322,6 +412,7 @@ GROUPS = {
     "host": check_host,
     "arduino": check_arduino,
     "bare": check_bare,
+    "core": check_core,
     "fpga": check_fpga,
 }
 
