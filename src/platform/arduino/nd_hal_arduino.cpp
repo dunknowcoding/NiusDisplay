@@ -19,7 +19,7 @@
 #include <Wire.h>
 
 extern "C" {
-#include "nd_hal.h"
+#include "../../core/nd_hal.h"
 }
 
 /* =====================================================================
@@ -166,7 +166,7 @@ extern "C" nd_result nd_hal_i2c_write(const nd_i2c_cfg *cfg, nd_u8 prefix,
         for (nd_u32 i = 0; i < n; i++)
             Wire.write((uint8_t)ND_OCTET_GET(data, sent + i));
         if (Wire.endTransmission() != 0)
-            return ND_ERR_IO;
+            return ND_ERR_BUS;
 
         sent += n;
     }

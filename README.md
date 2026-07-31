@@ -18,9 +18,16 @@
 
 > ### ⚠️ Project status
 >
-> **P0 — foundation.** The repository layout, licensing, toolchain matrix and test
-> harness are in place and green. **No panel drivers exist yet, so this code draws
-> nothing on any display.** Nothing here is claimed to work on hardware.
+> **P2 — first panel driver.** The portable core, the module database, the
+> Arduino API and the **ST7789** driver are in place, and two examples compile
+> on UNO, ESP32 and RP2040.
+>
+> **No display hardware has been connected to any of this.** The ST7789 driver
+> is `simulation-verified` — its byte stream is diffed against the ST7789V
+> datasheet — and explicitly *not* `hardware-verified`. Other controllers
+> (ST7735, ILI9341, GC9A01, SSD1306, SH1106) are in the module database but
+> have no driver yet, and `begin()` returns `false` for them rather than
+> pretending otherwise.
 >
 > This README documents what has actually been verified, and is updated as each
 > phase lands. It is not a description of an intended future state.
@@ -141,6 +148,16 @@ conda run -n embedded python tools/compile_matrix.py
 RISC‑V GCC · arm‑none‑eabi
 
 **FPGA — 2 verified:** Verilator lint · Icarus Verilog
+
+**Examples — compiled on UNO, ESP32 and RP2040.** The AVR figures matter most,
+because they are what the DIRECT render mode exists to make possible:
+
+| Sketch | Flash (of 32 KB) | RAM (of 2 KB) |
+|---|---|---|
+| `st7789_hello_basic` | 11520 B — 35% | 525 B — 25% |
+| `st7789_hello_adv` | 16318 B — 50% | 994 B — 48% |
+
+A 240×240 colour TFT driven from an UNO with 1.5 KB of RAM still free.
 
 **Not yet available:** Microchip XC8/XC16/XC32 (installer requires elevation);
 STM8 (core 1.0.0 is incompatible with arduino‑cli 1.5.1 — fails on an empty sketch).

@@ -125,7 +125,17 @@
  */
 #if defined(ND_ARCH_AVR)
 #  include <avr/pgmspace.h>
-#  define ND_ROM            PROGMEM
+/*
+ * `const` is part of the macro, not optional. avr-gcc rejects a non-const
+ * PROGMEM object outright:
+ *
+ *   error: variable 'x' must be const in order to be put into read-only
+ *          section by means of '__attribute__((progmem))'
+ *
+ * Folding it in here means a declaration written once as `ND_ROM nd_u8 t[]`
+ * is correct on every target, rather than needing `const` on AVR only.
+ */
+#  define ND_ROM            const PROGMEM
 #  define ND_ROM_U8(p)      ((nd_u8)pgm_read_byte(p))
 #  define ND_ROM_U16(p)     ((nd_u16)pgm_read_word(p))
 #elif defined(ND_CC_XC8)

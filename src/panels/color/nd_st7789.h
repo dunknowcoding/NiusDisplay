@@ -23,7 +23,7 @@
 #ifndef ND_ST7789_H
 #define ND_ST7789_H
 
-#include "nd_panel.h"
+#include "../../core/nd_panel.h"
 
 #ifdef __cplusplus
 extern "C" {

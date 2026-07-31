@@ -168,8 +168,15 @@ def check_arduino(cfg, sketch: Path | None) -> list[tuple]:
             continue
 
         t0 = time.time()
+        # A private build path per target. arduino-cli otherwise shares a
+        # global sketch cache keyed by path hash, so two runs of the matrix --
+        # or a matrix run alongside an IDE build -- race on the same
+        # intermediate files and fail with spurious "No such file or
+        # directory" errors that look like real compile failures.
+        bp = WORK / "build" / f"arduino_{name}"
         ok, out = run([a["cli"], "compile", "-b", fqbn, "--warnings", "none",
-                       "--library", str(REPO / "src"), str(sketch)])
+                       "--library", str(REPO), "--build-path", str(bp),
+                       str(sketch)])
         dt = time.time() - t0
         results.append((f"arduino/{name}", PASS if ok else FAIL, fqbn,
                         f"{dt:.1f}s", "" if ok else tail(out)))
@@ -243,6 +250,51 @@ def check_bare(cfg) -> list[tuple]:
     return results
 
 
+def check_examples(cfg) -> list[tuple]:
+    """Compile every example on a spread of representative boards.
+
+    The `arduino` group proves a core can build a generic C++ sketch. This
+    proves the EXAMPLES a user will actually open still build against the
+    library as it changes, which is the thing that silently rots.
+
+    Boards are a deliberate spread rather than the full matrix: AVR is the
+    tightest target and catches flash and RAM regressions, ESP32 and RP2040
+    catch 32-bit and toolchain differences, and running all 17 per example
+    would make the group too slow to run often.
+    """
+    a = cfg["arduino"]
+    boards = [
+        ("uno",    a["fqbns"]["avr_uno"]["fqbn"]),
+        ("esp32",  a["fqbns"]["esp32"]["fqbn"]),
+        ("rp2040", a["fqbns"]["rp2040"]["fqbn"]),
+    ]
+    results = []
+    examples = sorted(p for p in (REPO / "examples").glob("*") if p.is_dir())
+
+    if not examples:
+        return [("examples/-", SKIP, "none yet", "", "")]
+
+    for ex in examples:
+        for label, fqbn in boards:
+            t0 = time.time()
+            bp = WORK / "build" / f"ex_{ex.name}_{label}"
+            ok, out = run([a["cli"], "compile", "-b", fqbn, "--warnings", "none",
+                           "--library", str(REPO), "--build-path", str(bp),
+                           str(ex)])
+            dt = time.time() - t0
+            # Surface the AVR figures: they are the ones that constrain design.
+            note = ""
+            if ok and label == "uno":
+                for line in out.splitlines():
+                    if "Sketch uses" in line or "Global variables" in line:
+                        note += line.strip().split(" (")[0].replace("Sketch uses ", "flash ") \
+                                             .replace("Global variables use ", "ram ") + "  "
+            results.append((f"examples/{ex.name}@{label}", PASS if ok else FAIL,
+                            fqbn.split(":")[-1], f"{dt:.1f}s",
+                            note.strip() if ok else tail(out)))
+    return results
+
+
 def check_core(cfg) -> list[tuple]:
     """Compile the real library sources on every bare-metal toolchain.
 
@@ -257,9 +309,11 @@ def check_core(cfg) -> list[tuple]:
     d.mkdir(parents=True, exist_ok=True)
     sources = sorted((REPO / "src" / "core").glob("*.c"))
     sources += sorted((REPO / "src" / "panels").rglob("*.c"))
+    sources += sorted((REPO / "src" / "modules").glob("*.c"))
     inc = str(REPO / "src" / "core")
     panel_incs = [str(d) for d in sorted((REPO / "src" / "panels").glob("*"))
                   if d.is_dir()]
+    panel_incs.append(str(REPO / "src" / "modules"))
 
     if not sources:
         return [("core/-", SKIP, "no sources yet", "", "")]
@@ -370,10 +424,12 @@ def check_tests(cfg) -> list[tuple]:
     # Panel drivers, so driver suites link against the real driver rather than
     # a copy of its tables.
     panels = [str(p) for p in sorted((REPO / "src" / "panels").rglob("*.c"))]
+    panels += [str(p) for p in sorted((REPO / "src" / "modules").glob("*.c"))]
     incs = ["-I", str(REPO / "tests"), "-I", str(REPO / "src" / "core")]
     for d in sorted((REPO / "src" / "panels").glob("*")):
         if d.is_dir():
             incs += ["-I", str(d)]
+    incs += ["-I", str(REPO / "src" / "modules")]
 
     suites = sorted((REPO / "tests").glob("test_*.c"))
     for src in suites:
@@ -413,6 +469,7 @@ GROUPS = {
     "arduino": check_arduino,
     "bare": check_bare,
     "core": check_core,
+    "examples": check_examples,
     "fpga": check_fpga,
 }
 
