@@ -51,7 +51,25 @@ extern "C" {
 #define ND_INIT_DELAY       0x80u   /* flag in the argc octet     */
 #define ND_INIT_ARGC_MASK   0x7Fu
 #define ND_INIT_LONG_DELAY  0xFFu   /* delay octet meaning 500 ms */
-#define ND_INIT_END         0xFFu   /* terminator, in place of a command */
+
+/*
+ * Terminator. It lives in the ARGC position, not the command position, and is
+ * therefore written as the two-octet entry ND_INIT_END.
+ *
+ * This is not arbitrary. The sentinel was originally 0xFF in the COMMAND
+ * position, which collided with GC9A01's perfectly legitimate 0xFF register:
+ * its init sequence was truncated at that command, so SLPOUT and DISPON were
+ * never sent and the panel would have stayed dark on real hardware with no
+ * error anywhere. A simulator render caught it.
+ *
+ * In the argc position 0xFF is unambiguous: argc is masked to 0x7F with 0x80
+ * meaning "a delay follows", so 0xFF would otherwise encode 127 arguments AND
+ * a delay, which no controller has or ever will use. Command octets, by
+ * contrast, span the full 0x00..0xFF range on real parts, so no value there is
+ * safe to reserve.
+ */
+#define ND_INIT_END_ARGC    0xFFu
+#define ND_INIT_END         0x00u, ND_INIT_END_ARGC
 
 /* =====================================================================
  * Panel configuration - the per-MODULE facts

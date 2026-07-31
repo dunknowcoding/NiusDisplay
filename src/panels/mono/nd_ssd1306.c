@@ -159,26 +159,56 @@ static nd_result oled_set_sleep(nd_panel *p, nd_u8 on) ND_REENTRANT
 }
 
 /*
- * Push a buffer. Pages are positioned explicitly on every page, for both
- * controllers: SH1106 has no addressing-mode command at all, and doing it the
- * same way on SSD1306 costs three bytes per page while removing a whole class
- * of divergence between the two paths.
+ * Push a buffer.
  *
- * The column offset is where SH1106 support actually lives -- col_start of 2
- * shifts each page past the two memory columns the glass does not show.
+ * THE LAYOUTS DO NOT MATCH, and this is the whole substance of this function.
+ *
+ * nd_gfx packs 1bpp ROW-MAJOR: one bit per pixel, MSB leftmost, each row
+ * padded to whole octets. That is the layout every other format in the
+ * library uses and the one all the drawing code assumes.
+ *
+ * SSD1306 and SH1106 GDDRAM is PAGE-MAJOR: one octet is eight VERTICALLY
+ * stacked pixels of a single column, with bit 0 topmost. Sending the
+ * row-major buffer unchanged produces a display of scattered fragments --
+ * recognisably derived from the intended image, which is what makes it look
+ * like a subtle addressing fault rather than an obvious layout error.
+ *
+ * So each output octet is transposed out of the row-major buffer here, at the
+ * boundary. The alternative -- making nd_gfx emit page format for these
+ * panels -- would push a panel-specific layout up into generic drawing code
+ * and give the surface two incompatible meanings for the same pixel format.
+ *
+ * The transpose is done a chunk at a time into a small stack buffer, never a
+ * second framebuffer: a full-size scratch copy would be another 1024 octets,
+ * which is half of an UNO's RAM on top of the 1024 already committed.
  */
 static nd_result oled_flush(nd_panel *p, const nd_u8 *buf, nd_u32 octets) ND_REENTRANT
 {
     nd_u8 pages = (nd_u8)((p->cfg.height + 7) / 8);
     nd_u8 width = (nd_u8)p->cfg.width;
     nd_u8 col = (nd_u8)p->cfg.col_start;
-    nd_u8 page;
+    nd_u16 row_octets = (nd_u16)((p->cfg.width + 7) / 8);
+    nd_u8 page, bit;
+    nd_u16 x;
     nd_result r;
 
+    /* 32 columns at a time: small enough for an AVR stack frame, large enough
+       that the per-transfer overhead does not dominate. */
+    nd_u8 chunk[32];
+    nd_u8 n;
+
     if (!buf) return ND_ERR_PARAM;
-    if (octets < (nd_u32)pages * (nd_u32)width) {
-        /* A partial buffer means PAGE mode: send only the pages present. */
-        pages = (nd_u8)(octets / width);
+
+    /*
+     * One page is EIGHT rows, so a page costs row_octets * 8 in the row-major
+     * source -- not row_octets. Getting that wrong made a single 128-octet
+     * band look like eight pages and pushed seven pages of whatever followed
+     * the caller's buffer.
+     */
+    {
+        nd_u32 page_octets = (nd_u32)row_octets * 8u;
+        if (octets < (nd_u32)pages * page_octets)
+            pages = (nd_u8)(octets / page_octets);
     }
 
     for (page = 0; page < pages; page++) {
@@ -189,8 +219,28 @@ static nd_result oled_flush(nd_panel *p, const nd_u8 *buf, nd_u32 octets) ND_REE
         r = nd_bus_cmd(p->bus, (nd_u8)(OLED_COLHI_BASE | (col >> 4)));
         if (r != ND_OK) return r;
 
-        r = nd_bus_data(p->bus, &buf[(nd_u32)page * width], width);
-        if (r != ND_OK) return r;
+        x = 0;
+        while (x < width) {
+            n = 0;
+            while (n < sizeof chunk && x < width) {
+                nd_u8 v = 0;
+                for (bit = 0; bit < 8; bit++) {
+                    nd_u16 y = (nd_u16)(page * 8 + bit);
+                    nd_u32 idx;
+                    if (y >= (nd_u16)p->cfg.height) break;
+                    idx = (nd_u32)y * row_octets + (x >> 3);
+                    /* Row-major source is MSB-first across the row; the
+                       destination bit is the row's position within the page. */
+                    if ((ND_OCTET_GET(buf, idx) >> (7 - (x & 7))) & 1u)
+                        v |= (nd_u8)(1u << bit);
+                }
+                ND_OCTET_SET(chunk, n, v);
+                n++;
+                x++;
+            }
+            r = nd_bus_data(p->bus, chunk, n);
+            if (r != ND_OK) return r;
+        }
     }
     return ND_OK;
 }

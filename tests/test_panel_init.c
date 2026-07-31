@@ -102,6 +102,54 @@ ND_TEST(multi_arg_command_keeps_all_args_as_data)
     if (err[0]) ND_FAIL("%s", err);
 }
 
+ND_TEST(command_0xFF_does_not_terminate_the_sequence)
+{
+    /*
+     * Regression. The terminator used to be 0xFF in the COMMAND position,
+     * which collided with GC9A01's legitimate 0xFF register: its init
+     * sequence was truncated there, so SLPOUT and DISPON never went out and
+     * the panel would have stayed dark on hardware with no error anywhere.
+     *
+     * A simulator render caught it -- the byte-trace tests all passed,
+     * because the truncated stream was still a valid stream.
+     *
+     * The terminator now lives in the ARGC position, where 0xFF cannot occur:
+     * argc is masked to 0x7F with 0x80 meaning "delay follows", so 0xFF would
+     * mean 127 arguments plus a delay.
+     */
+    static ND_ROM nd_u8 seq[] = {
+        0xFF, 0x03, 0x60, 0x01, 0x04,   /* the GC9A01 register in question */
+        0x11, 0x00,                     /* SLPOUT - must still be reached  */
+        0x29, 0x00,                     /* DISPON - must still be reached  */
+        ND_INIT_END
+    };
+    char err[256] = {0};
+    setup_spi(PIN_CS);
+    ND_ASSERT_EQ(nd_panel_run_init(&panel, seq), ND_OK);
+    ND_ASSERT_EQ(nd_rec_match(&nd_stub_rec,
+        "C:FF D:60 D:01 D:04 "
+        "C:11 "
+        "C:29", err, sizeof err), 0);
+    if (err[0]) ND_FAIL("%s", err);
+}
+
+ND_TEST(a_0xFF_argument_value_is_not_a_terminator_either)
+{
+    /* Only the ARGC position is reserved; 0xFF as an argument is ordinary
+       data and several gamma tables contain it. */
+    static ND_ROM nd_u8 seq[] = {
+        0x36, 0x02, 0xFF, 0xFF,
+        0x29, 0x00,
+        ND_INIT_END
+    };
+    char err[256] = {0};
+    setup_spi(PIN_CS);
+    ND_ASSERT_EQ(nd_panel_run_init(&panel, seq), ND_OK);
+    ND_ASSERT_EQ(nd_rec_match(&nd_stub_rec,
+        "C:36 D:FF D:FF C:29", err, sizeof err), 0);
+    if (err[0]) ND_FAIL("%s", err);
+}
+
 ND_TEST(empty_sequence_emits_nothing)
 {
     static ND_ROM nd_u8 seq[] = { ND_INIT_END };
@@ -290,6 +338,8 @@ static const nd_test_case CASES[] = {
     ND_CASE(init_emits_commands_args_and_delays_in_order),
     ND_CASE(long_delay_marker_means_500ms),
     ND_CASE(multi_arg_command_keeps_all_args_as_data),
+    ND_CASE(command_0xFF_does_not_terminate_the_sequence),
+    ND_CASE(a_0xFF_argument_value_is_not_a_terminator_either),
     ND_CASE(empty_sequence_emits_nothing),
     ND_CASE(reset_pulse_drives_the_line_high_low_high),
     ND_CASE(reset_pulse_is_a_noop_without_a_reset_pin),

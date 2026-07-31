@@ -19,9 +19,16 @@ nd_result nd_panel_run_init(nd_panel *panel, ND_ROM nd_u8 *seq)
         nd_u8 has_delay;
         nd_result r;
 
-        if (cmd == ND_INIT_END) break;
-
         argc = ND_ROM_U8(&seq[i++]);
+
+        /*
+         * The terminator is checked in the ARGC position, never the command
+         * position. Reserving a command value is not possible: GC9A01 uses
+         * 0xFF as a real register, and truncating there left it dark with no
+         * error. See ND_INIT_END in nd_panel.h.
+         */
+        if (argc == ND_INIT_END_ARGC) break;
+
         has_delay = (nd_u8)(argc & ND_INIT_DELAY);
         argc = (nd_u8)(argc & ND_INIT_ARGC_MASK);
 
