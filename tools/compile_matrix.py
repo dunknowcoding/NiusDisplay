@@ -279,12 +279,17 @@ def check_tests(cfg) -> list[tuple]:
     out_dir.mkdir(parents=True, exist_ok=True)
     results = []
 
+    # Link the whole portable core plus the recording HAL, so suites exercise
+    # the real nd_bus/nd_panel paths rather than a mock of them.
+    support = [str(p) for p in sorted((REPO / "tests").glob("nd_*.c"))]
+    core = [str(p) for p in sorted((REPO / "src" / "core").glob("*.c"))]
+
     suites = sorted((REPO / "tests").glob("test_*.c"))
     for src in suites:
         exe = out_dir / (src.stem + ".exe")
         ok, out = run([gcc, "-std=c99", "-Wall", "-Wextra", "-Werror",
                        "-I", str(REPO / "tests"), "-I", str(REPO / "src" / "core"),
-                       str(REPO / "tests" / "nd_test.c"), str(src), "-o", str(exe)])
+                       *support, *core, str(src), "-o", str(exe)])
         if not ok:
             results.append((f"tests/{src.stem}", FAIL, "build", "", tail(out)))
             continue
