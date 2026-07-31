@@ -200,7 +200,7 @@ one of three honest labels, and they are not interchangeable:
 | Label | Means |
 |---|---|
 | `compile-verified` | builds cleanly on that real toolchain |
-| `simulation-verified` | the emitted byte stream matches a datasheet‑derived golden trace, and the rendered frame was inspected |
+| `simulation-verified` | the emitted byte stream matches a datasheet‑derived golden trace **and** the rendered frame was inspected in [NiusDispVis](../NiusDispVis) |
 | `hardware-verified` | ran on a physical panel |
 
 Simulation validates a **driver against a datasheet**. It cannot validate a datasheet
