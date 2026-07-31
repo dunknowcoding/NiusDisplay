@@ -97,15 +97,33 @@
       "cxx": true
     },
     "xc8": {
-      "status": "blocked", "tier": 3,
-      "planned_root": "C:/embd_toolchains/pic/xc8/v3.00",
-      "installer": "C:/embd_toolchains/_downloads/xc8-v3.00-full-install-windows-x64-installer.exe",
+      "status": "ready", "tier": 3,
+      "root": "C:/embd_toolchains/pic/xc8/v3.00",
+      "cmd": "bin/xc8-cc.exe", "version": "V3.00",
       "cxx": false,
-      "blocker": "Installer requires UAC elevation, which cannot be granted non-interactively.",
-      "action": "Run the installer as Administrator, or approve elevation. See tools/install_pic.md."
+      "devices": ["18F4520", "16F1939"],
+      "verified": "compiled the ND_REENTRANT vtable pattern for PIC18 and PIC16",
+      "note": "No C++ compiler exists for XC8 - Tier 3 only, via the NiusDuino C shim."
     },
-    "xc16": { "status": "blocked", "tier": 3, "cxx": false, "blocker": "not downloaded; same elevation requirement expected" },
-    "xc32": { "status": "blocked", "tier": 1, "cxx": true,  "blocker": "not downloaded; chipKIT already covers PIC32 for Tier 1" }
+    "xc16": {
+      "status": "ready", "tier": 3,
+      "root": "C:/embd_toolchains/pic/xc16/v2.10",
+      "cmd": "bin/xc16-gcc.exe", "version": "v2.10",
+      "cxx": false,
+      "devices": ["33FJ128GP802"],
+      "note": "PIC24 / dsPIC33. C only."
+    },
+    "xc32": {
+      "status": "ready", "tier": 3,
+      "root": "C:/embd_toolchains/pic/xc32/v6.00",
+      "cmd": "bin/xc32-gcc.exe", "version": "v6.00 (GCC 13.2.1)",
+      "cxx": true,
+      "devices": [],
+      "verified": "compiled the vtable pattern in C, and the abstract-base/virtual/template pattern in C++",
+      "note": "PIC32 bare-metal, GCC 13.2.1 - far newer than chipKIT's 2019 pic32-gcc. XC32 v6 UNBUNDLED device support: -mprocessor now also requires -mdfp pointing at a Device Family Pack from microchip.com/packs, none of which ship with the compiler. Device-independent compilation needs neither flag, which is what the matrix uses."
+    },
+
+    "_install_note": "All three Microchip installers need UAC elevation AND '--netservername \"\"'. Omitting netservername makes the unattended install exit 1 with an encrypted errorDump. Pass the whole argument line as a single string so PowerShell does not drop the empty value."
   },
 
   "fpga": {

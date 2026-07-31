@@ -97,21 +97,41 @@ Start-Process 'C:\embd_toolchains\_downloads\ti_cgt_c2000_25.11.1.LTS_windows-x6
   -ArgumentList '--mode','unattended','--prefix','C:\embd_toolchains\c2000\25.11.1.LTS' -Wait
 ```
 
-### Microchip XC8 / XC16 / XC32 — needs Administrator
+### Microchip XC8 / XC16 / XC32 — two gotchas
 
-The installer is downloaded to
-`C:\embd_toolchains\_downloads\xc8-v3.00-full-install-windows-x64-installer.exe`
-but **refuses to run without UAC elevation**, so it cannot be installed from a
-non-interactive session. Run this from an **elevated** PowerShell:
+Both must be satisfied or the install fails:
+
+1. **Elevation is required** — even `--help` refuses to run without it.
+2. **`--netservername ""` is mandatory**, even for a non-network licence.
+   Omit it and the unattended install exits **1** having written only an
+   *encrypted* `<errorDump>` trace, which tells you nothing. Nothing in the
+   output points at the missing flag.
+
+There is also a PowerShell trap: passing the arguments as an **array** silently
+drops the empty `""` value and reintroduces failure 2. Pass the whole argument
+line as a **single string** so the empty value survives.
 
 ```powershell
-Start-Process 'C:\embd_toolchains\_downloads\xc8-v3.00-full-install-windows-x64-installer.exe' `
-  -ArgumentList '--mode','unattended','--unattendedmodeui','none',
-                '--prefix','C:\embd_toolchains\pic\xc8\v3.00','--LicenseType','FreeMode' -Wait -Verb RunAs
+$dl   = 'C:\embd_toolchains\_downloads'
+$jobs = @(
+  @{ exe = "$dl\xc8-v3.00-full-install-windows-x64-installer.exe";   dest = 'C:\embd_toolchains\pic\xc8\v3.00'  },
+  @{ exe = "$dl\xc16-v2.10-full-install-windows64-installer.exe";    dest = 'C:\embd_toolchains\pic\xc16\v2.10' },
+  @{ exe = "$dl\xc32-v6.00-full-install-windows-x64-installer.exe";  dest = 'C:\embd_toolchains\pic\xc32\v6.00' }
+)
+foreach ($j in $jobs) {
+  # NOTE: single string, not an array - see above.
+  $a = '--mode unattended --unattendedmodeui none --netservername "" ' +
+       ('--LicenseType FreeMode --prefix "{0}"' -f $j.dest)
+  Start-Process -FilePath $j.exe -Verb RunAs -Wait -ArgumentList $a
+}
 ```
 
-Then flip `bare.xc8.status` to `"ready"` in [`toolchains.json`](toolchains.json)
-and re-run the matrix.
+Installer sizes: XC8 100 MB, XC16 119 MB, **XC32 1.4 GB**.
+
+XC8 and XC16 have **no C++ compiler at all**, which is why PIC16/18 and
+PIC24/dsPIC33 are Tier 3 (C shim + makefile) rather than Arduino targets.
+XC32 does support C++; chipKIT still provides the Tier 1 Arduino path for
+PIC32, and XC32 is the modern bare-metal toolchain beside it.
 
 ---
 

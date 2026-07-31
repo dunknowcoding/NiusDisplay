@@ -187,6 +187,8 @@ def check_bare(cfg) -> list[tuple]:
         results.append((f"bare/{key}", status, detail, "", note))
 
     for key, spec in b.items():
+        if key.startswith("_") or not isinstance(spec, dict):
+            continue          # documentation entries, not toolchains
         if spec.get("status") == "blocked":
             add(key, SKIP, spec.get("planned_root", "-"), spec.get("blocker", "blocked"))
             continue
@@ -213,6 +215,24 @@ def check_bare(cfg) -> list[tuple]:
             ok, out = run([gpp, "-c", "-ffreestanding", "-fno-exceptions", "-fno-rtti",
                            *extra, str(cpp), "-o", str(d / f"{key}.o")], cwd=d)
             add(key, PASS if ok else FAIL, f"{Path(gpp).name} (C++)", "" if ok else tail(out))
+
+        elif key in ("xc8", "xc16", "xc32"):
+            root = Path(spec["root"])
+            cc = str(root / spec["cmd"])
+            devs = spec.get("devices") or []
+            if devs:
+                # XC8 and XC16 refuse to run without a named part.
+                args = [cc, f"-mcpu={devs[0]}", "-c", str(c),
+                        "-o", str(d / f"{key}.o")]
+                label = f"{Path(cc).name} -mcpu={devs[0]}"
+            else:
+                # XC32 v6 unbundled device support: -mprocessor now also needs
+                # -mdfp and a downloaded pack. Device-independent compilation
+                # needs neither, which is all the matrix requires.
+                args = [cc, "-c", str(c), "-o", str(d / f"{key}.o")]
+                label = f"{Path(cc).name} (device-independent)"
+            ok, out = run(args, cwd=d)
+            add(key, PASS if ok else FAIL, label, "" if ok else tail(out))
 
         elif key == "arm_gcc":
             gpp = spec["cmd"].replace("gcc.exe", "g++.exe")
