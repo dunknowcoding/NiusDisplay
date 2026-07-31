@@ -44,7 +44,10 @@
       "samd":           { "fqbn": "arduino:samd:mkrzero",                   "tier": 1 },
       "uno_r4":         { "fqbn": "arduino:renesas_uno:unor4wifi",          "tier": 1 },
       "stm32":          { "fqbn": "STMicroelectronics:stm32:GenF4",         "tier": 1 },
-      "stm8":           { "fqbn": "STMicroelectronics:stm8:stm8s208",       "tier": 1, "note": "Cosmic compiler - proof Arduino needs no GCC" },
+      "stm8":           { "fqbn": "STMicroelectronics:stm8:Nucleo_8S208RB", "tier": 1,
+                          "status": "incompatible",
+                          "blocker": "STM8 core 1.0.0 (only version published) cannot build under arduino-cli 1.5.1: the CLI emits the preprocessed sketch as '<name>.ino.cpp.merged' and Cosmic cxppstm8 rejects the unknown extension. Fails even on an empty sketch, so it is an upstream incompatibility, not a NiusDisplay issue. Bonus target, not on the required list.",
+                          "note": "Kept in the matrix because its platform.txt is the reference example of an Arduino core driven by a non-GCC proprietary compiler." },
       "pic32":          { "fqbn": "chipKIT:pic32:mega_pic32",               "tier": 1, "status": "smoke-passed", "note": "core abandoned 2019; tools installed manually, see tools/install_chipkit.md" },
       "msp430":         { "fqbn": "energia:msp430:MSP-EXP430FR5994LP",      "tier": 1, "status": "smoke-passed", "note": "ships msp430-gcc 4.6.6" },
       "silabs":         { "fqbn": "SiliconLabs:silabs:bgm220explorerkit",   "tier": 1 }

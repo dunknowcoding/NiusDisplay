@@ -158,6 +158,15 @@ def check_arduino(cfg, sketch: Path | None) -> list[tuple]:
 
     for name, spec in a["fqbns"].items():
         fqbn = spec["fqbn"]
+
+        # An upstream core that cannot build even an empty sketch is reported
+        # as SKIP with its reason, not FAIL: failing on it would mask genuine
+        # NiusDisplay regressions in the same run.
+        if spec.get("status") in ("blocked", "incompatible"):
+            results.append((f"arduino/{name}", SKIP, fqbn, "",
+                            spec.get("blocker", spec["status"])))
+            continue
+
         t0 = time.time()
         ok, out = run([a["cli"], "compile", "-b", fqbn, "--warnings", "none",
                        "--library", str(REPO / "src"), str(sketch)])

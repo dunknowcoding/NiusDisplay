@@ -1,0 +1,216 @@
+<div align="center">
+
+# NiusDisplay
+
+### One display library for every board — colour TFT, OLED, character LCD, LED matrix, e‑paper and touch
+
+[![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![status](https://img.shields.io/badge/status-P0%20foundation-orange)](#project-status)
+[![arduino](https://img.shields.io/badge/Arduino%20targets-17%20compile--verified-success)](#verified-platforms)
+[![baremetal](https://img.shields.io/badge/bare--metal-8051%20%C2%B7%20MSP430%20%C2%B7%20C2000%20%C2%B7%20RISC--V%20%C2%B7%20ARM-success)](#verified-platforms)
+[![hardware](https://img.shields.io/badge/hardware-not%20yet%20verified-lightgrey)](#what-verified-means-here)
+
+*A portable C99 core behind a 12‑function HAL. Arduino is one binding, not the foundation.*
+
+</div>
+
+---
+
+> ### ⚠️ Project status
+>
+> **P0 — foundation.** The repository layout, licensing, toolchain matrix and test
+> harness are in place and green. **No panel drivers exist yet, so this code draws
+> nothing on any display.** Nothing here is claimed to work on hardware.
+>
+> This README documents what has actually been verified, and is updated as each
+> phase lands. It is not a description of an intended future state.
+
+---
+
+## Why another display library
+
+Every incumbent owns one slice, and none spans them:
+
+| Library | Strength | Gap |
+|---|---|---|
+| Adafruit_GFX | portable, ubiquitous | thin controller coverage, slow |
+| TFT_eSPI | fast | ESP‑centric; author now [recommends moving off it](https://github.com/Bodmer/TFT_eSPI/issues/3770) |
+| LovyanGFX | excellent, fast | ESP32 / SAMD / RP2040 only |
+| Arduino_GFX | widest controller list | no touch, e‑paper or LED‑matrix story |
+| U8g2 | owns monochrome | no colour |
+| GxEPD2 | owns e‑paper | e‑paper only |
+
+None of them run on 8051, PIC or a C2000 DSP.
+
+### The real problem is variant chaos, not drawing primitives
+
+Buying a display module is a lottery, and this is what actually costs people evenings:
+
+- ST7735 boards ship as red / green / black "tab" variants with different offsets, and a
+  black‑tab panel [often only works configured as green tab](https://github.com/Bodmer/TFT_eSPI/issues/1113).
+- A module [silkscreened ST7735 turned out to be a GC9106](https://github.com/Bodmer/TFT_eSPI/discussions/1310).
+- `ESP32-2432S028R` "Cheap Yellow Display" ships with [ILI9341, ST7789V *or* ILI9342](https://github.com/esphome/esphome/issues/13338) under one product name.
+- ST7789 needs a different `colstart`/`rowstart` per module, and the common AliExpress
+  240×240 board [has no CS pin at all](https://github.com/Bodmer/TFT_eSPI/issues/1758).
+- SH1106 is 132 columns behind a 128 px window, so SSD1306 code yields a
+  [2‑pixel offset with edge noise](https://github.com/ThingPulse/esp8266-oled-ssd1306/issues/119).
+- MCUFRIEND UNO shields [return bogus IDs like `0xD3D3`](https://github.com/prenticedavid/MCUFRIEND_kbv/issues/132).
+
+So NiusDisplay's headline feature is a **module database keyed by what is printed on the
+PCB**, not a chip list. You name your module; offsets, inversion, colour order and MADCTL
+follow automatically.
+
+---
+
+## Planned API shape
+
+Two tiers, so beginners are not forced through advanced configuration and advanced users
+are not boxed in.
+
+```cpp
+// BASIC — name the module, nothing else
+#include <NiusDisplay.h>
+NiusTFT tft(NIUS_ST7789_240X240_1IN3);      // offsets, invert, BGR, MADCTL all implied
+
+void setup() {
+  tft.begin();
+  tft.fillScreen(NIUS_BLACK);
+  tft.println("Hello");
+}
+```
+
+```cpp
+// ADVANCED — full control, nothing hidden
+NiusBusSPI bus({.sck=18,.mosi=23,.cs=5,.dc=2,.rst=4}, 80'000'000, NIUS_SPI_MODE0, NIUS_DMA);
+NiusPanelST7789 panel(bus, {.w=240,.h=280,.colStart=0,.rowStart=20,.invert=true,.order=NIUS_BGR});
+NiusGfx gfx(panel, NIUS_RENDER_FULL);
+```
+
+One API spans every device class — `NiusTFT`, `NiusOLED`, `NiusEPaper`, `NiusMatrix`,
+`NiusCharLCD`, `NiusSegment` all inherit Arduino's `Print` and share the same drawing
+surface. Even `setBrightness()` is universal: OLED contrast, TFT backlight PWM, MAX7219
+intensity and HT16K33 dimming.
+
+Three render modes serve everything from a 2 KB AVR to an ESP32, behind one drawing API:
+
+| Mode | Buffer | For |
+|---|---|---|
+| `NIUS_RENDER_DIRECT` | none | colour TFT on AVR / 8051 / PIC16 |
+| `NIUS_RENDER_PAGE` | N‑row band, looped | mono OLED on tiny RAM |
+| `NIUS_RENDER_FULL` | full framebuffer | ESP32 / RP2040 / nRF52 / PIC32 |
+
+---
+
+## Platform support model
+
+"Arduino support" is two separable things: the Arduino **API** (just C++ source) and an
+Arduino **core** (`boards.txt` + `platform.txt` + variants + uploader). Arduino Inc.
+publishes no cores for exotic chips — third parties do.
+
+**The Arduino builder has no GCC requirement.** The official STM8 core is driven by
+Cosmic's proprietary compiler and still ships a full `cores/arduino/`. The only real
+blocker is C++, because `.ino` files are compiled as C++ — and that splits the targets
+cleanly.
+
+| Tier | Meaning | Targets |
+|---|---|---|
+| **1** | Arduino IDE, existing core | AVR · ESP32/S2/S3/C3/C6 · ESP8266 · RP2040/RP2350 · SAMD · SAM · nRF52 · STM32 · UNO R4 · mbed · Silicon Labs · PIC32 · MSP430 |
+| **2** | Arduino IDE, core **we author** | 8051 (IAR `--eec++`) · TI C2000 (`cl2000`) · NEORV32 soft core |
+| **3** | Arduino‑*style* C + makefile | 8051 (SDCC) · PIC16/18 (XC8) · PIC24/dsPIC33 (XC16) |
+| **4** | HDL | FPGA IP core, instantiated in Verilog/VHDL |
+
+Tier 3 exists because SDCC, XC8 and XC16 have **no C++ compiler at all** — verified, not
+assumed. Those targets get `NiusDuino`, a pure‑C99 shim so code still reads as a sketch
+with `setup()`/`loop()` and identical NiusDisplay calls.
+
+---
+
+## Verified platforms
+
+Run the matrix yourself — it is the definition of "universal" used here:
+
+```bash
+conda run -n embedded python tools/compile_matrix.py
+```
+
+**Arduino — 17 compile‑verified:** `avr_uno` · `avr_mega` · `avr_1284` · `esp32` ·
+`esp32s3` · `esp32c3` · `esp8266` · `rp2040` · `rp2350` · `nrf52` (ArduinoNRF) ·
+`nrf52` (mbed) · `samd` · `uno_r4` · `stm32` · `pic32` · `msp430` · `silabs`
+
+**Bare metal — 6 compile‑verified:** SDCC 8051 · IAR 8051 · TI C2000 · MSP430‑GCC ·
+RISC‑V GCC · arm‑none‑eabi
+
+**FPGA — 2 verified:** Verilator lint · Icarus Verilog
+
+**Not yet available:** Microchip XC8/XC16/XC32 (installer requires elevation);
+STM8 (core 1.0.0 is incompatible with arduino‑cli 1.5.1 — fails on an empty sketch).
+
+Both are reported as `SKIP` **with their reason** by the matrix, never silently omitted.
+
+### Tier 2 feasibility is proven, not assumed
+
+The boldest claim in the plan — an Arduino core for the 8051 — rests on that compiler
+handling real C++. It does:
+
+```text
+IAR icc8051 --eec++   abstract base + virtual dispatch + templates
+                      →  93 bytes CODE, 8 bytes IDATA
+TI cl2000 -v28        same source  →  object produced
+```
+
+---
+
+## What "verified" means here
+
+**No display hardware is currently connected to any of these boards.** Every claim carries
+one of three honest labels, and they are not interchangeable:
+
+| Label | Means |
+|---|---|
+| `compile-verified` | builds cleanly on that real toolchain |
+| `simulation-verified` | the emitted byte stream matches a datasheet‑derived golden trace, and the rendered frame was inspected |
+| `hardware-verified` | ran on a physical panel |
+
+Simulation validates a **driver against a datasheet**. It cannot validate a datasheet
+against silicon, and it cannot see signal integrity, voltage levels, pull‑ups, drive
+current, power sequencing or backlight wiring — nor the lot‑to‑lot variation of cheap
+clone modules, which is the very chaos the module database exists for.
+
+Expect a round of fixes when real panels arrive. Nothing will be relabelled
+`hardware-verified` until it has actually run on one.
+
+---
+
+## Repository layout
+
+```text
+src/            the only tree Arduino compiles
+  core/         nd_hal.h (porting seam) · bus · panel · gfx · text · canvas · colour · touch
+  panels/       color | mono | epaper | led | char
+  touch/  modules/  ui/  compat/  platform/arduino/
+examples/       <module>_<function>_basic | _adv
+ports/          8051 · PIC · MSP430 · C2000 · bare-metal ARM · RISC-V
+cores/          Tier-2 Arduino board packages we author
+hdl/            FPGA IP + Verilator testbenches
+tools/          toolchain registry, compile matrix, converters
+tests/          host unit tests + golden traces
+```
+
+Toolchains live in `C:\embd_toolchains\`, never inside the repository.
+See [tools/install_toolchains.md](tools/install_toolchains.md) for reproducible setup.
+
+A companion simulator, **NiusDispVis**, renders what a physical panel would have shown by
+modelling the *controller* rather than the framebuffer — so driver and model become two
+independent readings of the same datasheet.
+
+---
+
+## Licence
+
+Apache‑2.0. Drivers are clean‑room implementations written from manufacturer datasheets.
+Projects studied as prior art for real‑world module quirks are credited in [NOTICE](NOTICE);
+no code was taken from any of them.
+
+<div align="center">
+<sub>Built by <b>dunknowcoding</b> · <a href="https://www.youtube.com/@NiusRobotLab">NiusRobotLab</a></sub>
+</div>
