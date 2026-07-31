@@ -44,6 +44,9 @@ extern "C" {
 #include "modules/nd_modules.h"
 #include "panels/color/nd_st7789.h"
 #include "panels/color/nd_st7735.h"
+#include "panels/color/nd_ili9341.h"
+#include "panels/color/nd_gc9a01.h"
+#include "panels/mono/nd_ssd1306.h"
 }
 
 /* Colour names, in the ND_RGB space the core uses. */
@@ -216,6 +219,63 @@ private:
     uint32_t _hz;
     uint8_t *_buf;
     uint32_t _bufOctets;
+};
+
+/*
+ * Monochrome OLED - SSD1306 and SH1106.
+ *
+ * Unlike a colour TFT these controllers have no random access: memory is
+ * organised as pages of 8 vertically stacked pixels, so a buffer is not
+ * optional. NiusOLED carries its own, sized for the largest panel it supports
+ * (128x64 at 1bpp = 1024 octets).
+ *
+ * That is half an UNO's RAM. Targets that cannot spare it should use the
+ * portable C API in ND_RENDER_PAGE mode instead, where one 8-row band is 128
+ * octets -- see docs/API.md.
+ *
+ * Most of these modules are I2C at address 0x3C; a few are 0x3D, and the SPI
+ * variants exist too, so both constructors are provided.
+ */
+class NiusOLED : public NiusSurface {
+public:
+    /* I2C - the common case. */
+    NiusOLED(nd_module_id module, uint8_t addr = 0x3C, int8_t rst = -1,
+             uint32_t hz = 400000UL)
+        : _module(module), _i2c(true), _addr(addr), _cs(-1), _dc(-1),
+          _rst(rst), _hz(hz) { }
+
+    /* SPI. */
+    NiusOLED(nd_module_id module, int8_t cs, int8_t dc, int8_t rst,
+             uint32_t hz = 8000000UL)
+        : _module(module), _i2c(false), _addr(0), _cs(cs), _dc(dc),
+          _rst(rst), _hz(hz) { }
+
+    bool begin();
+
+    /* Panel contrast, 0..255. Named to match the universal surface API. */
+    void setBrightness(uint8_t v) { nd_ssd1306_set_contrast(&_panel, v); }
+    void invert(bool on) {
+        if (_panel.vt && _panel.vt->set_invert) _panel.vt->set_invert(&_panel, on ? 1 : 0);
+    }
+    void sleep(bool on) {
+        if (_panel.vt && _panel.vt->set_sleep) _panel.vt->set_sleep(&_panel, on ? 1 : 0);
+    }
+
+    nd_module_id module() const { return _module; }
+#if ND_MODULE_NAMES
+    const char *moduleName() const { return nd_module_name(_module); }
+#endif
+
+private:
+    nd_module_id _module;
+    bool     _i2c;
+    uint8_t  _addr;
+    int8_t   _cs, _dc, _rst;
+    uint32_t _hz;
+
+    /* 128x64 at 1bpp. Sized for the largest supported panel so a 128x32
+       module simply uses the first half. */
+    uint8_t  _buf[1024];
 };
 
 #endif /* ARDUINO */

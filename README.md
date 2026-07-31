@@ -5,9 +5,10 @@
 ### One display library for every board — colour TFT, OLED, character LCD, LED matrix, e‑paper and touch
 
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![status](https://img.shields.io/badge/status-P0%20foundation-orange)](#project-status)
+[![status](https://img.shields.io/badge/status-P3%20colour%20%2B%20mono-blue)](#project-status)
 [![arduino](https://img.shields.io/badge/Arduino%20targets-17%20compile--verified-success)](#verified-platforms)
-[![baremetal](https://img.shields.io/badge/bare--metal-8051%20%C2%B7%20MSP430%20%C2%B7%20C2000%20%C2%B7%20RISC--V%20%C2%B7%20ARM-success)](#verified-platforms)
+[![baremetal](https://img.shields.io/badge/bare--metal-9%20toolchains-success)](#verified-platforms)
+[![drivers](https://img.shields.io/badge/drivers-6%20controllers-success)](#verified-platforms)
 [![hardware](https://img.shields.io/badge/hardware-not%20yet%20verified-lightgrey)](#what-verified-means-here)
 
 *A portable C99 core behind a 12‑function HAL. Arduino is one binding, not the foundation.*
@@ -18,16 +19,14 @@
 
 > ### ⚠️ Project status
 >
-> **P2 — first panel driver.** The portable core, the module database, the
-> Arduino API and the **ST7789** driver are in place, and two examples compile
-> on UNO, ESP32 and RP2040.
+> **P3 — colour and monochrome.** The portable core, the module database, the
+> Arduino API and six drivers — **ST7789, ST7735, ILI9341, GC9A01** (colour)
+> and **SSD1306, SH1106** (mono) — are in place. Four examples compile on UNO,
+> ESP32 and RP2040.
 >
-> **No display hardware has been connected to any of this.** The ST7789 driver
-> is `simulation-verified` — its byte stream is diffed against the ST7789V
-> datasheet — and explicitly *not* `hardware-verified`. Other controllers
-> (ST7735, ILI9341, GC9A01, SSD1306, SH1106) are in the module database but
-> have no driver yet, and `begin()` returns `false` for them rather than
-> pretending otherwise.
+> **No display hardware has been connected to any of this.** Every driver is
+> `simulation-verified` — its byte stream is diffed against the controller
+> datasheet — and explicitly *not* `hardware-verified`.
 >
 > This README documents what has actually been verified, and is updated as each
 > phase lands. It is not a description of an intended future state.
@@ -69,42 +68,54 @@ follow automatically.
 
 ---
 
-## Planned API shape
+## API shape
 
 Two tiers, so beginners are not forced through advanced configuration and advanced users
-are not boxed in.
+are not boxed in. Full reference: **[docs/API.md](docs/API.md)**.
 
 ```cpp
-// BASIC — name the module, nothing else
+// BASIC — name the module and give it pins. Offsets, inversion, colour
+// order and MADCTL all follow from the module.
 #include <NiusDisplay.h>
-NiusTFT tft(NIUS_ST7789_240X240_1IN3);      // offsets, invert, BGR, MADCTL all implied
+
+//        module                       cs  dc  rst
+NiusTFT tft(ND_MOD_ST7789_240X240_1IN3, 10,  9,   8);
 
 void setup() {
-  tft.begin();
+  if (!tft.begin()) while (1) delay(1000);   // never guesses; check it
   tft.fillScreen(NIUS_BLACK);
+  tft.setCursor(10, 10);
   tft.println("Hello");
 }
 ```
 
 ```cpp
-// ADVANCED — full control, nothing hidden
-NiusBusSPI bus({.sck=18,.mosi=23,.cs=5,.dc=2,.rst=4}, 80'000'000, NIUS_SPI_MODE0, NIUS_DMA);
-NiusPanelST7789 panel(bus, {.w=240,.h=280,.colStart=0,.rowStart=20,.invert=true,.order=NIUS_BGR});
-NiusGfx gfx(panel, NIUS_RENDER_FULL);
+// ADVANCED — supply a framebuffer, then override anything the database set.
+uint8_t *fb = (uint8_t *)malloc(tft.bufferSize());
+if (fb) tft.useBuffer(fb, tft.bufferSize());     // else stays in DIRECT mode
+tft.begin();
+
+nd_panel *p = tft.panel();
+p->cfg.col_start = 0;
+p->cfg.row_start = 20;
+p->cfg.mem_width = 240;      // controller memory — needed for rotation
+p->cfg.mem_height = 320;
+p->cfg.order = ND_ORDER_BGR;
+tft.setRotation(0);          // re-applies MADCTL
 ```
 
-One API spans every device class — `NiusTFT`, `NiusOLED`, `NiusEPaper`, `NiusMatrix`,
-`NiusCharLCD`, `NiusSegment` all inherit Arduino's `Print` and share the same drawing
-surface. Even `setBrightness()` is universal: OLED contrast, TFT backlight PWM, MAX7219
-intensity and HT16K33 dimming.
+`NiusTFT` inherits Arduino's `Print`, so `print()`, `println()`, floats and
+`print(n, HEX)` all work on the display. The same `NiusSurface` base will carry
+`NiusOLED`, `NiusEPaper`, `NiusMatrix`, `NiusCharLCD` and `NiusSegment`, so code
+written against it moves between device classes unchanged.
 
 Three render modes serve everything from a 2 KB AVR to an ESP32, behind one drawing API:
 
 | Mode | Buffer | For |
 |---|---|---|
-| `NIUS_RENDER_DIRECT` | none | colour TFT on AVR / 8051 / PIC16 |
-| `NIUS_RENDER_PAGE` | N‑row band, looped | mono OLED on tiny RAM |
-| `NIUS_RENDER_FULL` | full framebuffer | ESP32 / RP2040 / nRF52 / PIC32 |
+| `ND_RENDER_DIRECT` | none | colour TFT on AVR / 8051 / PIC16 |
+| `ND_RENDER_PAGE` | N‑row band, looped | mono OLED on tiny RAM |
+| `ND_RENDER_FULL` | full framebuffer | ESP32 / RP2040 / nRF52 / PIC32 |
 
 ---
 
@@ -144,8 +155,11 @@ conda run -n embedded python tools/compile_matrix.py
 `esp32s3` · `esp32c3` · `esp8266` · `rp2040` · `rp2350` · `nrf52` (ArduinoNRF) ·
 `nrf52` (mbed) · `samd` · `uno_r4` · `stm32` · `pic32` · `msp430` · `silabs`
 
-**Bare metal — 6 compile‑verified:** SDCC 8051 · IAR 8051 · TI C2000 · MSP430‑GCC ·
-RISC‑V GCC · arm‑none‑eabi
+**Bare metal — 9 compile‑verified:** SDCC 8051 · IAR 8051 · TI C2000 · MSP430‑GCC ·
+RISC‑V GCC · arm‑none‑eabi · XC8 · XC16 · XC32
+
+Every library source is compiled on **all nine**, not just a smoke file — that is the
+`core` group of the matrix.
 
 **FPGA — 2 verified:** Verilator lint · Icarus Verilog
 
@@ -154,15 +168,16 @@ because they are what the DIRECT render mode exists to make possible:
 
 | Sketch | Flash (of 32 KB) | RAM (of 2 KB) |
 |---|---|---|
-| `st7789_hello_basic` | 11520 B — 35% | 525 B — 25% |
-| `st7789_hello_adv` | 16318 B — 50% | 994 B — 48% |
+| `st7789_hello_basic` | 12212 B — 37% | 525 B — 25% |
+| `gc9a01_gauge_basic` | 14954 B — 46% | 715 B — 34% |
+| `st7789_hello_adv` | 17052 B — 52% | 994 B — 48% |
 
-A 240×240 colour TFT driven from an UNO with 1.5 KB of RAM still free.
+A 240×240 colour TFT — and an animated round gauge — driven from an UNO with
+1.3 KB of RAM still free.
 
-**Not yet available:** Microchip XC8/XC16/XC32 (installer requires elevation);
-STM8 (core 1.0.0 is incompatible with arduino‑cli 1.5.1 — fails on an empty sketch).
-
-Both are reported as `SKIP` **with their reason** by the matrix, never silently omitted.
+**Not available:** STM8 — core 1.0.0, the only version published, cannot build even an
+empty sketch under arduino‑cli 1.5.1. It is reported as `SKIP` **with its reason** by the
+matrix, never silently omitted.
 
 ### Tier 2 feasibility is proven, not assumed
 

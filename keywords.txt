@@ -1,0 +1,147 @@
+#######################################
+# Syntax colouring for NiusDisplay
+#
+# Arduino IDE reads this file to colour the editor. Columns are separated by a
+# single TAB, not spaces -- the IDE silently ignores lines that use spaces,
+# which is why this file looks misaligned in some editors.
+#
+# KEYWORD1  classes and types
+# KEYWORD2  methods and functions
+# LITERAL1  constants
+#######################################
+
+#######################################
+# Classes and types (KEYWORD1)
+#######################################
+
+NiusDisplay	KEYWORD1
+NiusSurface	KEYWORD1
+NiusTFT	KEYWORD1
+nd_module_id	KEYWORD1
+nd_panel	KEYWORD1
+nd_panel_cfg	KEYWORD1
+nd_bus	KEYWORD1
+nd_gfx	KEYWORD1
+nd_color	KEYWORD1
+nd_coord	KEYWORD1
+nd_font	KEYWORD1
+nd_result	KEYWORD1
+
+#######################################
+# Methods (KEYWORD2)
+#######################################
+
+begin	KEYWORD2
+ready	KEYWORD2
+width	KEYWORD2
+height	KEYWORD2
+setRotation	KEYWORD2
+getRotation	KEYWORD2
+
+drawPixel	KEYWORD2
+fillScreen	KEYWORD2
+clear	KEYWORD2
+drawLine	KEYWORD2
+drawFastHLine	KEYWORD2
+drawFastVLine	KEYWORD2
+drawRect	KEYWORD2
+fillRect	KEYWORD2
+drawCircle	KEYWORD2
+fillCircle	KEYWORD2
+drawRoundRect	KEYWORD2
+fillRoundRect	KEYWORD2
+drawTriangle	KEYWORD2
+fillTriangle	KEYWORD2
+drawBitmap	KEYWORD2
+
+setClip	KEYWORD2
+clearClip	KEYWORD2
+
+setCursor	KEYWORD2
+getCursorX	KEYWORD2
+getCursorY	KEYWORD2
+setTextColor	KEYWORD2
+setTextSize	KEYWORD2
+setTextWrap	KEYWORD2
+setFont	KEYWORD2
+textWidth	KEYWORD2
+textHeight	KEYWORD2
+
+useBuffer	KEYWORD2
+bufferSize	KEYWORD2
+flush	KEYWORD2
+display	KEYWORD2
+
+setBrightness	KEYWORD2
+sleep	KEYWORD2
+invert	KEYWORD2
+module	KEYWORD2
+moduleName	KEYWORD2
+
+gfx	KEYWORD2
+panel	KEYWORD2
+bus	KEYWORD2
+
+nd_gc9a01_visible	KEYWORD2
+
+#######################################
+# Colours (LITERAL1)
+#######################################
+
+NIUS_BLACK	LITERAL1
+NIUS_WHITE	LITERAL1
+NIUS_RED	LITERAL1
+NIUS_GREEN	LITERAL1
+NIUS_BLUE	LITERAL1
+NIUS_YELLOW	LITERAL1
+NIUS_CYAN	LITERAL1
+NIUS_MAGENTA	LITERAL1
+NIUS_RGB	LITERAL1
+
+#######################################
+# Modules (LITERAL1)
+#######################################
+
+ND_MOD_ST7789_240X320_2IN0	LITERAL1
+ND_MOD_ST7789_240X280_1IN69	LITERAL1
+ND_MOD_ST7789_240X240_1IN3	LITERAL1
+ND_MOD_ST7789_135X240_1IN14	LITERAL1
+ND_MOD_ST7789_170X320_1IN9	LITERAL1
+ND_MOD_ST7735_128X160_GREENTAB	LITERAL1
+ND_MOD_ST7735_128X160_REDTAB	LITERAL1
+ND_MOD_ST7735_128X128_GREENTAB	LITERAL1
+ND_MOD_ST7735_80X160_0IN96	LITERAL1
+ND_MOD_ILI9341_240X320_2IN4	LITERAL1
+ND_MOD_ILI9341_240X320_2IN8	LITERAL1
+ND_MOD_GC9A01_240X240_1IN28	LITERAL1
+ND_MOD_SSD1306_128X64_0IN96	LITERAL1
+ND_MOD_SSD1306_128X32_0IN91	LITERAL1
+ND_MOD_SH1106_128X64_1IN3	LITERAL1
+
+#######################################
+# Enumerations (LITERAL1)
+#######################################
+
+ND_ROT_0	LITERAL1
+ND_ROT_90	LITERAL1
+ND_ROT_180	LITERAL1
+ND_ROT_270	LITERAL1
+
+ND_RENDER_DIRECT	LITERAL1
+ND_RENDER_PAGE	LITERAL1
+ND_RENDER_FULL	LITERAL1
+
+ND_ORDER_RGB	LITERAL1
+ND_ORDER_BGR	LITERAL1
+
+ND_FMT_MONO	LITERAL1
+ND_FMT_GRAY2	LITERAL1
+ND_FMT_GRAY4	LITERAL1
+ND_FMT_GRAY8	LITERAL1
+ND_FMT_RGB332	LITERAL1
+ND_FMT_RGB565	LITERAL1
+ND_FMT_RGB666	LITERAL1
+ND_FMT_RGB888	LITERAL1
+
+ND_PIN_NONE	LITERAL1
+ND_OK	LITERAL1

@@ -8,10 +8,10 @@ MSP430, C2000 and bare-metal ARM. Anything the C++ layer can do, the C layer
 can do; the reverse is not always true, and the escape hatches at the end let
 you reach down when needed.
 
-**Status:** drivers exist for **ST7789** and **ST7735**. Other controllers are
-in the module database but have no driver yet, and `begin()` returns `false`
-for them rather than pretending. Nothing here has been run on physical
-hardware — see [what "verified" means](../README.md#what-verified-means-here).
+**Status:** drivers exist for **ST7789**, **ST7735**, **ILI9341**, **GC9A01**
+(colour, via `NiusTFT`) and **SSD1306** / **SH1106** (monochrome, via
+`NiusOLED`). Nothing here has been run on physical hardware — see
+[what "verified" means](../README.md#what-verified-means-here).
 
 ---
 
@@ -297,15 +297,78 @@ inversion and colour order together.
 | `ND_MOD_ST7735_128X128_GREENTAB` | 1.44″ 128×128 | `2, 3` |
 | `ND_MOD_ST7735_80X160_0IN96` | 0.96″ 80×160 | `26, 1`, inverted |
 
-**In the database, driver not yet written** — `begin()` returns `false`:
-`ND_MOD_ILI9341_240X320_2IN4`, `ND_MOD_ILI9341_240X320_2IN8`,
-`ND_MOD_GC9A01_240X240_1IN28`, `ND_MOD_SSD1306_128X64_0IN96`,
-`ND_MOD_SSD1306_128X32_0IN91`, `ND_MOD_SH1106_128X64_1IN3`.
+**ILI9341** (driver ✅) — 240×320 memory, no offsets, BGR
+
+| Id | Panel |
+|---|---|
+| `ND_MOD_ILI9341_240X320_2IN4` | 2.4″ 240×320 |
+| `ND_MOD_ILI9341_240X320_2IN8` | 2.8″ 240×320 |
+
+**GC9A01** (driver ✅) — 1.28″ round
+
+| Id | Panel |
+|---|---|
+| `ND_MOD_GC9A01_240X240_1IN28` | 240×240 round, inverted, BGR |
+
+The framebuffer is **square**; the glass is a circle of radius 120. Corner
+pixels are accepted and invisible. Use `nd_gc9a01_visible(x, y)` to check a
+point before relying on it — text at a "comfortable" margin like `(30, 30)`
+falls outside the glass.
+
+**Monochrome** (driver ✅) — use `NiusOLED`, not `NiusTFT`
+
+| Id | Panel | Memory | Offset |
+|---|---|---|---|
+| `ND_MOD_SSD1306_128X64_0IN96` | 0.96″ 128×64 | 128×64 | `0, 0` |
+| `ND_MOD_SSD1306_128X32_0IN91` | 0.91″ 128×32 | 128×32 | `0, 0` |
+| `ND_MOD_SH1106_128X64_1IN3` | 1.3″ 128×64 | **132**×64 | **`2, 0`** |
+
+SSD1306 and SH1106 are sold as the same part. If your image sits two pixels
+across with a band of noise down one edge, you have an SH1106 — switch the id.
 
 ### `const char *moduleName() const`
 
 Human-readable name. Compile out with `-DND_MODULE_NAMES=0` to save ~600 bytes
 of flash on very small parts.
+
+---
+
+## `NiusOLED` — monochrome
+
+Same drawing API as `NiusTFT`; different constructor, because these panels are
+usually I2C and always need a buffer.
+
+```cpp
+NiusOLED oled(ND_MOD_SSD1306_128X64_0IN96, 0x3C);   // I2C, addr 0x3C
+// or
+NiusOLED oled(ND_MOD_SSD1306_128X64_0IN96, 10, 9, 8);  // SPI: cs, dc, rst
+
+void setup() {
+  if (!oled.begin()) while (1) delay(1000);
+  oled.setCursor(0, 0);
+  oled.println("Hello");
+  oled.flush();          // nothing reaches the glass until this
+}
+```
+
+| Method | Notes |
+|---|---|
+| `begin()` | Also blanks the panel — OLED RAM powers up with random contents. |
+| `setBrightness(v)` | Contrast, `0`–`255`. |
+| `invert(bool)` · `sleep(bool)` | |
+
+**Two differences from a colour TFT that matter:**
+
+1. **`flush()` is mandatory.** These controllers have no random access, so all
+   drawing goes to a buffer and is pushed page by page.
+2. **The buffer is 1024 octets and lives inside the object.** On an UNO that is
+   half the RAM, and the IDE will warn about it. To get that RAM back, use the
+   portable C API in `ND_RENDER_PAGE` mode — one 8-row band is 128 octets.
+
+Rotation is **flip-only**: these controllers can mirror but not transpose, so
+90° and 270° are not achievable and are treated as 0° and 180°. The reported
+`width()`/`height()` do not swap, rather than claiming a size the hardware
+cannot produce.
 
 ---
 
