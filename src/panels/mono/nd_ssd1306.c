@@ -105,10 +105,21 @@ static ND_ROM nd_u8 SH1106_INIT[] = {
  * memory is organised as pages of 8 vertically-stacked pixels. So set_window
  * only records the request, and flush() does the real work page by page.
  */
+/*
+ * The y is remembered because flush() cannot work without it.
+ *
+ * In page mode nd_gfx hands over one band at a time with no coordinates
+ * attached, so this is the only place the panel learns which eight rows the
+ * next buffer covers. `y` is a pixel row and the controller addresses pages of
+ * eight, so the page is y/8 -- a band that does not start on a page boundary
+ * cannot be expressed by this hardware at all, and is rounded down rather than
+ * silently shifting the image.
+ */
 static nd_result oled_set_window(nd_panel *p, nd_coord x, nd_coord y,
                                  nd_coord w, nd_coord h) ND_REENTRANT
 {
-    ND_UNUSED(p); ND_UNUSED(x); ND_UNUSED(y); ND_UNUSED(w); ND_UNUSED(h);
+    ND_UNUSED(x); ND_UNUSED(w); ND_UNUSED(h);
+    p->pending_page = (nd_u8)((y >= 0 ? y : 0) >> 3);
     return ND_OK;
 }
 
@@ -192,9 +203,21 @@ static nd_result oled_flush(nd_panel *p, const nd_u8 *buf, nd_u32 octets) ND_REE
     nd_u16 x;
     nd_result r;
 
-    /* 32 columns at a time: small enough for an AVR stack frame, large enough
-       that the per-transfer overhead does not dominate. */
-    nd_u8 chunk[32];
+    /*
+     * 16 columns at a time, which is a TRANSACTION-OVERHEAD budget.
+     *
+     * Every I2C transaction costs an address octet, a control octet and the
+     * START/STOP framing before any pixel moves, so writing one octet per
+     * transaction spends more than half the bus on overhead. Sixteen brings
+     * that under 15% while keeping the buffer small enough for an AVR frame.
+     *
+     * It is deliberately NOT a stack economy on the 8051: SDCC cannot place an
+     * array in a reentrant function's stack frame and puts this one in xdata,
+     * so its size does not move the stack pointer at all. Measured -- halving
+     * it from 32 changed the peak SP by zero. What does bound the 8051 here is
+     * CALL DEPTH; see ports/8051-sdcc/README.md.
+     */
+    nd_u8 chunk[16];
     nd_u8 n;
 
     if (!buf) return ND_ERR_PARAM;
@@ -206,33 +229,59 @@ static nd_result oled_flush(nd_panel *p, const nd_u8 *buf, nd_u32 octets) ND_REE
      * the caller's buffer.
      */
     {
-        nd_u32 page_octets = (nd_u32)row_octets * 8u;
+        /* 16-bit for the same reason as the inner loop: a page is at most a
+           few hundred octets, and 32-bit arithmetic here pulls in __mullong
+           and __divulong for a comparison that never needs them. */
+        nd_u16 page_octets = (nd_u16)(row_octets * 8u);
         if (octets < (nd_u32)pages * page_octets)
             pages = (nd_u8)(octets / page_octets);
     }
 
     for (page = 0; page < pages; page++) {
-        r = nd_bus_cmd(p->bus, (nd_u8)(OLED_PAGEADDR_BASE | page));
+        /* `page` indexes the BUFFER; the controller page is offset by whichever
+           band set_window last named, which is how a one-page buffer reaches
+           rows 32..39 instead of always the top of the screen. */
+        nd_u8 dest = (nd_u8)((p->pending_page + page) & 7u);
+
+        r = nd_bus_cmd(p->bus, (nd_u8)(OLED_PAGEADDR_BASE | dest));
         if (r != ND_OK) return r;
         r = nd_bus_cmd(p->bus, (nd_u8)(OLED_COLLO_BASE | (col & 0x0Fu)));
         if (r != ND_OK) return r;
         r = nd_bus_cmd(p->bus, (nd_u8)(OLED_COLHI_BASE | (col >> 4)));
         if (r != ND_OK) return r;
 
+        /*
+         * The row offset is stepped, not multiplied.
+         *
+         * `(nd_u32)y * row_octets` reads naturally and costs a call to SDCC's
+         * __mullong for EVERY BIT OF EVERY COLUMN -- eight 32-bit multiplies
+         * per output octet, on a part with an 8-bit ALU and no multiplier
+         * worth the name. It also drags the whole long-arithmetic helper set
+         * into a build that otherwise needs none of it.
+         *
+         * The values never justified it: y tops out at the panel height and
+         * row_octets at width/8, so the largest product any panel in this
+         * library can produce is a few thousand. 16 bits is enough, and since
+         * consecutive rows differ by exactly row_octets, stepping an
+         * accumulator removes the multiply from the inner loop entirely.
+         */
+        nd_u16 page_base = (nd_u16)((nd_u16)page * 8u * row_octets);
+
         x = 0;
         while (x < width) {
             n = 0;
             while (n < sizeof chunk && x < width) {
                 nd_u8 v = 0;
+                nd_u16 idx = (nd_u16)(page_base + (x >> 3));
+                nd_u16 y = (nd_u16)(page * 8);
                 for (bit = 0; bit < 8; bit++) {
-                    nd_u16 y = (nd_u16)(page * 8 + bit);
-                    nd_u32 idx;
                     if (y >= (nd_u16)p->cfg.height) break;
-                    idx = (nd_u32)y * row_octets + (x >> 3);
                     /* Row-major source is MSB-first across the row; the
                        destination bit is the row's position within the page. */
                     if ((ND_OCTET_GET(buf, idx) >> (7 - (x & 7))) & 1u)
                         v |= (nd_u8)(1u << bit);
+                    idx = (nd_u16)(idx + row_octets);
+                    y++;
                 }
                 ND_OCTET_SET(chunk, n, v);
                 n++;
@@ -251,6 +300,9 @@ static nd_result oled_init(nd_panel *p) ND_REENTRANT
 
     nd_bus_reset_pulse(p->bus);
 
+    /* SSD1306 and SH1106 take command arguments as COMMANDS, not data. */
+    p->init_args_are_cmds = 1;
+
     r = nd_panel_run_init(p, p->init_seq);
     if (r != ND_OK) return r;
 
@@ -258,10 +310,10 @@ static nd_result oled_init(nd_panel *p) ND_REENTRANT
        rather than baked into the sequence: 0x12 for a 64-row panel and 0x02
        for a 32-row one, and getting it wrong gives doubled or missing rows. */
     r = nd_bus_cmd(p->bus, OLED_SETMULTIPLEX);       if (r != ND_OK) return r;
-    r = nd_bus_data_u8(p->bus, (nd_u8)(p->cfg.height - 1)); if (r != ND_OK) return r;
+    r = nd_bus_cmd(p->bus, (nd_u8)(p->cfg.height - 1)); if (r != ND_OK) return r;
 
     r = nd_bus_cmd(p->bus, OLED_SETCOMPINS);         if (r != ND_OK) return r;
-    r = nd_bus_data_u8(p->bus, (nd_u8)(p->cfg.height > 32 ? 0x12 : 0x02));
+    r = nd_bus_cmd(p->bus, (nd_u8)(p->cfg.height > 32 ? 0x12 : 0x02));
     if (r != ND_OK) return r;
 
     r = nd_ssd1306_set_contrast(p, 0xCF);            if (r != ND_OK) return r;
@@ -288,7 +340,10 @@ nd_result nd_ssd1306_set_contrast(nd_panel *panel, nd_u8 contrast)
     if (!panel || !panel->bus) return ND_ERR_PARAM;
     r = nd_bus_cmd(panel->bus, OLED_SETCONTRAST);
     if (r != ND_OK) return r;
-    return nd_bus_data_u8(panel->bus, contrast);
+    /* The contrast value is an ARGUMENT, and on this part arguments are
+       commands. Sent as data it lands in display RAM as eight stray pixels
+       and the contrast never changes. */
+    return nd_bus_cmd(panel->bus, contrast);
 }
 
 nd_result nd_ssd1306_init(nd_panel *panel, nd_bus *bus, const nd_panel_cfg *cfg)

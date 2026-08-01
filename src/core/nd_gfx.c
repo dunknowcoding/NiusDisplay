@@ -567,9 +567,25 @@ nd_result nd_gfx_flush(nd_gfx *g)
              (nd_u32)(g->mode == ND_RENDER_PAGE ? g->page_h : g->height);
 
     if (p->vt->flush) {
-        /* Page-addressed devices (OLED, e-paper, LED matrix) take the whole
-           buffer; they have no random access to write a sub-rectangle. */
-        nd_result r = p->vt->flush(p, g->buf, octets);
+        /*
+         * Page-addressed devices (OLED, e-paper, LED matrix) take the whole
+         * buffer; they have no random access to write a sub-rectangle.
+         *
+         * set_window still has to be called first, and in PAGE mode it is the
+         * ONLY thing that says WHICH band this buffer is. Without it a panel
+         * flushing a one-page buffer has no way to know it is looking at rows
+         * 32..39 rather than 0..7, and the honest thing for it to assume is
+         * the top of the screen -- so all eight bands land on page 0 and the
+         * display shows the first eighth of the image with everything else
+         * black. That looks like a broken panel, not a missing argument.
+         */
+        nd_result r = p->vt->set_window(p, 0,
+                          g->mode == ND_RENDER_PAGE ? g->page_y : 0,
+                          g->width,
+                          g->mode == ND_RENDER_PAGE ? g->page_h : g->height);
+        if (r != ND_OK) return r;
+
+        r = p->vt->flush(p, g->buf, octets);
         g->dirty_valid = ND_FALSE;
         return r;
     }

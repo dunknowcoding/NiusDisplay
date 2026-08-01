@@ -43,7 +43,9 @@ nd_result nd_panel_run_init(nd_panel *panel, ND_ROM nd_u8 *seq)
          * this library refuses to assume it has.
          */
         while (argc--) {
-            r = nd_bus_data_u8(panel->bus, ND_ROM_U8(&seq[i++]));
+            nd_u8 arg = ND_ROM_U8(&seq[i++]);
+            r = panel->init_args_are_cmds ? nd_bus_cmd(panel->bus, arg)
+                                          : nd_bus_data_u8(panel->bus, arg);
             if (r != ND_OK) return r;
         }
 
@@ -61,6 +63,14 @@ void nd_panel_apply_size(nd_panel *panel)
     panel->w = panel->cfg.width;
     panel->h = panel->cfg.height;
     panel->rotation = ND_ROT_0;
+    /*
+     * Default to the ST77xx convention, since every driver calls this before
+     * its own init. A panel struct is often a bare static or stack local with
+     * no memset, so leaving this field untouched would let stack garbage
+     * decide how arguments are sent -- intermittently, and differently per
+     * build.
+     */
+    panel->init_args_are_cmds = 0;
 }
 
 void nd_panel_offsets(const nd_panel *panel, nd_coord *col, nd_coord *row)

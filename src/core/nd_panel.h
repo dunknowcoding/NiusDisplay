@@ -152,6 +152,30 @@ struct nd_panel {
 
     ND_ROM nd_u8      *init_seq;    /* walked by nd_panel_run_init */
 
+    /*
+     * HOW THIS CONTROLLER WANTS COMMAND ARGUMENTS SENT, which is not the same
+     * answer for every part and is not something the sequence table can say.
+     *
+     * ST77xx, ILI9341 and their relatives take parameters as DATA: D/C rises
+     * for the argument octets. The SSD1306 and SH1106 take them as COMMANDS --
+     * D/C stays low, and over I2C they travel behind the 0x00 control octet
+     * rather than 0x40.
+     *
+     * Sending an SSD1306 argument as data does not fail; it writes the octet
+     * into display RAM and leaves the setting at its reset value. `D5 80`
+     * becomes "put 0x80 on the screen" and the clock divider is never set. The
+     * panel lights up and looks approximately right, which is why this is
+     * worth a field rather than a comment.
+     */
+    nd_u8              init_args_are_cmds;
+
+    /*
+     * First controller page the next flush() should write, set by set_window.
+     * Page-addressed panels only; random-access panels carry the position in
+     * the window command itself.
+     */
+    nd_u8              pending_page;
+
     nd_u8              rotation;
     nd_coord           w;           /* current, after rotation */
     nd_coord           h;

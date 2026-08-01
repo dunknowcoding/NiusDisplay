@@ -56,7 +56,7 @@ ND_TEST(ssd1306_enables_its_charge_pump)
     wire_up();
     nd_ssd1306_cfg_128x64(&cfg);
     nd_ssd1306_init(&panel, &bus, &cfg);
-    ND_ASSERT_EQ(nd_rec_find(&nd_stub_rec, "C:8D D:14", err, sizeof err), 0);
+    ND_ASSERT_EQ(nd_rec_find(&nd_stub_rec, "C:8D C:14", err, sizeof err), 0);
     if (err[0]) ND_FAIL("%s", err);
 }
 
@@ -70,7 +70,7 @@ ND_TEST(sh1106_uses_dcdc_instead_of_a_charge_pump)
     nd_sh1106_cfg_128x64(&cfg);
     nd_ssd1306_init(&panel, &bus, &cfg);
 
-    ND_ASSERT_EQ(nd_rec_find(&nd_stub_rec, "C:AD D:8B", err, sizeof err), 0);
+    ND_ASSERT_EQ(nd_rec_find(&nd_stub_rec, "C:AD C:8B", err, sizeof err), 0);
     if (err[0]) ND_FAIL("%s", err);
 
     /* And the SSD1306 charge pump must be absent. */
@@ -121,20 +121,26 @@ ND_TEST(multiplex_and_compins_follow_the_panel_height)
      * needs 0x3F and 0x12. Using the 64-row values on a 32-row panel gives
      * doubled rows, which is why these come from cfg rather than the sequence.
      */
+    /*
+     * Both octets are COMMANDS. On this controller a command's argument also
+     * travels with D/C low -- sent as data it is written into display RAM and
+     * the multiplex ratio keeps its reset value, so a 32-row panel shows
+     * doubled rows and eight stray pixels rather than failing.
+     */
     nd_panel_cfg cfg;
     char err[256] = {0};
 
     wire_up();
     nd_ssd1306_cfg_128x64(&cfg);
     nd_ssd1306_init(&panel, &bus, &cfg);
-    ND_ASSERT_EQ(nd_rec_find(&nd_stub_rec, "C:A8 D:3F", err, sizeof err), 0);
-    ND_ASSERT_EQ(nd_rec_find(&nd_stub_rec, "C:DA D:12", err, sizeof err), 0);
+    ND_ASSERT_EQ(nd_rec_find(&nd_stub_rec, "C:A8 C:3F", err, sizeof err), 0);
+    ND_ASSERT_EQ(nd_rec_find(&nd_stub_rec, "C:DA C:12", err, sizeof err), 0);
 
     wire_up();
     nd_ssd1306_cfg_128x32(&cfg);
     nd_ssd1306_init(&panel, &bus, &cfg);
-    ND_ASSERT_EQ(nd_rec_find(&nd_stub_rec, "C:A8 D:1F", err, sizeof err), 0);
-    ND_ASSERT_EQ(nd_rec_find(&nd_stub_rec, "C:DA D:02", err, sizeof err), 0);
+    ND_ASSERT_EQ(nd_rec_find(&nd_stub_rec, "C:A8 C:1F", err, sizeof err), 0);
+    ND_ASSERT_EQ(nd_rec_find(&nd_stub_rec, "C:DA C:02", err, sizeof err), 0);
 }
 
 ND_TEST(a_32_row_panel_flushes_four_pages)
@@ -211,7 +217,7 @@ ND_TEST(contrast_is_settable)
     char err[256] = {0};
     bring_up(nd_ssd1306_cfg_128x64);
     ND_ASSERT_EQ(nd_ssd1306_set_contrast(&panel, 0x7F), ND_OK);
-    ND_ASSERT_EQ(nd_rec_match(&nd_stub_rec, "C:81 D:7F", err, sizeof err), 0);
+    ND_ASSERT_EQ(nd_rec_match(&nd_stub_rec, "C:81 C:7F", err, sizeof err), 0);
     if (err[0]) ND_FAIL("%s", err);
 }
 

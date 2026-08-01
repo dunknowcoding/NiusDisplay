@@ -43,12 +43,46 @@ void nd_hal_gpio_config(nd_pin pin, nd_pin_mode mode)
     if (mode != ND_PIN_OUTPUT) nd_hal_gpio_write(pin, ND_HIGH);
 }
 
+/*
+ * SOFTWARE SHADOW OF THE PORT LATCHES. This is not an optimisation; without it
+ * the I2C driver above is broken on real silicon.
+ *
+ * `P1 |= mask` looks like a read-modify-write of the latch, and if SDCC
+ * emitted `ORL P1, #mask` it would be one -- the 8051's RMW instructions read
+ * the latch precisely so this works. But with a runtime mask SDCC emits:
+ *
+ *      MOV  A, _P1        <- reads the PINS
+ *      ORL  A, R7
+ *      MOV  _P1, A        <- writes the LATCH
+ *
+ * and that first instruction reads the pin state. Any line an external device
+ * is currently holding low gets read as 0 and written straight back into the
+ * latch, so the CPU starts driving low a pin it only meant to leave released.
+ *
+ * On I2C that is fatal and it happens every single transaction: the display
+ * pulls SDA low to acknowledge, and the very next `P1 |= scl_mask` latches SDA
+ * low too. The master then drives SDA against the slave, the next released-high
+ * looks like a STOP, and framing collapses. Found in simulation, where one
+ * write to P1 produced edges on two pins in the same cycle -- but the hardware
+ * would do exactly the same thing, silently.
+ *
+ * Keeping the intended latch state in RAM and writing the whole port makes the
+ * pins depend only on what this driver asked for. Two bytes of RAM.
+ */
+static nd_u8 g_p1_latch = 0xFF;     /* reset state: all high, all released */
+static nd_u8 g_p2_latch = 0xFF;
+
 void nd_hal_gpio_write(nd_pin pin, nd_u8 level)
 {
 #ifdef __SDCC
     nd_u8 mask = (nd_u8)(1u << BIT_OF(pin));
-    if (PORT_OF(pin) == 0) { if (level) P1 |= mask; else P1 &= (nd_u8)~mask; }
-    else                   { if (level) P2 |= mask; else P2 &= (nd_u8)~mask; }
+    if (PORT_OF(pin) == 0) {
+        if (level) g_p1_latch |= mask; else g_p1_latch &= (nd_u8)~mask;
+        P1 = g_p1_latch;
+    } else {
+        if (level) g_p2_latch |= mask; else g_p2_latch &= (nd_u8)~mask;
+        P2 = g_p2_latch;
+    }
 #else
     (void)pin; (void)level;
 #endif
@@ -183,20 +217,198 @@ nd_result nd_hal_spi_transfer(const nd_spi_cfg *cfg, const nd_u8 *tx,
     return ND_OK;
 }
 
-/* --- I2C and parallel: not wired on this board ------------------------- */
+/* --- I2C: bit-banged, open-drain ---------------------------------------- */
 /*
- * Returning ND_ERR_UNSUPPORTED rather than silently succeeding is what lets a
- * caller discover at begin() that this port cannot drive an I2C panel, rather
- * than watching a blank display and suspecting the wiring.
+ * The 8051 has no I2C peripheral, and the SSD1306 OLED -- overwhelmingly the
+ * display these boards are paired with -- is an I2C part far more often than
+ * SPI. So this is bit-banged, and the quasi-bidirectional port turns out to
+ * be exactly the right shape for it.
+ *
+ * I2C IS OPEN-DRAIN: a master never drives a line high. It pulls low, or it
+ * RELEASES and lets the pull-up do the rest. On a classic 8051 that is free --
+ * writing 1 to a port bit turns on a weak pull-up and leaves the pin readable,
+ * which is electrically what "release" means. Driving high actively would
+ * fight the slave during ACK and, on a real board, could damage both parts.
+ *
+ * That is why these two helpers exist instead of nd_hal_gpio_write(pin, 1/0).
+ * The write path is identical on this chip, but naming it release/pull keeps
+ * the open-drain contract visible to anyone porting this to a part that DOES
+ * have a direction register -- there, "release" must mean switching to input,
+ * and a literal port of gpio_write would produce a short.
  */
+static void i2c_release(nd_pin pin) { nd_hal_gpio_write(pin, ND_HIGH); }
+static void i2c_pull(nd_pin pin)    { nd_hal_gpio_write(pin, ND_LOW); }
 
-nd_result nd_hal_i2c_init(const nd_i2c_cfg *cfg) { (void)cfg; return ND_ERR_UNSUPPORTED; }
-void      nd_hal_i2c_deinit(const nd_i2c_cfg *cfg) { (void)cfg; }
+/*
+ * No delay between edges. At 12 MHz / 12 clocks a single port write already
+ * takes a microsecond, so the bus runs near 100 kHz on its own -- and every
+ * SSD1306 tolerates a slow clock, since I2C has no minimum frequency. Adding
+ * a delay loop here would only cost code space on a part that has none.
+ */
+static void i2c_start(const nd_i2c_cfg *cfg)
+{
+    i2c_release(cfg->sda);
+    i2c_release(cfg->scl);
+    i2c_pull(cfg->sda);         /* SDA falls while SCL is high */
+    i2c_pull(cfg->scl);
+}
+
+static void i2c_stop(const nd_i2c_cfg *cfg)
+{
+    i2c_pull(cfg->sda);
+    i2c_release(cfg->scl);
+    i2c_release(cfg->sda);      /* SDA rises while SCL is high */
+}
+
+/*
+ * Returns 1 if the slave acknowledged.
+ *
+ * The bit loop touches the port latch DIRECTLY rather than going through
+ * i2c_release/i2c_pull and nd_hal_gpio_write, and that is a stack decision
+ * before it is a speed one.
+ *
+ * SDCC's --stack-auto gives every reentrant function a real stack frame, and
+ * the whole stack is the 223 bytes between 0x21 and the top of internal RAM.
+ * This function sits at the BOTTOM of the deepest chain the library has --
+ * gfx -> text -> panel -> bus -> hal -> here -> gpio_write -- so every frame
+ * below it is paid at the moment the stack is already deepest. Three nested
+ * calls per bit measured a peak SP of 0xFD, two pushes short of wrapping into
+ * register bank 0 and resetting the part.
+ *
+ * Both pins are on P1 in every configuration this port supports, so the masks
+ * are computed once and the latch is written straight. Correctness still comes
+ * from the shadow: `P1 = g_p1_latch` never reads a pin back.
+ */
+static nd_u8 i2c_octet(const nd_i2c_cfg *cfg, nd_u8 v)
+{
+    nd_u8 i, ack;
+#ifdef __SDCC
+    nd_u8 sda_m = (nd_u8)(1u << BIT_OF(cfg->sda));
+    nd_u8 scl_m = (nd_u8)(1u << BIT_OF(cfg->scl));
+
+    if (PORT_OF(cfg->sda) == 0 && PORT_OF(cfg->scl) == 0) {
+        for (i = 0; i < 8; i++) {
+            if (v & 0x80) g_p1_latch |= sda_m; else g_p1_latch &= (nd_u8)~sda_m;
+            P1 = g_p1_latch;
+            g_p1_latch |= scl_m;  P1 = g_p1_latch;
+            g_p1_latch &= (nd_u8)~scl_m; P1 = g_p1_latch;
+            v = (nd_u8)(v << 1);
+        }
+        g_p1_latch |= sda_m;  P1 = g_p1_latch;      /* release for the ACK */
+        g_p1_latch |= scl_m;  P1 = g_p1_latch;
+        ack = (nd_u8)((P1 & sda_m) ? 0 : 1);
+        g_p1_latch &= (nd_u8)~scl_m; P1 = g_p1_latch;
+        return ack;
+    }
+#endif
+
+    for (i = 0; i < 8; i++) {
+        if (v & 0x80) i2c_release(cfg->sda); else i2c_pull(cfg->sda);
+        i2c_release(cfg->scl);
+        i2c_pull(cfg->scl);
+        v = (nd_u8)(v << 1);
+    }
+    /*
+     * The ninth clock is the ACK, driven by the SLAVE. The master must release
+     * SDA first or it holds the line low itself and reads its own output back
+     * as a successful acknowledgement from a device that may not be there.
+     */
+    i2c_release(cfg->sda);
+    i2c_release(cfg->scl);
+    ack = (nd_u8)(nd_hal_gpio_read(cfg->sda) ? 0 : 1);
+    i2c_pull(cfg->scl);
+    return ack;
+}
+
+nd_result nd_hal_i2c_init(const nd_i2c_cfg *cfg)
+{
+    if (!cfg) return ND_ERR_PARAM;
+    /* Both lines idle high. Anything else looks like a transaction already
+       in progress to every other device on the bus. */
+    i2c_release(cfg->sda);
+    i2c_release(cfg->scl);
+    return ND_OK;
+}
+
+void nd_hal_i2c_deinit(const nd_i2c_cfg *cfg)
+{
+    if (!cfg) return;
+    i2c_release(cfg->sda);
+    i2c_release(cfg->scl);
+}
+
 nd_result nd_hal_i2c_write(const nd_i2c_cfg *cfg, nd_u8 prefix,
                            const nd_u8 *data, nd_u32 octets)
-{ (void)cfg; (void)prefix; (void)data; (void)octets; return ND_ERR_UNSUPPORTED; }
+{
+    nd_u32 i;
+    if (!cfg) return ND_ERR_PARAM;
+
+    i2c_start(cfg);
+    /*
+     * The address is 7-bit and UNSHIFTED in nd_i2c_cfg, so the shift happens
+     * here. Storing it pre-shifted is the most common source of "the display
+     * never responds": 0x3C and 0x78 are the same device, and a config that
+     * accepts either silently talks to neither.
+     */
+    if (!i2c_octet(cfg, (nd_u8)((cfg->addr << 1) | 0))) {
+        i2c_stop(cfg);
+        return ND_ERR_BUS;
+    }
+    if (!i2c_octet(cfg, prefix)) { i2c_stop(cfg); return ND_ERR_BUS; }
+
+    for (i = 0; i < octets; i++)
+        if (!i2c_octet(cfg, ND_OCTET_GET(data, i))) {
+            i2c_stop(cfg);
+            return ND_ERR_BUS;
+        }
+
+    i2c_stop(cfg);
+    return ND_OK;
+}
+
 nd_result nd_hal_i2c_read(const nd_i2c_cfg *cfg, nd_u8 *data, nd_u32 octets)
-{ (void)cfg; (void)data; (void)octets; return ND_ERR_UNSUPPORTED; }
+{
+    nd_u32 i;
+    nd_u8 j, v;
+    if (!cfg || !octets) return ND_ERR_PARAM;
+
+    i2c_start(cfg);
+    if (!i2c_octet(cfg, (nd_u8)((cfg->addr << 1) | 1))) {
+        i2c_stop(cfg);
+        return ND_ERR_BUS;
+    }
+
+    for (i = 0; i < octets; i++) {
+        v = 0;
+        i2c_release(cfg->sda);          /* the slave drives it now */
+        for (j = 0; j < 8; j++) {
+            i2c_release(cfg->scl);
+            v = (nd_u8)((v << 1) | (nd_hal_gpio_read(cfg->sda) ? 1u : 0u));
+            i2c_pull(cfg->scl);
+        }
+        ND_OCTET_SET(data, i, v);
+        /*
+         * ACK every octet except the last. NACKing the final one is what tells
+         * the slave to stop driving SDA -- acknowledge it too and the slave
+         * holds the line for another octet, so the STOP that follows is never
+         * seen and the bus hangs until a power cycle.
+         */
+        if (i + 1 < octets) i2c_pull(cfg->sda); else i2c_release(cfg->sda);
+        i2c_release(cfg->scl);
+        i2c_pull(cfg->scl);
+        i2c_release(cfg->sda);
+    }
+
+    i2c_stop(cfg);
+    return ND_OK;
+}
+
+/* --- Parallel: not wired on this board --------------------------------- */
+/*
+ * Returning ND_ERR_UNSUPPORTED rather than silently succeeding is what lets a
+ * caller discover at begin() that this port cannot drive a parallel panel,
+ * rather than watching a blank display and suspecting the wiring.
+ */
 
 nd_result nd_hal_par_init(const nd_par_cfg *cfg) { (void)cfg; return ND_ERR_UNSUPPORTED; }
 void      nd_hal_par_deinit(const nd_par_cfg *cfg) { (void)cfg; }
