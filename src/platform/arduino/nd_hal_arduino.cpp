@@ -129,6 +129,25 @@ extern "C" nd_result nd_hal_spi_fill(const nd_spi_cfg *cfg,
     return ND_OK;
 }
 
+extern "C" nd_result nd_hal_spi_transfer(const nd_spi_cfg *cfg, const nd_u8 *tx,
+                                         nd_u8 *rx, nd_u32 octets)
+{
+    if (!cfg || !tx || !rx) return ND_ERR_PARAM;
+
+    /*
+     * Touch controllers sharing the display's bus need a much slower clock --
+     * an XPT2046 is specified to 2 MHz where the panel runs at 40 -- so the
+     * caller's configured speed is honoured here rather than inherited from
+     * whatever the display last used. Leaving it fast produces coordinates
+     * that jitter wildly and reads as a calibration fault.
+     */
+    SPI.beginTransaction(spi_settings(cfg));
+    for (nd_u32 i = 0; i < octets; i++)
+        ND_OCTET_SET(rx, i, (nd_u8)SPI.transfer((uint8_t)ND_OCTET_GET(tx, i)));
+    SPI.endTransaction();
+    return ND_OK;
+}
+
 /* =====================================================================
  * I2C
  * ===================================================================== */
@@ -181,6 +200,31 @@ extern "C" nd_result nd_hal_i2c_write(const nd_i2c_cfg *cfg, nd_u8 prefix,
             return ND_ERR_BUS;
 
         sent += n;
+    }
+    return ND_OK;
+}
+
+extern "C" nd_result nd_hal_i2c_read(const nd_i2c_cfg *cfg, nd_u8 *data,
+                                     nd_u32 octets)
+{
+    if (!cfg || !data) return ND_ERR_PARAM;
+    if (octets == 0) return ND_OK;
+
+    /*
+     * Wire's buffer is 32 octets on AVR, so a longer read is chunked. An
+     * FT6x36 frame is 13 octets and fits, but a GT911 reports up to five
+     * points and does not.
+     */
+    nd_u32 got = 0;
+    while (got < octets) {
+        nd_u32 want = octets - got;
+        if (want > 30) want = 30;
+
+        uint8_t n = Wire.requestFrom((uint8_t)cfg->addr, (uint8_t)want);
+        if (n == 0) return ND_ERR_BUS;
+
+        for (uint8_t i = 0; i < n && got < octets; i++)
+            ND_OCTET_SET(data, got++, (nd_u8)Wire.read());
     }
     return ND_OK;
 }

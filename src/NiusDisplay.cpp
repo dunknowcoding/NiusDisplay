@@ -243,3 +243,56 @@ bool NiusCharLCD::begin()
     _ready = true;
     return true;
 }
+
+/* =====================================================================
+ * NiusTouch
+ * ===================================================================== */
+
+bool NiusTouch::begin(NiusSurface *screen)
+{
+    if (_capacitive) {
+        nd_i2c_cfg i2c;
+        i2c.sda = ND_PIN_NONE;
+        i2c.scl = ND_PIN_NONE;
+        i2c.hz = 400000UL;
+        i2c.addr = ND_FT6X36_ADDR;
+        i2c.bus_index = 0;
+        if (nd_bus_i2c_setup(&_bus, &i2c, ND_PIN_NONE) != ND_OK) return false;
+        if (nd_bus_begin(&_bus) != ND_OK) return false;
+        if (nd_ft6x36_init(&_t, &_bus,
+                           (_irq < 0) ? ND_PIN_NONE : (nd_pin)_irq,
+                           (_rst < 0) ? ND_PIN_NONE : (nd_pin)_rst) != ND_OK)
+            return false;
+    } else {
+        nd_spi_cfg spi;
+        spi.sck = ND_PIN_NONE;
+        spi.mosi = ND_PIN_NONE;
+        spi.miso = ND_PIN_NONE;
+        spi.cs = (_cs < 0) ? ND_PIN_NONE : (nd_pin)_cs;
+        /*
+         * 2 MHz, not the display's 40. The XPT2046 is specified to 2 MHz and
+         * leaving the bus at panel speed is the commonest cause of touch
+         * coordinates that jitter wildly -- which reads as a calibration
+         * problem rather than a clock one.
+         */
+        spi.hz = 2000000UL;
+        spi.mode = ND_SPI_MODE0;
+        spi.bus_index = 0;
+        if (nd_bus_spi_setup(&_bus, &spi, ND_PIN_NONE, ND_PIN_NONE,
+                             ND_PIN_NONE) != ND_OK)
+            return false;
+        if (nd_bus_begin(&_bus) != ND_OK) return false;
+        if (nd_xpt2046_init(&_t, &_bus,
+                            (_irq < 0) ? ND_PIN_NONE : (nd_pin)_irq) != ND_OK)
+            return false;
+    }
+
+    /* Adopt the display's geometry and rotation, so a caller that rotates the
+       screen does not also have to rotate its hit-testing. */
+    if (screen)
+        nd_touch_set_display(&_t, screen->width(), screen->height(),
+                             screen->getRotation());
+
+    _ready = true;
+    return true;
+}

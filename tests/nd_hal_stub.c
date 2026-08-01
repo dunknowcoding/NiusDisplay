@@ -179,6 +179,42 @@ nd_result nd_hal_spi_fill(const nd_spi_cfg *cfg, const nd_u8 *pattern,
     return ND_OK;
 }
 
+/*
+ * Scripted MISO. Touch drivers only mean anything if the stub can answer, so
+ * a test loads the octets a controller would return and the driver reads them
+ * back exactly as it would on a bus.
+ */
+nd_u8  nd_stub_miso[64];
+nd_u8  nd_stub_miso_len;
+static nd_u8 stub_miso_pos;
+
+void nd_stub_set_miso(const nd_u8 *data, nd_u8 len)
+{
+    nd_u8 i;
+    if (len > sizeof nd_stub_miso) len = (nd_u8)sizeof nd_stub_miso;
+    for (i = 0; i < len; i++) nd_stub_miso[i] = data[i];
+    nd_stub_miso_len = len;
+    stub_miso_pos = 0;
+}
+
+nd_result nd_hal_spi_transfer(const nd_spi_cfg *cfg, const nd_u8 *tx,
+                              nd_u8 *rx, nd_u32 octets)
+{
+    nd_u32 i;
+    nd_rec_kind kind = stub_level[STUB_PIN_DC] ? ND_REC_DATA : ND_REC_CMD;
+    ND_UNUSED(cfg);
+
+    for (i = 0; i < octets; i++) {
+        nd_rec_push(&nd_stub_rec, kind, ND_OCTET_GET(tx, i));
+        /* Past the end of the script the bus reads as idle high, which is what
+           an absent or unresponsive device looks like. */
+        ND_OCTET_SET(rx, i, stub_miso_pos < nd_stub_miso_len
+                                ? nd_stub_miso[stub_miso_pos] : 0x00);
+        if (stub_miso_pos < nd_stub_miso_len) stub_miso_pos++;
+    }
+    return ND_OK;
+}
+
 /* --- I2C --------------------------------------------------------------- */
 
 nd_result nd_hal_i2c_init(const nd_i2c_cfg *cfg) { ND_UNUSED(cfg); return ND_OK; }
@@ -206,6 +242,20 @@ nd_result nd_hal_i2c_write(const nd_i2c_cfg *cfg, nd_u8 prefix,
 
     for (i = 0; i < octets; i++)
         nd_rec_push(&nd_stub_rec, kind, ND_OCTET_GET(data, i));
+    return ND_OK;
+}
+
+nd_result nd_hal_i2c_read(const nd_i2c_cfg *cfg, nd_u8 *data, nd_u32 octets)
+{
+    nd_u32 i;
+    ND_UNUSED(cfg);
+    /* Answers from the same script the SPI path uses, so a touch driver can
+       be given a recorded frame and checked against it. */
+    for (i = 0; i < octets; i++) {
+        ND_OCTET_SET(data, i, stub_miso_pos < nd_stub_miso_len
+                                  ? nd_stub_miso[stub_miso_pos] : 0x00);
+        if (stub_miso_pos < nd_stub_miso_len) stub_miso_pos++;
+    }
     return ND_OK;
 }
 

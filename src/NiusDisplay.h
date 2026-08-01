@@ -50,6 +50,8 @@ extern "C" {
 #include "panels/led/nd_max7219.h"
 #include "panels/led/nd_tm1637.h"
 #include "panels/char/nd_hd44780.h"
+#include "touch/nd_xpt2046.h"
+#include "touch/nd_ft6x36.h"
 }
 
 /* Colour names, in the ND_RGB space the core uses. */
@@ -429,6 +431,86 @@ private:
     uint8_t  _digits;
     bool     _ready;
     nd_tm1637 _dev;
+};
+
+/*
+ * Touch input.
+ *
+ * Reports PIXELS and applies the display's rotation, whichever controller is
+ * underneath, so hit-testing code never has to know which kind of panel it is
+ * sitting on.
+ *
+ * The two families really do differ, and the API does not hide it where it
+ * matters: a resistive panel returns false from read() until calibrate() has
+ * run, rather than reporting raw ADC counts dressed up as coordinates.
+ */
+class NiusTouch {
+public:
+    /* Capacitive, I2C. Needs no calibration. */
+    NiusTouch(int8_t irq = -1, int8_t rst = -1)
+        : _capacitive(true), _cs(-1), _irq(irq), _rst(rst), _ready(false) { }
+
+    /* Resistive XPT2046, SPI. `cs` is its OWN chip select, separate from the
+       display's -- they share the bus but not the select. */
+    NiusTouch(int8_t cs, int8_t irq, bool resistive)
+        : _capacitive(!resistive), _cs(cs), _irq(irq), _rst(-1), _ready(false) { }
+
+    bool begin(NiusSurface *screen = 0);
+    bool ready() const { return _ready; }
+
+    /* Keep touch in step with the display. Call after setRotation(). */
+    void setRotation(uint8_t r) {
+        nd_touch_set_display(&_t, _t.width, _t.height, r);
+    }
+    void setSize(nd_coord w, nd_coord h) {
+        nd_touch_set_display(&_t, w, h, _t.rotation);
+    }
+
+    /* True while a finger is down. Free when an IRQ pin was given; a bus
+       transaction otherwise. */
+    bool pending() { return nd_touch_pending(&_t) == ND_TRUE; }
+
+    /* First touch point in display pixels. False when nothing is touched, or
+       when a resistive panel has not been calibrated. */
+    bool read(nd_coord *x, nd_coord *y) {
+        return nd_touch_get(&_t, x, y) == ND_TRUE;
+    }
+
+    uint8_t readAll(nd_touch_state *out) {
+        if (nd_touch_read(&_t, out) != ND_OK) return 0;
+        return out->count;
+    }
+
+    /* --- resistive only --- */
+
+    bool needsCalibration() const { return _t.resistive && !_t.calib.valid; }
+
+    /* Raw ADC values, for driving your own calibration UI. */
+    bool readRaw(uint16_t *rx, uint16_t *ry) {
+        if (!_t.resistive) return false;
+        return nd_xpt2046_read_raw(&_t, (nd_u16 *)rx, (nd_u16 *)ry) == ND_TRUE;
+    }
+
+    /* Two known screen positions and the raw values read while touching them.
+       Returns false if the two are too close together to extrapolate from. */
+    bool calibrate(nd_coord sx1, nd_coord sy1, uint16_t rx1, uint16_t ry1,
+                   nd_coord sx2, nd_coord sy2, uint16_t rx2, uint16_t ry2) {
+        return nd_touch_calibrate_2pt(&_t, sx1, sy1, rx1, ry1,
+                                      sx2, sy2, rx2, ry2) == ND_OK;
+    }
+
+    /* The touch film is often mounted rotated relative to the glass, so the
+       digitiser's X is the display's Y. A property of the assembled module. */
+    void setSwapXY(bool on) { _t.calib.swap_xy = on ? ND_TRUE : ND_FALSE; }
+
+    nd_touch *raw() { return &_t; }
+
+private:
+    bool     _capacitive;
+    int8_t   _cs, _irq, _rst;
+    bool     _ready;
+    nd_bus   _bus;
+    nd_touch _t;
 };
 
 #endif /* ARDUINO */

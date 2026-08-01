@@ -5,10 +5,10 @@
 ### One display library for every board — colour TFT, OLED, character LCD, LED matrix, e‑paper and touch
 
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![status](https://img.shields.io/badge/status-P4%204%20device%20classes-blue)](#project-status)
+[![status](https://img.shields.io/badge/status-P5%20touch-blue)](#project-status)
 [![arduino](https://img.shields.io/badge/Arduino%20targets-17%20compile--verified-success)](#verified-platforms)
 [![baremetal](https://img.shields.io/badge/bare--metal-9%20toolchains-success)](#verified-platforms)
-[![drivers](https://img.shields.io/badge/drivers-9%20controllers-success)](#verified-platforms)
+[![drivers](https://img.shields.io/badge/drivers-11%20controllers-success)](#verified-platforms)
 [![hardware](https://img.shields.io/badge/hardware-not%20yet%20verified-lightgrey)](#what-verified-means-here)
 
 *A portable C99 core behind a 12‑function HAL. Arduino is one binding, not the foundation.*
@@ -19,10 +19,11 @@
 
 > ### ⚠️ Project status
 >
-> **P4 — five device classes.** Nine drivers across colour TFT, monochrome
-> OLED, LED matrix, character LCD and seven-segment: **ST7789, ST7735,
-> ILI9341, GC9A01, SSD1306, SH1106, MAX7219, HD44780, TM1637**. Seven examples
-> compile on UNO, ESP32 and RP2040.
+> **P5 — five device classes plus touch.** Eleven drivers: **ST7789, ST7735,
+> ILI9341, GC9A01** (colour), **SSD1306, SH1106** (mono), **MAX7219** (LED
+> matrix), **HD44780** (char LCD), **TM1637** (7-segment), **XPT2046**
+> (resistive touch) and **FT6x36** (capacitive touch). Eight examples compile
+> on UNO, ESP32 and RP2040.
 >
 > **No display hardware has been connected to any of this.** Every driver is
 > `simulation-verified` — its byte stream is diffed against the controller
@@ -186,6 +187,7 @@ because they are what the DIRECT render mode exists to make possible:
 | `ssd1306_text_basic` | 128×64 OLED | 13566 B — 41% | 1661 B — 81% |
 | `gc9a01_gauge_basic` | 240×240 round TFT | 14954 B — 46% | 715 B — 34% |
 | `st7789_hello_adv` | 240×240 TFT, buffered | 17058 B — 52% | 994 B — 48% |
+| `xpt2046_touch_basic` | 240×320 TFT + touch | 18210 B — 56% | 743 B — 36% |
 
 A 240×240 colour TFT, an animated round gauge, a scrolling LED matrix and a
 four-row menu — all from an UNO. The OLED is the outlier and unavoidably so: a

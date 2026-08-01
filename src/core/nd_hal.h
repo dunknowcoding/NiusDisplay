@@ -129,6 +129,21 @@ nd_result nd_hal_spi_fill(const nd_spi_cfg *cfg,
                           const nd_u8 *pattern, nd_u8 pattern_octets,
                           nd_u32 count);
 
+/*
+ * Full-duplex transfer: send `tx` and capture what comes back in `rx`.
+ *
+ * Displays never need this -- they are write-only -- but touch controllers on
+ * the same bus do, and they are the reason it exists. An XPT2046 answers a
+ * channel-select byte with a 12-bit conversion, so without a read path there
+ * is no way to get a coordinate at all.
+ *
+ * `rx` may alias `tx`. A port that has no full-duplex primitive can implement
+ * this by writing and reading separately; nothing above depends on the two
+ * happening in the same clock cycles.
+ */
+nd_result nd_hal_spi_transfer(const nd_spi_cfg *cfg, const nd_u8 *tx,
+                              nd_u8 *rx, nd_u32 octets);
+
 /* =====================================================================
  * I2C
  * ===================================================================== */
@@ -153,6 +168,19 @@ void      nd_hal_i2c_deinit(const nd_i2c_cfg *cfg);
 nd_result nd_hal_i2c_write(const nd_i2c_cfg *cfg,
                            nd_u8 prefix,
                            const nd_u8 *data, nd_u32 octets);
+
+/*
+ * Read `octets` from the device, as a separate transaction.
+ *
+ * Displays never need this; touch controllers do, and are the reason it
+ * exists. A register read on an FT6x36 is a write of the address followed by
+ * this, so the two calls together form the usual write-then-read pair.
+ *
+ * A repeated START between them is preferable but not required: these parts
+ * tolerate a STOP in between, and demanding repeated-START would rule out
+ * ports whose I2C peripheral cannot issue one.
+ */
+nd_result nd_hal_i2c_read(const nd_i2c_cfg *cfg, nd_u8 *data, nd_u32 octets);
 
 /* =====================================================================
  * Parallel (Intel 8080 style)
