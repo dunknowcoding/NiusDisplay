@@ -48,6 +48,7 @@ extern "C" {
 #include "panels/color/nd_gc9a01.h"
 #include "panels/mono/nd_ssd1306.h"
 #include "panels/led/nd_max7219.h"
+#include "panels/led/nd_tm1637.h"
 #include "panels/char/nd_hd44780.h"
 }
 
@@ -377,6 +378,57 @@ private:
     int8_t  _rs, _en, _d4, _d5, _d6, _d7, _bl;
     nd_bus     _bus;
     nd_hd44780 _lcd;
+};
+
+/*
+ * Seven-segment display - TM1637.
+ *
+ * Like the character LCD this is NOT a drawing surface: seven segments per
+ * digit cannot render arbitrary shapes, so there is no pixel API to inherit.
+ * What it shares is the universal part -- clear() and setBrightness().
+ *
+ * It is also not I2C, despite the pin names and most sellers' descriptions.
+ * There is no device address, data is LSB first, and it cannot share a
+ * hardware I2C peripheral: it is bit-banged on two ordinary GPIOs.
+ */
+class NiusSegment {
+public:
+    NiusSegment(int8_t clk, int8_t dio, uint8_t digits = 4)
+        : _clk(clk), _dio(dio), _digits(digits), _ready(false) { }
+
+    bool begin() {
+        if (_clk < 0 || _dio < 0) return false;
+        _ready = (nd_tm1637_init(&_dev, (nd_pin)_clk, (nd_pin)_dio, _digits) == ND_OK);
+        return _ready;
+    }
+    bool ready() const { return _ready; }
+
+    void clear()                  { nd_tm1637_clear(&_dev); }
+    /* Native scale is 0..7; the 0..255 form exists for API symmetry. */
+    void setLevel(uint8_t v)      { nd_tm1637_brightness(&_dev, v); }
+    void setBrightness(uint8_t v) { nd_tm1637_brightness(&_dev, (nd_u8)(v >> 5)); }
+    void display(bool on)         { nd_tm1637_display_on(&_dev, on ? 1 : 0); }
+
+    /* Out-of-range values are REJECTED, not truncated: showing the low digits
+       of a number turns a range error into a plausible wrong reading. */
+    bool showInt(int32_t v, bool colon = false, bool leadingZeros = false) {
+        return nd_tm1637_show_int(&_dev, v, colon ? 1 : 0,
+                                  leadingZeros ? 1 : 0) == ND_OK;
+    }
+    bool showTime(uint8_t hh, uint8_t mm, bool colon = true) {
+        return nd_tm1637_show_time(&_dev, hh, mm, colon ? 1 : 0) == ND_OK;
+    }
+    bool showRaw(const uint8_t *segs, uint8_t count) {
+        return nd_tm1637_write_raw(&_dev, (const nd_u8 *)segs, count) == ND_OK;
+    }
+
+    static uint8_t digitSegments(uint8_t v) { return nd_tm1637_digit_segments(v); }
+
+private:
+    int8_t   _clk, _dio;
+    uint8_t  _digits;
+    bool     _ready;
+    nd_tm1637 _dev;
 };
 
 #endif /* ARDUINO */

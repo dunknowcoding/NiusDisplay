@@ -26,8 +26,31 @@
 
 nd_recorder nd_stub_rec;
 
-static nd_u8  stub_level[8];
+static nd_u8  stub_level[16];
 static nd_u32 stub_now_ms;
+
+/*
+ * Open-drain modelling for bit-banged buses.
+ *
+ * A released line is raised by its pull-up, so it reads HIGH. The ONE
+ * exception is a line a peripheral is actively holding low -- which is how a
+ * TM1637 acknowledges. Applying that pull-down to every pin, as this stub
+ * first did, holds the clock low as well and the bus never ticks at all.
+ */
+nd_pin nd_stub_ack_pin = -1;   /* the data line a device may hold low */
+nd_u8  nd_stub_ack_low = 1;    /* whether the device acknowledges     */
+
+/*
+ * A master only ever READS the data line to sample an acknowledge -- every
+ * other moment it is driving. So the device's pull-down is modelled at read
+ * time and needs no clock windowing at all.
+ *
+ * Two wrong models preceded this one, both instructive. Applying the
+ * pull-down when the line is RELEASED breaks data: releasing to send a 1 bit
+ * then reads back 0, so every octet decodes as zero. Windowing it to every
+ * ninth clock edge fails differently, because start and stop conditions also
+ * toggle the clock and destroy the alignment.
+ */
 
 void nd_stub_reset(void)
 {
@@ -41,13 +64,36 @@ void nd_stub_reset(void)
 
 void nd_hal_gpio_config(nd_pin pin, nd_pin_mode mode)
 {
-    ND_UNUSED(pin);
+    /*
+     * Open-drain lines are released by switching to input, and the pull-up
+     * then raises them -- unless a device on the bus is holding the line low.
+     * Modelling that is what makes an ACK check meaningful rather than
+     * accidentally passing because a stale level happened to be zero.
+     */
+    if (mode == ND_PIN_INPUT_PULLUP && pin >= 0 &&
+        pin < (nd_pin)(sizeof stub_level)) {
+        /* The pull-up raises a released line, unless this is the acknowledge
+           clock and a device is holding it down. */
+        /* The pull-up raises any released line. What a device does to it is
+           decided at read time, not here. */
+        nd_u8 now = ND_HIGH;
+        /*
+         * Releasing a line is a level CHANGE and must be recorded like any
+         * other, or a bit-banged trace loses every rising edge -- which makes
+         * the clock look as though it never ticks.
+         */
+        if (pin >= 4 && stub_level[pin] != now)
+            nd_rec_push(&nd_stub_rec, ND_REC_GPIO,
+                        (nd_u8)(((nd_u8)pin << 1) | (now ? 1u : 0u)));
+        stub_level[pin] = now;
+    }
     ND_UNUSED(mode);
 }
 
 void nd_hal_gpio_write(nd_pin pin, nd_u8 level)
 {
     if (pin < 0 || pin >= (nd_pin)(sizeof stub_level)) return;
+
     stub_level[pin] = level;
 
     /*
@@ -58,11 +104,26 @@ void nd_hal_gpio_write(nd_pin pin, nd_u8 level)
      */
     if (pin == STUB_PIN_RST) nd_rec_push(&nd_stub_rec, ND_REC_RESET, level);
     else if (pin == STUB_PIN_CS) nd_rec_push(&nd_stub_rec, ND_REC_CS, level);
+    else if (pin >= 4)
+        /* Everything else is a plain GPIO transition, recorded so bit-banged
+           protocols can be decoded and checked. */
+        nd_rec_push(&nd_stub_rec, ND_REC_GPIO,
+                    (nd_u8)(((nd_u8)pin << 1) | (level ? 1u : 0u)));
 }
 
 nd_u8 nd_hal_gpio_read(nd_pin pin)
 {
     if (pin < 0 || pin >= (nd_pin)(sizeof stub_level)) return 0;
+
+    /*
+     * The pull-down is evaluated HERE, at read time, not when the line was
+     * released. A device asserts its acknowledge during the ninth clock --
+     * after the master has already let go of the line -- so deciding the
+     * level at release time reads the pull-up and always sees a NAK.
+     */
+    if (pin == nd_stub_ack_pin && nd_stub_ack_low)
+        return ND_LOW;
+
     return stub_level[pin];
 }
 

@@ -105,7 +105,15 @@ typedef enum {
     ND_REC_DATA,      /* D/C high */
     ND_REC_DELAY_MS,  /* value = milliseconds requested */
     ND_REC_RESET,     /* value = new reset pin level    */
-    ND_REC_CS         /* value = new chip-select level  */
+    ND_REC_CS,        /* value = new chip-select level  */
+
+    /*
+     * A raw GPIO transition on a pin the stub does not otherwise interpret,
+     * encoded as (pin << 1) | level. Needed for bit-banged protocols such as
+     * the TM1637's, which uses no peripheral at all -- without this there is
+     * nothing to compare against a datasheet.
+     */
+    ND_REC_GPIO
 } nd_rec_kind;
 
 typedef struct {

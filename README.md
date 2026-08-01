@@ -8,7 +8,7 @@
 [![status](https://img.shields.io/badge/status-P4%204%20device%20classes-blue)](#project-status)
 [![arduino](https://img.shields.io/badge/Arduino%20targets-17%20compile--verified-success)](#verified-platforms)
 [![baremetal](https://img.shields.io/badge/bare--metal-9%20toolchains-success)](#verified-platforms)
-[![drivers](https://img.shields.io/badge/drivers-8%20controllers-success)](#verified-platforms)
+[![drivers](https://img.shields.io/badge/drivers-9%20controllers-success)](#verified-platforms)
 [![hardware](https://img.shields.io/badge/hardware-not%20yet%20verified-lightgrey)](#what-verified-means-here)
 
 *A portable C99 core behind a 12‑function HAL. Arduino is one binding, not the foundation.*
@@ -19,10 +19,10 @@
 
 > ### ⚠️ Project status
 >
-> **P4 — four device classes.** Eight drivers across colour TFT, monochrome
-> OLED, LED matrix and character LCD: **ST7789, ST7735, ILI9341, GC9A01,
-> SSD1306, SH1106, MAX7219, HD44780**. Six examples compile on UNO, ESP32 and
-> RP2040.
+> **P4 — five device classes.** Nine drivers across colour TFT, monochrome
+> OLED, LED matrix, character LCD and seven-segment: **ST7789, ST7735,
+> ILI9341, GC9A01, SSD1306, SH1106, MAX7219, HD44780, TM1637**. Seven examples
+> compile on UNO, ESP32 and RP2040.
 >
 > **No display hardware has been connected to any of this.** Every driver is
 > `simulation-verified` — its byte stream is diffed against the controller
@@ -179,6 +179,7 @@ because they are what the DIRECT render mode exists to make possible:
 
 | Sketch | Device | Flash (of 32 KB) | RAM (of 2 KB) |
 |---|---|---|---|
+| `tm1637_clock_basic` | 4-digit 7-segment | 4126 B — 12% | 314 B — 15% |
 | `hd44780_menu_adv` | 20×4 char LCD | 7586 B — 23% | 646 B — 31% |
 | `max7219_scroll_basic` | 32×8 LED matrix | 10806 B — 33% | 597 B — 29% |
 | `st7789_hello_basic` | 240×240 TFT | 12212 B — 37% | 525 B — 25% |
