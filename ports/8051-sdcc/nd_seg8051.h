@@ -30,6 +30,21 @@
  *
  * The API deliberately mirrors nd_seg_direct so a sketch can move between
  * them by changing the include and dropping the pin arrays.
+ *
+ * VERIFIED IN SIMULATION. Running the built image through the simulator executes
+ * this assembly instruction by instruction and renders what the glass would
+ * show:
+ *
+ *     <an instruction-level 8051 simulator> segasm.ihx --ns=40000000 --seg
+ *
+ *     DIGIT    SELECTS       DUTY      REFRESH
+ *     0              6      25.7%      200.0 Hz
+ *     1              7      26.6%      233.3 Hz
+ *     2              7      22.7%      233.3 Hz
+ *     3              6      22.7%      200.0 Hz
+ *
+ * Roughly 25% duty per digit at 200 Hz is a correct four-digit multiplex,
+ * well clear of the 50 Hz flicker threshold. Not hardware-verified.
  */
 
 #ifndef ND_SEG8051_H

@@ -74,6 +74,22 @@ void nd_seg8051_blank(void)
 void nd_seg8051_refresh(void) __naked
 {
     __asm
+        ; --- save what we clobber --------------------------------------
+        ; __naked means SDCC generates NO prologue, so nothing is saved for
+        ; us. This routine uses ACC, PSW (via the arithmetic), R0 and R1, and
+        ; the C caller may well have live values in all of them. Not saving
+        ; them worked only by luck: the current caller happens not to hold
+        ; anything across the call, and a different caller -- or a timer ISR
+        ; invoking this, which is the recommended way to drive it -- would
+        ; corrupt silently.
+        ;
+        ; Eight bytes and a handful of cycles for correctness that does not
+        ; depend on what the caller happens to be doing.
+        push    acc
+        push    psw
+        push    ar0
+        push    ar1
+
         ; --- deselect every digit first: no ghosting -------------------
         mov     a, _P2
         orl     a, #0x0F
@@ -105,6 +121,12 @@ void nd_seg8051_refresh(void) __naked
         djnz    r1, rot_loop
 
         anl     _P2, a              ; drive the selected common low
+
+        ; --- restore, in reverse order ---------------------------------
+        pop     ar1
+        pop     ar0
+        pop     psw
+        pop     acc
         ret
     __endasm;
 }
