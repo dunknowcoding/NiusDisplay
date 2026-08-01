@@ -31,7 +31,7 @@
  * The API deliberately mirrors nd_seg_direct so a sketch can move between
  * them by changing the include and dropping the pin arrays.
  *
- * VERIFIED IN SIMULATION. Running the built image through the simulator executes
+ * VERIFIED IN SIMULATION. Running the built image through an instruction-level 8051 simulator executes
  * this assembly instruction by instruction and renders what the glass would
  * show:
  *

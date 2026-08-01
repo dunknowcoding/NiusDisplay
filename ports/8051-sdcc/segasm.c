@@ -11,7 +11,7 @@
  *
  * 393 bytes of CODE, which fits an AT89C2051 with 80% of its flash to spare.
  *
- * VERIFIED IN SIMULATION, not on hardware. Running this .ihx through the simulator
+ * VERIFIED IN SIMULATION, not on hardware. Running this .ihx through an instruction-level 8051 simulator
  * shows the expected multiplexing: each digit selected for about 650 us, a
  * full four-digit cycle every 2.6 ms -- 385 Hz, well clear of the 50 Hz
  * flicker threshold -- with the segment pattern for each digit appearing on

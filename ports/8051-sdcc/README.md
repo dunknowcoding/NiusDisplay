@@ -123,7 +123,8 @@ loop -> draw -> nd_gfx_next_page -> nd_gfx_flush -> oled_flush
      -> nd_bus_data -> i2c_data -> nd_hal_i2c_write -> i2c_octet
 ```
 
-Measured peak stack pointers on the 128×64 OLED demo, under the simulator:
+Measured peak stack pointers on the 128×64 OLED demo, under
+instruction-level simulation:
 
 | Arrangement | Peak SP | Result |
 | --- | --- | --- |
