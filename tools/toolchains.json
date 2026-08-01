@@ -6,7 +6,6 @@
     "'blocked' means the toolchain is not usable yet and why."
   ],
   "toolchain_root": "C:/embd_toolchains",
-
   "host": {
     "gcc": {
       "status": "ready",
@@ -22,118 +21,215 @@
       "status": "ready",
       "name": "embedded",
       "python": "3.12.13",
-      "packages": ["pillow 12.3.0", "numpy 2.5.1", "pyyaml", "jinja2", "pytest"]
+      "packages": [
+        "pillow 12.3.0",
+        "numpy 2.5.1",
+        "pyyaml",
+        "jinja2",
+        "pytest"
+      ]
     }
   },
-
   "arduino": {
     "cli": "arduino-cli",
     "status": "ready",
     "fqbns": {
-      "avr_uno":        { "fqbn": "arduino:avr:uno",                        "tier": 1, "note": "2KB RAM - exercises DIRECT/PAGE render modes" },
-      "avr_mega":       { "fqbn": "arduino:avr:mega",                       "tier": 1 },
-      "avr_1284":       { "fqbn": "MightyCore:avr:1284",                    "tier": 1, "status": "smoke-passed" },
-      "esp32":          { "fqbn": "esp32:esp32:esp32",                      "tier": 1 },
-      "esp32s3":        { "fqbn": "esp32:esp32:esp32s3",                    "tier": 1 },
-      "esp32c3":        { "fqbn": "esp32:esp32:esp32c3",                    "tier": 1 },
-      "esp8266":        { "fqbn": "esp8266:esp8266:generic",                "tier": 1 },
-      "rp2040":         { "fqbn": "rp2040:rp2040:rpipico",                  "tier": 1 },
-      "rp2350":         { "fqbn": "rp2040:rp2040:rpipico2",                 "tier": 1 },
-      "nrf52_arduinonrf":{ "fqbn": "arduinonrf:nrf52:promicro_nrf52840",    "tier": 1, "note": "the user's own core" },
-      "nrf52_official": { "fqbn": "arduino:mbed_nano:nano33ble",            "tier": 1 },
-      "samd":           { "fqbn": "arduino:samd:mkrzero",                   "tier": 1 },
-      "uno_r4":         { "fqbn": "arduino:renesas_uno:unor4wifi",          "tier": 1 },
-      "stm32":          { "fqbn": "STMicroelectronics:stm32:GenF4",         "tier": 1 },
-      "stm8":           { "fqbn": "STMicroelectronics:stm8:Nucleo_8S208RB", "tier": 1,
-                          "status": "incompatible",
-                          "blocker": "STM8 core 1.0.0 (only version published) cannot build under arduino-cli 1.5.1: the CLI emits the preprocessed sketch as '<name>.ino.cpp.merged' and Cosmic cxppstm8 rejects the unknown extension. Fails even on an empty sketch, so it is an upstream incompatibility, not a NiusDisplay issue. Bonus target, not on the required list.",
-                          "note": "Kept in the matrix because its platform.txt is the reference example of an Arduino core driven by a non-GCC proprietary compiler." },
-      "pic32":          { "fqbn": "chipKIT:pic32:mega_pic32",               "tier": 1, "status": "smoke-passed", "note": "core abandoned 2019; tools installed manually, see tools/install_chipkit.md" },
-      "msp430":         { "fqbn": "energia:msp430:MSP-EXP430FR5994LP",      "tier": 1, "status": "smoke-passed", "note": "ships msp430-gcc 4.6.6" },
-      "silabs":         { "fqbn": "SiliconLabs:silabs:bgm220explorerkit",   "tier": 1 }
+      "avr_uno": {
+        "fqbn": "arduino:avr:uno",
+        "tier": 1,
+        "note": "2KB RAM - exercises DIRECT/PAGE render modes"
+      },
+      "avr_mega": {
+        "fqbn": "arduino:avr:mega",
+        "tier": 1
+      },
+      "avr_1284": {
+        "fqbn": "MightyCore:avr:1284",
+        "tier": 1,
+        "status": "smoke-passed"
+      },
+      "esp32": {
+        "fqbn": "esp32:esp32:esp32",
+        "tier": 1
+      },
+      "esp32s3": {
+        "fqbn": "esp32:esp32:esp32s3",
+        "tier": 1
+      },
+      "esp32c3": {
+        "fqbn": "esp32:esp32:esp32c3",
+        "tier": 1
+      },
+      "esp8266": {
+        "fqbn": "esp8266:esp8266:generic",
+        "tier": 1
+      },
+      "rp2040": {
+        "fqbn": "rp2040:rp2040:rpipico",
+        "tier": 1
+      },
+      "rp2350": {
+        "fqbn": "rp2040:rp2040:rpipico2",
+        "tier": 1
+      },
+      "nrf52_arduinonrf": {
+        "fqbn": "arduinonrf:nrf52:promicro_nrf52840",
+        "tier": 1,
+        "note": "the user's own core"
+      },
+      "nrf52_official": {
+        "fqbn": "arduino:mbed_nano:nano33ble",
+        "tier": 1
+      },
+      "samd": {
+        "fqbn": "arduino:samd:mkrzero",
+        "tier": 1
+      },
+      "uno_r4": {
+        "fqbn": "arduino:renesas_uno:unor4wifi",
+        "tier": 1
+      },
+      "stm32": {
+        "fqbn": "STMicroelectronics:stm32:GenF4",
+        "tier": 1
+      },
+      "stm8": {
+        "fqbn": "STMicroelectronics:stm8:Nucleo_8S208RB",
+        "tier": 1,
+        "status": "incompatible",
+        "blocker": "STM8 core 1.0.0 (only version published) cannot build under arduino-cli 1.5.1: the CLI emits the preprocessed sketch as '<name>.ino.cpp.merged' and Cosmic cxppstm8 rejects the unknown extension. Fails even on an empty sketch, so it is an upstream incompatibility, not a NiusDisplay issue. Bonus target, not on the required list.",
+        "note": "Kept in the matrix because its platform.txt is the reference example of an Arduino core driven by a non-GCC proprietary compiler."
+      },
+      "pic32": {
+        "fqbn": "chipKIT:pic32:mega_pic32",
+        "tier": 1,
+        "status": "smoke-passed",
+        "note": "core abandoned 2019; tools installed manually, see tools/install_chipkit.md"
+      },
+      "msp430": {
+        "fqbn": "energia:msp430:MSP-EXP430FR5994LP",
+        "tier": 1,
+        "status": "smoke-passed",
+        "note": "ships msp430-gcc 4.6.6"
+      },
+      "silabs": {
+        "fqbn": "SiliconLabs:silabs:bgm220explorerkit",
+        "tier": 1
+      }
     }
   },
-
   "bare": {
     "sdcc_8051": {
-      "status": "ready", "tier": 3,
-      "cmd": "sdcc", "version": "4.5.0", "port": "mcs51",
+      "status": "ready",
+      "tier": 3,
+      "cmd": "sdcc",
+      "version": "4.5.0",
+      "port": "mcs51",
       "cxx": false,
       "note": "No C++ at all. Tier 3 only - NiusDuino C shim + makefile."
     },
     "iar_8051": {
-      "status": "ready", "tier": 2,
+      "status": "ready",
+      "tier": 2,
       "cmd": "C:/Program Files (x86)/IAR Systems/Embedded Workbench 8.0/8051/bin/icc8051.exe",
       "inc": "C:/Program Files (x86)/IAR Systems/Embedded Workbench 8.0/8051/inc",
       "version": "10.20.1.5333",
-      "cxx": true, "cxx_flag": "--eec++",
+      "cxx": true,
+      "cxx_flag": "--eec++",
       "verified": "Extended EC++ compiled abstract base + virtual dispatch + templates to 93 bytes CODE",
       "note": "PC-locked license. Enables an 8051 Arduino core."
     },
     "c2000": {
-      "status": "ready", "tier": 2,
+      "status": "ready",
+      "tier": 2,
       "root": "C:/embd_toolchains/c2000/25.11.1.LTS/ti-cgt-c2000_25.11.1.LTS",
-      "cmd": "bin/cl2000.exe", "version": "25.11.1.LTS",
-      "cxx": true, "target_flag": "-v28",
+      "cmd": "bin/cl2000.exe",
+      "version": "25.11.1.LTS",
+      "cxx": true,
+      "target_flag": "-v28",
       "verified": "compiled abstract base + virtual dispatch + templates to object"
     },
     "msp430_gcc": {
-      "status": "ready", "tier": 3,
+      "status": "ready",
+      "tier": 3,
       "root": "C:/embd_toolchains/msp430/msp430-gcc-9.3.1.11_win64",
-      "cmd": "bin/msp430-elf-gcc.exe", "version": "9.3.1",
+      "cmd": "bin/msp430-elf-gcc.exe",
+      "version": "9.3.1",
       "cxx": true,
-      "note": "Modern replacement for the 4.6.6 mspgcc bundled with the Energia core."
+      "note": "Device headers and linker scripts ship SEPARATELY from the compiler. Without msp430-gcc-support-files a device build fails at 'msp430.h: No such file or directory', which reads as a broken install rather than a missing second download.",
+      "support_files": "C:/embd_toolchains/msp430/msp430-gcc-support-files"
     },
     "riscv_gcc": {
-      "status": "ready", "tier": 2,
+      "status": "ready",
+      "tier": 2,
       "root": "C:/embd_toolchains/riscv/xpack-riscv-none-elf-gcc-15.2.0-1",
-      "cmd": "bin/riscv-none-elf-gcc.exe", "version": "15.2.0",
+      "cmd": "bin/riscv-none-elf-gcc.exe",
+      "version": "15.2.0",
       "cxx": true,
       "note": "For the NEORV32 soft core."
     },
     "arm_gcc": {
-      "status": "ready", "tier": 3,
+      "status": "ready",
+      "tier": 3,
       "cmd": "C:/msys64/ucrt64/bin/arm-none-eabi-gcc.exe",
       "cxx": true
     },
     "xc8": {
-      "status": "ready", "tier": 3,
+      "status": "ready",
+      "tier": 3,
       "root": "C:/embd_toolchains/pic/xc8/v3.00",
-      "cmd": "bin/xc8-cc.exe", "version": "V3.00",
+      "cmd": "bin/xc8-cc.exe",
+      "version": "V3.00",
       "cxx": false,
-      "devices": ["18F4520", "16F1939"],
+      "devices": [
+        "18F4520",
+        "16F1939"
+      ],
       "verified": "compiled the ND_REENTRANT vtable pattern for PIC18 and PIC16",
       "note": "No C++ compiler exists for XC8 - Tier 3 only, via the NiusDuino C shim."
     },
     "xc16": {
-      "status": "ready", "tier": 3,
+      "status": "ready",
+      "tier": 3,
       "root": "C:/embd_toolchains/pic/xc16/v2.10",
-      "cmd": "bin/xc16-gcc.exe", "version": "v2.10",
+      "cmd": "bin/xc16-gcc.exe",
+      "version": "v2.10",
       "cxx": false,
-      "devices": ["33FJ128GP802"],
+      "devices": [
+        "33FJ128GP802"
+      ],
       "note": "PIC24 / dsPIC33. C only."
     },
     "xc32": {
-      "status": "ready", "tier": 3,
+      "status": "ready",
+      "tier": 3,
       "root": "C:/embd_toolchains/pic/xc32/v6.00",
-      "cmd": "bin/xc32-gcc.exe", "version": "v6.00 (GCC 13.2.1)",
+      "cmd": "bin/xc32-gcc.exe",
+      "version": "v6.00 (GCC 13.2.1)",
       "cxx": true,
       "devices": [],
       "verified": "compiled the vtable pattern in C, and the abstract-base/virtual/template pattern in C++",
       "note": "PIC32 bare-metal, GCC 13.2.1 - far newer than chipKIT's 2019 pic32-gcc. XC32 v6 UNBUNDLED device support: -mprocessor now also requires -mdfp pointing at a Device Family Pack from microchip.com/packs, none of which ship with the compiler. Device-independent compilation needs neither flag, which is what the matrix uses."
     },
-
     "_install_note": "All three Microchip installers need UAC elevation AND '--netservername \"\"'. Omitting netservername makes the unattended install exit 1 with an encrypted errorDump. Pass the whole argument line as a single string so PowerShell does not drop the empty value."
   },
-
   "fpga": {
     "verilator": {
-      "status": "ready", "version": "5.048",
+      "status": "ready",
+      "version": "5.048",
       "cmd": "verilator",
       "invoke": "C:/msys64/usr/bin/bash.exe -lc 'export PATH=/ucrt64/bin:$PATH; verilator ...'",
       "note": "MUST run under MSYS2 bash - Git Bash perl lacks Pod::Usage."
     },
-    "iverilog": { "status": "ready", "version": "13.0", "cmd": "C:/msys64/ucrt64/bin/iverilog.exe" },
-    "gtkwave":  { "status": "ready", "version": "3.3.127", "cmd": "C:/msys64/ucrt64/bin/gtkwave.exe" }
+    "iverilog": {
+      "status": "ready",
+      "version": "13.0",
+      "cmd": "C:/msys64/ucrt64/bin/iverilog.exe"
+    },
+    "gtkwave": {
+      "status": "ready",
+      "version": "3.3.127",
+      "cmd": "C:/msys64/ucrt64/bin/gtkwave.exe"
+    }
   }
 }
