@@ -103,7 +103,17 @@ bool NiusOLED::begin()
     if (nd_module_config(_module, &cfg) != ND_OK) return false;
 
     nd_controller ctrl = nd_module_controller(_module);
-    if (ctrl != ND_CTRL_SSD1306 && ctrl != ND_CTRL_SH1106) return false;
+    if (ctrl != ND_CTRL_SSD1306 && ctrl != ND_CTRL_SH1106 &&
+        ctrl != ND_CTRL_ST7920) return false;
+
+    /*
+     * The ST7920 has no D/C line -- RS travels inside a sync octet -- and its
+     * chip select is active HIGH, the opposite of nd_bus. Both are forced here
+     * rather than trusted from the constructor, because a D/C pin driven
+     * against this panel corrupts every transfer and an asserted-low CS
+     * deselects it entirely. Tie CS high on the module.
+     */
+    if (ctrl == ND_CTRL_ST7920) { _i2c = false; _dc = -1; _cs = -1; }
 
     if (_i2c) {
         nd_i2c_cfg i2c;
@@ -134,7 +144,11 @@ bool NiusOLED::begin()
     if (nd_bus_begin(&_bus) != ND_OK) return false;
     if (!_i2c) nd_bus_select(&_bus, 1);
 
-    if (nd_ssd1306_init(&_panel, &_bus, &cfg) != ND_OK) return false;
+    if (ctrl == ND_CTRL_ST7920) {
+        if (nd_st7920_init(&_panel, &_bus, &cfg) != ND_OK) return false;
+    } else {
+        if (nd_ssd1306_init(&_panel, &_bus, &cfg) != ND_OK) return false;
+    }
 
     /*
      * Always FULL: these controllers cannot do random access, so DIRECT is

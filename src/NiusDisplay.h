@@ -47,6 +47,7 @@ extern "C" {
 #include "panels/color/nd_ili9341.h"
 #include "panels/color/nd_gc9a01.h"
 #include "panels/mono/nd_ssd1306.h"
+#include "panels/mono/nd_st7920.h"
 #include "panels/led/nd_max7219.h"
 #include "panels/led/nd_tm1637.h"
 #include "panels/char/nd_hd44780.h"
@@ -257,8 +258,16 @@ public:
 
     bool begin();
 
-    /* Panel contrast, 0..255. Named to match the universal surface API. */
-    void setBrightness(uint8_t v) { nd_ssd1306_set_contrast(&_panel, v); }
+    /*
+     * Panel contrast, 0..255. An ST7920 has no contrast register at all --
+     * its bias is a trimmer on the board -- so the call is ignored there
+     * rather than sending an SSD1306 command to a controller that would read
+     * it as something else entirely.
+     */
+    void setBrightness(uint8_t v) {
+        if (nd_module_controller(_module) != ND_CTRL_ST7920)
+            nd_ssd1306_set_contrast(&_panel, v);
+    }
     void invert(bool on) {
         if (_panel.vt && _panel.vt->set_invert) _panel.vt->set_invert(&_panel, on ? 1 : 0);
     }

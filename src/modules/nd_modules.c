@@ -133,6 +133,25 @@ static ND_ROM nd_module_info MODULES[] = {
      * NOT hardware-verified here.
      */
     { ND_CTRL_SSD1306, 72, 40, 128, 40, 28, 0, ND_FALSE, ND_ORDER_RGB, ND_FMT_MONO, 0 },
+
+    /* ================= ST7920 128x64 ===================================
+     * The "12864B" graphic LCD, and the cheapest dot-matrix panel that a
+     * 2 KB part can realistically drive -- it takes the row-major buffer
+     * with no transpose, unlike every OLED here.
+     *
+     * mem_* is 128x64, NOT the 256x32 that GDRAM physically is. The panel
+     * folds -- it shows the right half of memory below the left half -- but
+     * that fold is a property of the CHIP and identical on every ST7920 ever
+     * made, so it lives in the driver. This table is for what varies BETWEEN
+     * modules carrying the same controller, and recording the raw GDRAM shape
+     * here would only break the invariant that the glass fits inside the
+     * memory, which catches real mistakes on every other entry.
+     *
+     * Two wiring facts that genuinely do belong to the module: PSB must be
+     * tied LOW for serial mode, and CS is active HIGH -- the opposite of every
+     * other panel in this table.
+     */
+    { ND_CTRL_ST7920, 128, 64, 128, 64, 0, 0, ND_FALSE, ND_ORDER_RGB, ND_FMT_MONO, 0 },
 };
 
 #if ND_MODULE_NAMES
@@ -158,6 +177,7 @@ static const char *const MODULE_NAMES[] = {
     "SH1106 1.3in 128x64",
     "PCD8544 84x48 (Nokia 5110)",
     "SSD1306 0.42in 72x40 (col offset 28)",
+    "ST7920 128x64 (12864B graphic LCD)",
 };
 #endif
 
