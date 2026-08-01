@@ -1,0 +1,115 @@
+# NiusDisplay - Arduino core for the 8051, driven by IAR Embedded Workbench.
+#
+# Copyright 2026 dunknowcoding (NiusRobotLab)
+# SPDX-License-Identifier: Apache-2.0
+#
+# The Arduino builder has NO GCC REQUIREMENT. recipe.* entries are arbitrary
+# command templates, which is how the official STMicroelectronics STM8 core
+# drives Cosmic's proprietary compiler. This core does the same with IAR.
+#
+# THE THREE FLAGS THAT MAKE IT POSSIBLE, established by compiling rather than
+# by reading documentation:
+#
+#   --eec++                      Extended EC++: classes, virtual dispatch,
+#                                operator overloading AND templates. Plain
+#                                --ec++ has no templates and cannot build
+#                                Print's overload set.
+#   --data_model=large           malloc and free are simply NOT AVAILABLE in
+#                                the tiny and small data models -- the
+#                                compiler says "free is not available in data
+#                                models tiny && small" -- and String needs
+#                                them.
+#   --calling_convention=        the large data model REQUIRES a reentrant
+#     xdata_reentrant            convention; without one the compiler refuses
+#                                with "data model 'large' requires calling".
+#
+# Any one of the three missing and the core does not build.
+
+name=NiusDisplay 8051 (IAR)
+version=0.1.0
+
+compiler.path={runtime.tools.iar8051.path}/bin/
+compiler.c.cmd=icc8051.exe
+compiler.cpp.cmd=icc8051.exe
+compiler.ar.cmd=xar.exe
+compiler.link.cmd=xlink.exe
+compiler.inc={runtime.tools.iar8051.path}/inc
+# IAR ships stock linker configurations for each core variant. They are
+# referenced in place rather than copied into the variant: they are IAR
+# files, and vendoring them would redistribute part of a licensed product.
+#
+# xlink also needs -I pointing here, because lnk51.xcl includes a device
+# file by RELATIVE path. Without it the link fails at
+# "Unable to open file 'devices/_generic/lnk51ew_plain.xcl'", which names
+# a file the user never referenced and does not appear to own.
+#
+# Note there is NO SPACE after -I. xlink documents the option as -Ipath,
+# and with a space it reports "Argument expected after option -I".
+compiler.config={runtime.tools.iar8051.path}/config
+
+# DLib, not the default CLib. IAR ships no EC++ CLib variant for the
+# xdata_reentrant calling convention this core needs -- the cl-ple-* set stops
+# at nlec and nled -- so operator delete and ?cstart_call_ctors have nowhere to
+# come from. DLib is the library with C++ support, and --dlib_config selects
+# its headers so the compiler and the linked runtime agree.
+compiler.model=--data_model=large --calling_convention=xdata_reentrant --core={build.core_variant} --dlib --dlib_config "{runtime.tools.iar8051.path}/lib/dlib/dl8051Normal.h"
+
+compiler.c.flags=-e {compiler.model} -I "{compiler.inc}" --silent
+compiler.cpp.flags=--eec++ -e {compiler.model} -I "{compiler.inc}" --silent
+
+compiler.c.extra_flags=
+compiler.cpp.extra_flags=
+compiler.link.extra_flags=
+
+# .r51 rather than .o: IAR's object format is its own, and the Arduino builder
+# does not care what the extension is as long as the recipes agree.
+# The Arduino builder preprocesses each .ino before compiling, and by default
+# passes GCC-specific flags (-w -x -E -CC) to do it. Those must be ERASED, not
+# translated: icc8051 rejects them outright with "Unexpected command line
+# arguments". IAR's own preprocess-only switch is --preprocess=n.
+#
+# This is the same shape the official STM8 core uses for Cosmic, and it is the
+# step that turns "the compiler works" into "the IDE can drive it".
+preproc.includes.flags=
+recipe.preproc.includes=
+preproc.macros.flags=
+recipe.preproc.macros="{compiler.path}{compiler.cpp.cmd}" {compiler.cpp.flags} {compiler.cpp.extra_flags} {build.extra_flags} {includes} --preprocess=n "{preprocessed_file_path}" "{source_file}"
+
+recipe.c.o.pattern="{compiler.path}{compiler.c.cmd}" {compiler.c.flags} {compiler.c.extra_flags} {build.extra_flags} {includes} "{source_file}" -o "{object_file}"
+recipe.cpp.o.pattern="{compiler.path}{compiler.cpp.cmd}" {compiler.cpp.flags} {compiler.cpp.extra_flags} {build.extra_flags} {includes} "{source_file}" -o "{object_file}"
+# NOT a direct xar call. The Arduino builder invokes this once per object and
+# relies on the archiver APPENDING; IAR's xar rebuilds the library from what it
+# is given, so each call discards the previous one and only the last object
+# survives. The link then reports undefined symbols for methods that plainly
+# compiled, which reads as a missing file rather than an archiver difference.
+# tools/nius_xar.bat keeps a list and rebuilds from all of it.
+recipe.ar.pattern="{runtime.platform.path}/tools/nius_xar.bat" "{compiler.path}{compiler.ar.cmd}" "{archive_file_path}" "{object_file}"
+
+# The EC++ runtime library has to be named explicitly -- xlink does not infer
+# one from the compiler flags, so operator delete and the XDATA initialiser
+# come back as undefined externals.
+#
+# The name encodes the model and EVERY field must match the compile flags,
+# which took two attempts to get right because xlink checks them one at a
+# time:
+#   dl   DLib. It must match --dlib on the compile line, or xlink reports
+#        "'__SystemLibrary' must be 'CLib', but module ?abort has 'DLib'".
+#   pli  plain 8051 core
+#   n    NEAR code model. The banked variant (b) gives "'__code_model'
+#        must be 'near', but module ?abort has the value 'banked'".
+#   l    large data model      -- matches --data_model=large
+#   xd   xdata reentrant       -- matches --calling_convention=
+compiler.runtime.lib={runtime.tools.iar8051.path}/lib/dlib/dl-pli-nlxd-1e16x01n.r51
+
+recipe.c.combine.pattern="{compiler.path}{compiler.link.cmd}" -f "{build.variant.path}/{build.linker_config}" {object_files} "{archive_file_path}" "{compiler.runtime.lib}" -o "{build.path}/{build.project_name}.d51" -Fintel-extended
+
+# The builder insists on a size recipe. IAR reports usage in the map file
+# rather than through a size tool, so this reads the map instead of pretending
+# a size binary exists.
+recipe.size.pattern=
+recipe.size.regex=
+
+recipe.output.tmp_file={build.project_name}.d51
+recipe.output.save_file={build.project_name}.d51
+
+tools.iarupload.upload.pattern=

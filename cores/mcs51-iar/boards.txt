@@ -1,0 +1,34 @@
+# NiusDisplay 8051 (IAR) - boards.
+#
+# Copyright 2026 dunknowcoding (NiusRobotLab)
+# SPDX-License-Identifier: Apache-2.0
+
+menu.core=8051 core variant
+
+generic8051.name=Generic 8051 (classic core)
+generic8051.build.mcu=8051
+generic8051.build.core=arduino
+generic8051.build.variant=generic
+generic8051.build.core_variant=plain
+generic8051.build.linker_config=nius8051.xcl
+generic8051.build.board=NIUS_8051_GENERIC
+# Must exist even when empty: the Arduino builder substitutes an
+# UNDEFINED property literally, so the compiler would receive the text
+# "{build.extra_flags}" and treat it as a second source file.
+generic8051.build.extra_flags=
+generic8051.upload.maximum_size=65536
+generic8051.upload.maximum_data_size=256
+
+# The extended core has more registers and a different calling setup, so it is
+# a separate board rather than a menu item: mixing objects built for the two
+# links without complaint and misbehaves at run time.
+extended8051.name=Extended 8051 (Dallas/Maxim core)
+extended8051.build.mcu=8051
+extended8051.build.core=arduino
+extended8051.build.variant=generic
+extended8051.build.core_variant=plain
+extended8051.build.linker_config=nius8051.xcl
+extended8051.build.board=NIUS_8051_EXTENDED
+extended8051.build.extra_flags=
+extended8051.upload.maximum_size=65536
+extended8051.upload.maximum_data_size=256
