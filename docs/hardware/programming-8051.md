@@ -10,8 +10,9 @@ parts are on order.
 | **STC15W408AS** | 8 KB | serial bootloader **only** | `stcgal` + USB-TTL |
 | **AT89C2051** | 2 KB | 12 V parallel | [Nano programmer](#at89c2051--nano-v3-programmer) |
 
-> **Before flashing anything, read the footprint warning below.** The library
-> does not currently fit any of these parts.
+> **Read [the footprint section](#footprint-what-fits-and-what-does-not)
+> before planning a project.** Segment and character displays fit the 8 KB
+> parts comfortably (4,677 B). The graphics path does not fit any of them yet.
 
 ---
 
