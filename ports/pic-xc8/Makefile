@@ -51,4 +51,7 @@ demo.hex: $(SOURCES)
 	$(XC8) $(CFLAGS) $(SOURCES) -o demo.hex
 
 clean:
-	rm -f *.hex *.o *.p1 *.d *.cmf *.sdb *.elf *.lst startup.*
+	rm -f *.hex *.o *.p1 *.d *.cmf *.sdb *.elf *.lst *.hxl *.s *.sym startup.*
+	# XC8 creates temp directories wherever TMPDIR points, and TMPDIR is
+	# pinned here so GCC can write at all on Windows. They must go too.
+	rm -rf xcAs* xcDr*

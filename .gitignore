@@ -132,3 +132,13 @@ ports/**/*.d
 ports/**/*.cmf
 ports/**/*.sdb
 ports/**/startup.*
+ports/**/*.hxl
+ports/**/*.s
+ports/**/*.lst
+ports/**/*.sym
+# XC8 creates temp directories wherever TMPDIR points, and the port Makefiles
+# point it at the build directory so GCC can write at all on Windows. Those
+# are named xcAs* / xcDr* and must never be committed.
+ports/**/xcAs*/
+ports/**/xcDr*/
+ports/**/xc??????/
