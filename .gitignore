@@ -142,3 +142,7 @@ ports/**/*.sym
 ports/**/xcAs*/
 ports/**/xcDr*/
 ports/**/xc??????/
+ports/**/*.obj
+ports/**/*.asm
+ports/**/*.temp
+ports/**/*.bin
