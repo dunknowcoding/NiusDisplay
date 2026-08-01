@@ -311,11 +311,13 @@ def check_core(cfg) -> list[tuple]:
     sources += sorted((REPO / "src" / "panels").rglob("*.c"))
     sources += sorted((REPO / "src" / "modules").glob("*.c"))
     sources += sorted((REPO / "src" / "touch").glob("*.c"))
+    sources += sorted((REPO / "src" / "ui").glob("*.c"))
     inc = str(REPO / "src" / "core")
     panel_incs = [str(d) for d in sorted((REPO / "src" / "panels").glob("*"))
                   if d.is_dir()]
     panel_incs.append(str(REPO / "src" / "modules"))
     panel_incs.append(str(REPO / "src" / "touch"))
+    panel_incs.append(str(REPO / "src" / "ui"))
 
     if not sources:
         return [("core/-", SKIP, "no sources yet", "", "")]
@@ -428,12 +430,14 @@ def check_tests(cfg) -> list[tuple]:
     panels = [str(p) for p in sorted((REPO / "src" / "panels").rglob("*.c"))]
     panels += [str(p) for p in sorted((REPO / "src" / "modules").glob("*.c"))]
     panels += [str(p) for p in sorted((REPO / "src" / "touch").glob("*.c"))]
+    panels += [str(p) for p in sorted((REPO / "src" / "ui").glob("*.c"))]
     incs = ["-I", str(REPO / "tests"), "-I", str(REPO / "src" / "core")]
     for d in sorted((REPO / "src" / "panels").glob("*")):
         if d.is_dir():
             incs += ["-I", str(d)]
     incs += ["-I", str(REPO / "src" / "modules")]
     incs += ["-I", str(REPO / "src" / "touch")]
+    incs += ["-I", str(REPO / "src" / "ui")]
 
     suites = sorted((REPO / "tests").glob("test_*.c"))
     for src in suites:

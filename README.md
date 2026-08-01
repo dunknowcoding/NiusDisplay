@@ -5,7 +5,7 @@
 ### One display library for every board — colour TFT, OLED, character LCD, LED matrix, e‑paper and touch
 
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![status](https://img.shields.io/badge/status-P5%20touch-blue)](#project-status)
+[![status](https://img.shields.io/badge/status-P6%20widgets-blue)](#project-status)
 [![arduino](https://img.shields.io/badge/Arduino%20targets-17%20compile--verified-success)](#verified-platforms)
 [![baremetal](https://img.shields.io/badge/bare--metal-9%20toolchains-success)](#verified-platforms)
 [![drivers](https://img.shields.io/badge/drivers-12%20controllers-success)](#verified-platforms)
@@ -188,6 +188,7 @@ because they are what the DIRECT render mode exists to make possible:
 | `gc9a01_gauge_basic` | 240×240 round TFT | 14954 B — 46% | 715 B — 34% |
 | `st7789_hello_adv` | 240×240 TFT, buffered | 17058 B — 52% | 994 B — 48% |
 | `xpt2046_touch_basic` | 240×320 TFT + touch | 18210 B — 56% | 743 B — 36% |
+| `ui_button_basic` | full touch UI, 6 widgets | 24998 B — 77% | 1022 B — 49% |
 
 A 240×240 colour TFT, an animated round gauge, a scrolling LED matrix and a
 four-row menu — all from an UNO. The OLED is the outlier and unavoidably so: a
