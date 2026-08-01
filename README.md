@@ -5,10 +5,10 @@
 ### One display library for every board — colour TFT, OLED, character LCD, LED matrix, e‑paper and touch
 
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![status](https://img.shields.io/badge/status-P6%20widgets-blue)](#project-status)
+[![status](https://img.shields.io/badge/status-P9%20FPGA-blue)](#project-status)
 [![arduino](https://img.shields.io/badge/Arduino%20targets-17%20compile--verified-success)](#verified-platforms)
 [![baremetal](https://img.shields.io/badge/bare--metal-9%20toolchains-success)](#verified-platforms)
-[![drivers](https://img.shields.io/badge/drivers-12%20controllers-success)](#verified-platforms)
+[![drivers](https://img.shields.io/badge/drivers-16%20controllers-success)](#verified-platforms)
 [![hardware](https://img.shields.io/badge/hardware-not%20yet%20verified-lightgrey)](#what-verified-means-here)
 
 *A portable C99 core behind a 12‑function HAL. Arduino is one binding, not the foundation.*
@@ -19,15 +19,19 @@
 
 > ### ⚠️ Project status
 >
-> **P5 — five device classes plus touch.** Eleven drivers: **ST7789, ST7735,
-> ILI9341, GC9A01** (colour), **SSD1306, SH1106** (mono), **MAX7219** (LED
-> matrix), **HD44780** (char LCD), **TM1637** (7-segment), **XPT2046**
-> (resistive touch) and **FT6x36** (capacitive touch). Eight examples compile
-> on UNO, ESP32 and RP2040.
+> **P9 — seven device classes, and an 8051 that runs Arduino sketches.**
+> Sixteen drivers: **ST7789, ST7735, ILI9341, ILI9486, ILI9488, ST7796,
+> GC9A01** (colour), **SSD1306, SH1106, PCD8544** (mono), **SSD1680**
+> (e-paper), **HD44780** (char LCD), **MAX7219** (LED matrix), **TM1637**
+> (7-segment), **XPT2046** and **FT6x36** (touch). Plus the **NiusUI** widget
+> toolkit — which compiles on an 8051 — a **NiusDuino** shim with five
+> bare-metal ports, an **Arduino core for the 8051** built on IAR, and a
+> synthesisable **SPI master** in Verilog.
 >
 > **No display hardware has been connected to any of this.** Every driver is
 > `simulation-verified` — its byte stream is diffed against the controller
-> datasheet — and explicitly *not* `hardware-verified`.
+> datasheet, and rendered so the result can be looked at — and explicitly
+> *not* `hardware-verified`.
 >
 > This README documents what has actually been verified, and is updated as each
 > phase lands. It is not a description of an intended future state.
