@@ -8,7 +8,7 @@
 [![status](https://img.shields.io/badge/status-P5%20touch-blue)](#project-status)
 [![arduino](https://img.shields.io/badge/Arduino%20targets-17%20compile--verified-success)](#verified-platforms)
 [![baremetal](https://img.shields.io/badge/bare--metal-9%20toolchains-success)](#verified-platforms)
-[![drivers](https://img.shields.io/badge/drivers-11%20controllers-success)](#verified-platforms)
+[![drivers](https://img.shields.io/badge/drivers-12%20controllers-success)](#verified-platforms)
 [![hardware](https://img.shields.io/badge/hardware-not%20yet%20verified-lightgrey)](#what-verified-means-here)
 
 *A portable C99 core behind a 12‑function HAL. Arduino is one binding, not the foundation.*
