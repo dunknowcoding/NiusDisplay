@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
@@ -23,6 +24,11 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 LOCK = None
+
+# Every artefact this run produces lives under a directory named for THIS
+# process. The machine also runs other arduino-cli and MSYS work, so nothing
+# here may share a path with anything outside this run.
+RUN_ID = f"r{os.getpid()}"
 CFG = REPO / "tools" / "toolchains.json"
 WORK = REPO / "_work" / "matrix"
 MSYS_BASH = "C:/msys64/usr/bin/bash.exe"
@@ -124,15 +130,23 @@ void nd_smoke(void) { g_surf.vt = &DUMMY_VT; g_surf.acc = 0; box(&g_surf, 0, 0, 
 def acquire_lock():
     """Refuse to run two matrices at once.
 
-    arduino-cli keeps a global sketch cache and a shared core archive outside
-    any --build-path, so two concurrent runs corrupt each other's
-    intermediates. The failures that produces are actively misleading: the
-    linker reports things like "undefined reference to pinMode" from inside
-    the Arduino core's own SPI.cpp, which looks like a serious library bug and
-    is nothing of the kind.
+    The corruption this prevents was originally blamed on arduino-cli's global
+    caches, and that turned out to be wrong. Measuring it -- watching the
+    mtimes under AppData/Local/arduino/cores across a build -- shows that
+    passing --build-path keeps the compiled core archive INSIDE the build
+    directory and never touches the global cache at all.
 
-    Three separate debugging sessions were spent on those phantom failures
-    before this lock existed.
+    The actual cause was this script: build paths were unique per TARGET but
+    not per RUN, so two matrices building the same target wrote the same
+    intermediates. The failures were badly misleading -- the linker reported
+    "undefined reference to pinMode" from inside the Arduino core's own
+    SPI.cpp, which reads as a serious library bug and is nothing of the kind --
+    and three debugging sessions went into chasing them.
+
+    RUN_ID now makes every path private to one process, so this lock is no
+    longer what prevents corruption; it just stops two runs fighting over the
+    same _work tree and doubling the machine's load. Other arduino-cli work
+    elsewhere on this machine is unaffected either way.
     """
     global LOCK
     lock_path = WORK / "matrix.lock"
@@ -145,8 +159,12 @@ def acquire_lock():
         if age < 3600:
             print(f"error: another compile_matrix is running "
                   f"(lock held {age:.0f}s ago at {lock_path})", file=sys.stderr)
-            print("       concurrent runs corrupt arduino-cli's shared cache "
-                  "and produce misleading failures.", file=sys.stderr)
+            print("       two matrices at once share this repo's _work tree.",
+                  file=sys.stderr)
+            print("       (Separate arduino-cli runs elsewhere on this machine "
+                  "are fine: every", file=sys.stderr)
+            print("       build here uses a private --build-path and a pinned "
+                  "cache.)", file=sys.stderr)
             sys.exit(2)
         lock_path.unlink()
         LOCK = open(lock_path, "x")
@@ -170,11 +188,37 @@ def load_cfg() -> dict:
 
 
 def run(cmd, cwd=None, timeout=900):
-    """Run a command, returning (ok, combined_output)."""
+    """Run a command, returning (ok, combined_output).
+
+    The environment is pinned so a matrix run cannot collide with other
+    arduino-cli or MSYS work happening on the same machine:
+
+      ARDUINO_BUILD_CACHE_PATH  arduino-cli otherwise keeps a compiled core.a
+                                cache under AppData/Local/arduino/cores that
+                                EVERY invocation shares. Passing --build-path
+                                already keeps the core archive inside the build
+                                directory -- verified by watching that folder's
+                                mtimes across a build -- but pinning the cache
+                                too costs nothing and removes the question.
+
+      TMPDIR / TEMP / TMP       anything that falls back to a system temp
+                                directory lands in our own instead.
+
+    What is deliberately NOT isolated is the Arduino15 data directory. It holds
+    the installed cores and is READ during a build; copying it per run would
+    cost gigabytes. It is only written by `core install` and `lib install`, so
+    the one real conflict is running those DURING a matrix, which is rare and
+    obvious.
+    """
+    env = dict(os.environ)
+    scratch = WORK / "build" / RUN_ID / "tmp"
+    scratch.mkdir(parents=True, exist_ok=True)
+    env["ARDUINO_BUILD_CACHE_PATH"] = str(scratch / "cache")
+    env["TMPDIR"] = env["TEMP"] = env["TMP"] = str(scratch)
     try:
         p = subprocess.run(
             cmd, cwd=cwd, capture_output=True, text=True,
-            timeout=timeout, errors="replace",
+            timeout=timeout, errors="replace", env=env,
         )
         return p.returncode == 0, (p.stdout or "") + (p.stderr or "")
     except FileNotFoundError as e:
@@ -218,7 +262,7 @@ def check_arduino(cfg, sketch: Path | None) -> list[tuple]:
         # or a matrix run alongside an IDE build -- race on the same
         # intermediate files and fail with spurious "No such file or
         # directory" errors that look like real compile failures.
-        bp = WORK / "build" / f"arduino_{name}"
+        bp = WORK / "build" / RUN_ID / f"arduino_{name}"
         ok, out = run([a["cli"], "compile", "-b", fqbn, "--warnings", "none",
                        "--library", str(REPO), "--build-path", str(bp),
                        str(sketch)])
@@ -322,7 +366,7 @@ def check_examples(cfg) -> list[tuple]:
     for ex in examples:
         for label, fqbn in boards:
             t0 = time.time()
-            bp = WORK / "build" / f"ex_{ex.name}_{label}"
+            bp = WORK / "build" / RUN_ID / f"ex_{ex.name}_{label}"
             ok, out = run([a["cli"], "compile", "-b", fqbn, "--warnings", "none",
                            "--library", str(REPO), "--build-path", str(bp),
                            str(ex)])
@@ -440,7 +484,7 @@ def check_fpga(cfg) -> list[tuple]:
     """
     f = cfg["fpga"]
     results = []
-    d = WORK / "hdl"
+    d = WORK / "hdl" / RUN_ID
     d.mkdir(parents=True, exist_ok=True)
 
     rtl = sorted((REPO / "hdl" / "rtl").glob("*.v"))
@@ -472,13 +516,14 @@ def check_fpga(cfg) -> list[tuple]:
     for tb in tbs:
         rel = tb.relative_to(REPO).as_posix()
         srcs = " ".join(x.relative_to(REPO).as_posix() for x in rtl)
-        vvp = f"_work/hdl/{tb.stem}.vvp"
+        vvp = f"_work/matrix/hdl/{RUN_ID}/{tb.stem}.vvp"
         ok, out = msys(f"iverilog -g2012 -o {vvp} {rel} {srcs}")
         if not ok:
             add(f"sim/{tb.stem}", FAIL, "iverilog", tail(out))
             continue
         # vvp writes its VCD to the cwd, so run it from the work directory.
-        ok, out = msys(f"cd _work/hdl && vvp {tb.stem}.vvp")
+        # vvp writes its VCD to the cwd, so run from the per-run dir.
+        ok, out = msys(f"cd _work/matrix/hdl/{RUN_ID} && vvp {tb.stem}.vvp")
         passed = "PASS:" in out and "FAIL" not in out
         add(f"sim/{tb.stem}", PASS if (ok and passed) else FAIL,
             "vvp", "" if passed else tail(out))
