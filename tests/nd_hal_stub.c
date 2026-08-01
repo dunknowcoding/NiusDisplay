@@ -135,6 +135,14 @@ nd_result nd_hal_i2c_write(const nd_i2c_cfg *cfg, nd_u8 prefix,
     nd_rec_kind kind = (prefix == 0x40u) ? ND_REC_DATA : ND_REC_CMD;
     nd_u32 i;
     ND_UNUSED(cfg);
+
+    /* A prefix with no payload is one octet on the wire, which is how
+       register-less devices such as the PCF8574 backpack are driven. */
+    if (octets == 0) {
+        nd_rec_push(&nd_stub_rec, ND_REC_CMD, prefix);
+        return ND_OK;
+    }
+
     for (i = 0; i < octets; i++)
         nd_rec_push(&nd_stub_rec, kind, ND_OCTET_GET(data, i));
     return ND_OK;

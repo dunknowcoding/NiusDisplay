@@ -9,9 +9,17 @@ can do; the reverse is not always true, and the escape hatches at the end let
 you reach down when needed.
 
 **Status:** drivers exist for **ST7789**, **ST7735**, **ILI9341**, **GC9A01**
-(colour, via `NiusTFT`) and **SSD1306** / **SH1106** (monochrome, via
-`NiusOLED`). Nothing here has been run on physical hardware — see
+(colour, `NiusTFT`), **SSD1306** / **SH1106** (monochrome, `NiusOLED`),
+**MAX7219** (LED matrix, `NiusMatrix`) and **HD44780** (character LCD,
+`NiusCharLCD`). Nothing here has been run on physical hardware — see
 [what "verified" means](../README.md#what-verified-means-here).
+
+**Where the universal API stops.** `NiusTFT`, `NiusOLED` and `NiusMatrix` are
+all pixel-addressable and share the `NiusSurface` base, so every drawing call
+below works identically on all three. `NiusCharLCD` does not: an HD44780 stores
+character codes rather than pixels, so it has `Print`, `clear()`, `setCursor()`
+and `setBrightness()` but no drawing primitives at all — see
+[`NiusCharLCD`](#niuscharlcd--character-lcd).
 
 ---
 
@@ -369,6 +377,84 @@ Rotation is **flip-only**: these controllers can mirror but not transpose, so
 90° and 270° are not achievable and are treated as 0° and 180°. The reported
 `width()`/`height()` do not swap, rather than claiming a size the hardware
 cannot produce.
+
+---
+
+## `NiusMatrix` — LED matrix
+
+MAX7219, one or more 8×8 modules chained. **Pixel-addressable**, so every
+drawing call above works unchanged — this is the universal API being cashed
+rather than asserted.
+
+```cpp
+//          modules  cs   wiring
+NiusMatrix matrix(4, 10, ND_MAX7219_FC16);
+
+void setup() {
+  if (!matrix.begin()) while (1) delay(1000);
+  matrix.setIntensity(3);          // 0..15
+  matrix.setCursor(0, 1);
+  matrix.print("Hi");
+  matrix.flush();                  // nothing appears until this
+}
+```
+
+| Method | Notes |
+|---|---|
+| `setIntensity(0..15)` | Native scale. |
+| `setBrightness(0..255)` | Same thing, scaled, for API symmetry. |
+| `sleep(bool)` | |
+| `testAll(bool)` | Lights every LED, bypassing the framebuffer — separates a wiring fault from a drawing one. |
+
+**Wiring variant.** FC-16 boards mount the matrix a quarter turn from the chip;
+generic ones do not, and nothing printed on either board says which you have.
+If your text is rotated and mirrored, pass the other constant. This is the
+ST7735-tab problem in LED form.
+
+**Chaining.** The first word clocked out travels furthest and lands in the
+*last* device, so the driver fills the chain back to front. Surface width is
+`8 × devices`.
+
+---
+
+## `NiusCharLCD` — character LCD
+
+HD44780, usually behind a PCF8574 I²C backpack.
+
+**This class has no drawing primitives, deliberately.** The device stores
+character codes, not pixels. Inheriting `drawRect()` would mean it compiles and
+does nothing.
+
+```cpp
+NiusCharLCD lcd(20, 4, 0x27);      // cols, rows, I2C address
+// or parallel: NiusCharLCD lcd(16, 2, rs, en, d4, d5, d6, d7);
+
+void setup() {
+  if (!lcd.begin()) while (1) delay(1000);
+  lcd.setCursor(0, 0);
+  lcd.print("Hello");
+}
+```
+
+| Method | Notes |
+|---|---|
+| `clear()` · `home()` | |
+| `setCursor(col, row)` | Both zero-based. Handles the non-linear DDRAM map. |
+| `display(bool)` · `cursor(bool)` · `blink(bool)` | |
+| `backlight(bool)` · `setBrightness(v)` | |
+| `createChar(slot, rows)` | Slot `0`–`7`; eight rows of five bits, bit 4 leftmost. |
+| `print()` / `write()` | Via `Print`. |
+
+**Address:** `0x27` on most backpacks, `0x3F` on those using a PCF8574A. Try
+the other before suspecting anything else.
+
+**DDRAM is not linear.** On a 20×4 the rows sit at `0x00`, `0x40`, `0x14`,
+`0x54` — row 2 continues row 0. `setCursor()` handles it; hand-computed
+addresses will not.
+
+**`createChar()` restores the cursor.** Writing CGRAM leaves the address
+counter *in* CGRAM, which is why custom characters are so often followed by
+garbage elsewhere. The driver repositions for you.
 
 ---
 

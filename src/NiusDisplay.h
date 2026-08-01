@@ -47,6 +47,8 @@ extern "C" {
 #include "panels/color/nd_ili9341.h"
 #include "panels/color/nd_gc9a01.h"
 #include "panels/mono/nd_ssd1306.h"
+#include "panels/led/nd_max7219.h"
+#include "panels/char/nd_hd44780.h"
 }
 
 /* Colour names, in the ND_RGB space the core uses. */
@@ -276,6 +278,105 @@ private:
     /* 128x64 at 1bpp. Sized for the largest supported panel so a 128x32
        module simply uses the first half. */
     uint8_t  _buf[1024];
+};
+
+/*
+ * LED matrix - MAX7219, one or more 8x8 modules chained.
+ *
+ * Pixel-addressable, so it derives from NiusSurface and takes exactly the same
+ * drawing calls as a colour TFT: fillRect, drawLine, print, the font engine.
+ * That is the universal API being cashed rather than asserted.
+ *
+ * WIRING VARIANT: FC-16 boards mount the matrix a quarter turn from the chip.
+ * Driving one as generic shows text rotated and mirrored, and nothing on
+ * either board says which you have -- so try the other if it looks wrong.
+ */
+class NiusMatrix : public NiusSurface {
+public:
+    NiusMatrix(uint8_t devices, int8_t cs,
+               uint8_t wiring = ND_MAX7219_FC16, uint32_t hz = 10000000UL)
+        : _devices(devices ? devices : 1), _cs(cs), _wiring(wiring), _hz(hz) { }
+
+    bool begin();
+
+    /* 0..15. Named to match every other device class. */
+    void setBrightness(uint8_t v) { nd_max7219_intensity(&_panel, (nd_u8)(v >> 4)); }
+    void setIntensity(uint8_t v)  { nd_max7219_intensity(&_panel, v); }
+
+    void sleep(bool on) {
+        if (_panel.vt && _panel.vt->set_sleep) _panel.vt->set_sleep(&_panel, on ? 1 : 0);
+    }
+    /* Lights every LED regardless of buffer contents - useful for checking
+       wiring before blaming the driver. */
+    void testAll(bool on) {
+        if (_panel.vt && _panel.vt->set_invert) _panel.vt->set_invert(&_panel, on ? 1 : 0);
+    }
+
+private:
+    uint8_t  _devices;
+    int8_t   _cs;
+    uint8_t  _wiring;
+    uint32_t _hz;
+    /* One octet per module per row, eight rows. Eight chained modules is
+       64 octets, which fits anywhere. */
+    uint8_t  _buf[8 * 8];
+};
+
+/*
+ * Character LCD - HD44780, usually behind a PCF8574 I2C backpack.
+ *
+ * Deliberately NOT a NiusSurface. This device stores character CODES, not
+ * pixels: there is no way to set an arbitrary dot, and the only route to a
+ * custom shape is the eight CGRAM glyphs. Inheriting the pixel API would mean
+ * drawRect() compiling and doing nothing, which is worse than it not
+ * compiling at all.
+ *
+ * What IS shared is the genuinely universal part: Print, clear(),
+ * setBrightness() and cursor positioning.
+ */
+class NiusCharLCD : public Print {
+public:
+    /* I2C backpack. 0x27 on most boards; 0x3F on those using a PCF8574A. */
+    NiusCharLCD(uint8_t cols, uint8_t rows, uint8_t addr = 0x27)
+        : _cols(cols), _rows(rows), _addr(addr), _i2c(true), _ready(false) { }
+
+    /* Direct 4-bit parallel, with RW tied to ground. */
+    NiusCharLCD(uint8_t cols, uint8_t rows,
+                int8_t rs, int8_t en, int8_t d4, int8_t d5, int8_t d6, int8_t d7,
+                int8_t backlight = -1)
+        : _cols(cols), _rows(rows), _addr(0), _i2c(false), _ready(false),
+          _rs(rs), _en(en), _d4(d4), _d5(d5), _d6(d6), _d7(d7), _bl(backlight) { }
+
+    bool begin();
+    bool ready() const { return _ready; }
+
+    uint8_t cols() const { return _cols; }
+    uint8_t rows() const { return _rows; }
+
+    void clear()                        { nd_hd44780_clear(&_lcd); }
+    void home()                         { nd_hd44780_home(&_lcd); }
+    void setCursor(uint8_t c, uint8_t r){ nd_hd44780_set_cursor(&_lcd, c, r); }
+
+    void display(bool on)               { nd_hd44780_display(&_lcd, on); }
+    void cursor(bool on)                { nd_hd44780_cursor(&_lcd, on); }
+    void blink(bool on)                 { nd_hd44780_blink(&_lcd, on); }
+    void backlight(bool on)             { nd_hd44780_backlight(&_lcd, on); }
+    void setBrightness(uint8_t v)       { nd_hd44780_backlight(&_lcd, v ? 1 : 0); }
+
+    /* Slot 0..7, eight rows of five bits each with bit 4 leftmost. The cursor
+       is restored afterwards, so printing straight after is safe. */
+    void createChar(uint8_t slot, const uint8_t *rows) {
+        nd_hd44780_create_char(&_lcd, slot, (ND_ROM nd_u8 *)rows);
+    }
+
+    virtual size_t write(uint8_t ch) { nd_hd44780_write_char(&_lcd, ch); return 1; }
+
+private:
+    uint8_t _cols, _rows, _addr;
+    bool    _i2c, _ready;
+    int8_t  _rs, _en, _d4, _d5, _d6, _d7, _bl;
+    nd_bus     _bus;
+    nd_hd44780 _lcd;
 };
 
 #endif /* ARDUINO */

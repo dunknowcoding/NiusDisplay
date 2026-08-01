@@ -5,10 +5,10 @@
 ### One display library for every board — colour TFT, OLED, character LCD, LED matrix, e‑paper and touch
 
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![status](https://img.shields.io/badge/status-P3%20colour%20%2B%20mono-blue)](#project-status)
+[![status](https://img.shields.io/badge/status-P4%204%20device%20classes-blue)](#project-status)
 [![arduino](https://img.shields.io/badge/Arduino%20targets-17%20compile--verified-success)](#verified-platforms)
 [![baremetal](https://img.shields.io/badge/bare--metal-9%20toolchains-success)](#verified-platforms)
-[![drivers](https://img.shields.io/badge/drivers-6%20controllers-success)](#verified-platforms)
+[![drivers](https://img.shields.io/badge/drivers-8%20controllers-success)](#verified-platforms)
 [![hardware](https://img.shields.io/badge/hardware-not%20yet%20verified-lightgrey)](#what-verified-means-here)
 
 *A portable C99 core behind a 12‑function HAL. Arduino is one binding, not the foundation.*
@@ -19,10 +19,10 @@
 
 > ### ⚠️ Project status
 >
-> **P3 — colour and monochrome.** The portable core, the module database, the
-> Arduino API and six drivers — **ST7789, ST7735, ILI9341, GC9A01** (colour)
-> and **SSD1306, SH1106** (mono) — are in place. Four examples compile on UNO,
-> ESP32 and RP2040.
+> **P4 — four device classes.** Eight drivers across colour TFT, monochrome
+> OLED, LED matrix and character LCD: **ST7789, ST7735, ILI9341, GC9A01,
+> SSD1306, SH1106, MAX7219, HD44780**. Six examples compile on UNO, ESP32 and
+> RP2040.
 >
 > **No display hardware has been connected to any of this.** Every driver is
 > `simulation-verified` — its byte stream is diffed against the controller
@@ -105,9 +105,20 @@ tft.setRotation(0);          // re-applies MADCTL
 ```
 
 `NiusTFT` inherits Arduino's `Print`, so `print()`, `println()`, floats and
-`print(n, HEX)` all work on the display. The same `NiusSurface` base will carry
-`NiusOLED`, `NiusEPaper`, `NiusMatrix`, `NiusCharLCD` and `NiusSegment`, so code
-written against it moves between device classes unchanged.
+`print(n, HEX)` all work on the display.
+
+**The universal API stops where the hardware does, on purpose.** Every
+*pixel-addressable* device shares the `NiusSurface` base and takes identical
+drawing calls — `NiusTFT`, `NiusOLED` and `NiusMatrix` today, `NiusEPaper`
+later. An 8×8 LED matrix genuinely runs the same `fillRect` and font engine as
+a 240×320 TFT.
+
+`NiusCharLCD` deliberately does **not**. An HD44780 stores character *codes*,
+not pixels; there is no way to set an arbitrary dot, and the only route to a
+custom shape is its eight CGRAM glyphs. So it inherits `Print` and shares
+`clear()`, `setCursor()` and `setBrightness()` — the parts that are genuinely
+universal — and simply has no `drawRect`. A rectangle that compiles and
+silently does nothing would be worse than one that does not compile.
 
 Three render modes serve everything from a 2 KB AVR to an ESP32, behind one drawing API:
 
@@ -166,14 +177,18 @@ Every library source is compiled on **all nine**, not just a smoke file — that
 **Examples — compiled on UNO, ESP32 and RP2040.** The AVR figures matter most,
 because they are what the DIRECT render mode exists to make possible:
 
-| Sketch | Flash (of 32 KB) | RAM (of 2 KB) |
-|---|---|---|
-| `st7789_hello_basic` | 12212 B — 37% | 525 B — 25% |
-| `gc9a01_gauge_basic` | 14954 B — 46% | 715 B — 34% |
-| `st7789_hello_adv` | 17052 B — 52% | 994 B — 48% |
+| Sketch | Device | Flash (of 32 KB) | RAM (of 2 KB) |
+|---|---|---|---|
+| `hd44780_menu_adv` | 20×4 char LCD | 7586 B — 23% | 646 B — 31% |
+| `max7219_scroll_basic` | 32×8 LED matrix | 10806 B — 33% | 597 B — 29% |
+| `st7789_hello_basic` | 240×240 TFT | 12212 B — 37% | 525 B — 25% |
+| `ssd1306_text_basic` | 128×64 OLED | 13566 B — 41% | 1661 B — 81% |
+| `gc9a01_gauge_basic` | 240×240 round TFT | 14954 B — 46% | 715 B — 34% |
+| `st7789_hello_adv` | 240×240 TFT, buffered | 17058 B — 52% | 994 B — 48% |
 
-A 240×240 colour TFT — and an animated round gauge — driven from an UNO with
-1.3 KB of RAM still free.
+A 240×240 colour TFT, an animated round gauge, a scrolling LED matrix and a
+four-row menu — all from an UNO. The OLED is the outlier and unavoidably so: a
+monochrome panel has no random access, so its 1 KB buffer is mandatory.
 
 **Not available:** STM8 — core 1.0.0, the only version published, cannot build even an
 empty sketch under arduino‑cli 1.5.1. It is reported as `SKIP` **with its reason** by the

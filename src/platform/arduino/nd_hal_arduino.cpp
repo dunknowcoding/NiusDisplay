@@ -158,6 +158,18 @@ extern "C" nd_result nd_hal_i2c_write(const nd_i2c_cfg *cfg, nd_u8 prefix,
     const nd_u32 chunk = 16;
     nd_u32 sent = 0;
 
+    /*
+     * A zero-length payload is a real and useful case, not a no-op: devices
+     * like the PCF8574 LCD backpack have no registers at all, so a write is
+     * one octet that lands straight on the port pins and is carried entirely
+     * by the prefix. Looping on `sent < octets` would send nothing.
+     */
+    if (octets == 0) {
+        Wire.beginTransmission((uint8_t)cfg->addr);
+        Wire.write((uint8_t)prefix);
+        return (Wire.endTransmission() == 0) ? ND_OK : ND_ERR_BUS;
+    }
+
     while (sent < octets) {
         nd_u32 n = (octets - sent) > chunk ? chunk : (octets - sent);
 

@@ -155,3 +155,91 @@ bool NiusOLED::begin()
     _ready = true;
     return true;
 }
+
+/* =====================================================================
+ * NiusMatrix
+ * ===================================================================== */
+
+bool NiusMatrix::begin()
+{
+    nd_panel_cfg cfg;
+    nd_spi_cfg   spi;
+
+    spi.sck = ND_PIN_NONE;
+    spi.mosi = ND_PIN_NONE;
+    spi.miso = ND_PIN_NONE;
+    spi.cs = (_cs < 0) ? ND_PIN_NONE : (nd_pin)_cs;
+    spi.hz = _hz;
+    spi.mode = ND_SPI_MODE0;
+    spi.bus_index = 0;
+
+    /* No D/C pin: every MAX7219 transfer is a 16-bit register write, so there
+       is no command/data distinction to carry. */
+    if (nd_bus_spi_setup(&_bus, &spi, ND_PIN_NONE, ND_PIN_NONE, ND_PIN_NONE) != ND_OK)
+        return false;
+    if (nd_bus_begin(&_bus) != ND_OK) return false;
+
+    if (nd_max7219_init(&_panel, &_bus, _devices, _wiring, &cfg) != ND_OK)
+        return false;
+
+    if (nd_gfx_init(&_gfx, &_panel, ND_RENDER_FULL,
+                    _buf, (nd_u32)_devices * 8u, 0) != ND_OK)
+        return false;
+
+    nd_text_init(&_txt, &nd_font5x7);
+    nd_text_set_color(&_txt, NIUS_WHITE, NIUS_BLACK, ND_FALSE);
+
+    nd_gfx_fill_screen(&_gfx, NIUS_BLACK);
+    nd_gfx_flush(&_gfx);
+
+    _ready = true;
+    return true;
+}
+
+/* =====================================================================
+ * NiusCharLCD
+ * ===================================================================== */
+
+bool NiusCharLCD::begin()
+{
+    nd_hd44780_cfg cfg;
+
+    cfg.cols = _cols;
+    cfg.rows = _rows;
+    cfg.rs = cfg.en = cfg.d4 = cfg.d5 = cfg.d6 = cfg.d7 = ND_PIN_NONE;
+    cfg.backlight = ND_PIN_NONE;
+
+    if (_i2c) {
+        nd_i2c_cfg i2c;
+        i2c.sda = ND_PIN_NONE;
+        i2c.scl = ND_PIN_NONE;
+        i2c.hz = 100000UL;
+        i2c.addr = _addr;
+        i2c.bus_index = 0;
+        if (nd_bus_i2c_setup(&_bus, &i2c, ND_PIN_NONE) != ND_OK) return false;
+        cfg.wiring = ND_HD44780_I2C_PCF8574;
+    } else {
+        nd_spi_cfg dummy;
+        dummy.sck = dummy.mosi = dummy.miso = dummy.cs = ND_PIN_NONE;
+        dummy.hz = 0; dummy.mode = ND_SPI_MODE0; dummy.bus_index = 0;
+        /* Parallel wiring drives GPIO directly; the bus object exists only so
+           the driver has somewhere to hang its config. */
+        if (nd_bus_spi_setup(&_bus, &dummy, ND_PIN_NONE, ND_PIN_NONE,
+                             ND_PIN_NONE) != ND_OK)
+            return false;
+        cfg.wiring = ND_HD44780_PARALLEL_4BIT;
+        cfg.rs = (_rs < 0) ? ND_PIN_NONE : (nd_pin)_rs;
+        cfg.en = (_en < 0) ? ND_PIN_NONE : (nd_pin)_en;
+        cfg.d4 = (_d4 < 0) ? ND_PIN_NONE : (nd_pin)_d4;
+        cfg.d5 = (_d5 < 0) ? ND_PIN_NONE : (nd_pin)_d5;
+        cfg.d6 = (_d6 < 0) ? ND_PIN_NONE : (nd_pin)_d6;
+        cfg.d7 = (_d7 < 0) ? ND_PIN_NONE : (nd_pin)_d7;
+        cfg.backlight = (_bl < 0) ? ND_PIN_NONE : (nd_pin)_bl;
+    }
+
+    if (nd_bus_begin(&_bus) != ND_OK) return false;
+    if (nd_hd44780_init(&_lcd, &_bus, &cfg) != ND_OK) return false;
+
+    _ready = true;
+    return true;
+}
