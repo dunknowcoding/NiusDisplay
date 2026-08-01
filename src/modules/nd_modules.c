@@ -111,6 +111,14 @@ static ND_ROM nd_module_info MODULES[] = {
      * 2 is the whole fix, and the reason this is a separate entry.
      */
     { ND_CTRL_SH1106, 128, 64, 132, 64, 2, 0, ND_FALSE, ND_ORDER_RGB, ND_FMT_MONO, 0 },
+
+    /* ================= PCD8544 =========================================
+     * The Nokia 5110. Contrast is a per-MODULE calibration value rather
+     * than a preference: Vop varies enough between boards that a setting
+     * readable on one gives a blank or solid-black screen on another, so
+     * it is exposed as its own call and not buried in this table.
+     */
+    { ND_CTRL_PCD8544, 84, 48, 84, 48, 0, 0, ND_FALSE, ND_ORDER_RGB, ND_FMT_MONO, 0 },
 };
 
 #if ND_MODULE_NAMES
@@ -127,10 +135,14 @@ static const char *const MODULE_NAMES[] = {
     "ST7735 0.96in 80x160",
     "ILI9341 2.4in 240x320",
     "ILI9341 2.8in 240x320",
+    "ILI9486 3.5in 320x480",
+    "ILI9488 3.5in 320x480 (RGB666 over SPI)",
+    "ST7796 4.0in 320x480",
     "GC9A01 1.28in 240x240 round",
     "SSD1306 0.96in 128x64",
     "SSD1306 0.91in 128x32",
     "SH1106 1.3in 128x64",
+    "PCD8544 84x48 (Nokia 5110)",
 };
 #endif
 

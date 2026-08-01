@@ -42,6 +42,7 @@ typedef enum {
     ND_CTRL_ST7789,
     ND_CTRL_ST7735,
     ND_CTRL_ILI9341,
+    ND_CTRL_PCD8544,
     ND_CTRL_ILI9486,
     ND_CTRL_ILI9488,
     ND_CTRL_ST7796,
@@ -87,6 +88,7 @@ typedef enum {
     ND_MOD_SSD1306_128X64_0IN96,
     ND_MOD_SSD1306_128X32_0IN91,
     ND_MOD_SH1106_128X64_1IN3,    /* 132-column memory; NOT an SSD1306    */
+    ND_MOD_PCD8544_84X48,         /* Nokia 5110; per-module contrast      */
 
     ND_MODULE_COUNT
 } nd_module_id;
