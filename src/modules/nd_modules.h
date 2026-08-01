@@ -89,6 +89,7 @@ typedef enum {
     ND_MOD_SSD1306_128X32_0IN91,
     ND_MOD_SH1106_128X64_1IN3,    /* 132-column memory; NOT an SSD1306    */
     ND_MOD_PCD8544_84X48,         /* Nokia 5110; per-module contrast      */
+    ND_MOD_SSD1306_72X40_0IN42,   /* 0.42in; col offset 28 inside 128x64  */
 
     ND_MODULE_COUNT
 } nd_module_id;

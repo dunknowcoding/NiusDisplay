@@ -119,6 +119,20 @@ static ND_ROM nd_module_info MODULES[] = {
      * it is exposed as its own call and not buried in this table.
      */
     { ND_CTRL_PCD8544, 84, 48, 84, 48, 0, 0, ND_FALSE, ND_ORDER_RGB, ND_FMT_MONO, 0 },
+
+    /* ================= SSD1306 72x40 ===================================
+     * The 0.42in OLED on the ESP32-C3 board. An SSD1306 die is 128x64; this
+     * glass shows a 72x40 window sitting at column 28, so the driver must
+     * offset every page write. Treat it as a 128x64 and the image lands 28
+     * columns to the left with the right-hand edge wrapped -- the same class
+     * of fault as the SH1106, from the same cause.
+     *
+     * 40 rows is exactly 5 pages, so no partial page has to be handled.
+     *
+     * col_start is from the community configurations for this panel and is
+     * NOT hardware-verified here.
+     */
+    { ND_CTRL_SSD1306, 72, 40, 128, 40, 28, 0, ND_FALSE, ND_ORDER_RGB, ND_FMT_MONO, 0 },
 };
 
 #if ND_MODULE_NAMES
@@ -143,6 +157,7 @@ static const char *const MODULE_NAMES[] = {
     "SSD1306 0.91in 128x32",
     "SH1106 1.3in 128x64",
     "PCD8544 84x48 (Nokia 5110)",
+    "SSD1306 0.42in 72x40 (col offset 28)",
 };
 #endif
 
