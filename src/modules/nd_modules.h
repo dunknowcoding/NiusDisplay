@@ -42,6 +42,9 @@ typedef enum {
     ND_CTRL_ST7789,
     ND_CTRL_ST7735,
     ND_CTRL_ILI9341,
+    ND_CTRL_ILI9486,
+    ND_CTRL_ILI9488,
+    ND_CTRL_ST7796,
     ND_CTRL_GC9A01,
     ND_CTRL_SSD1306,
     ND_CTRL_SH1106
@@ -71,6 +74,11 @@ typedef enum {
     /* --- ILI9341 ------------------------------------------------------ */
     ND_MOD_ILI9341_240X320_2IN4,
     ND_MOD_ILI9341_240X320_2IN8,
+
+    /* --- 320x480, the 3.5in and 4in boards ---------------------------- */
+    ND_MOD_ILI9486_320X480_3IN5,  /* takes RGB565 over SPI                */
+    ND_MOD_ILI9488_320X480_3IN5,  /* RGB666 ONLY over SPI - see the driver */
+    ND_MOD_ST7796_320X480_4IN0,   /* RGB565, needs a register unlock      */
 
     /* --- GC9A01 ------------------------------------------------------- */
     ND_MOD_GC9A01_240X240_1IN28,  /* round                                */

@@ -72,6 +72,25 @@ static ND_ROM nd_module_info MODULES[] = {
     { ND_CTRL_ILI9341, 240, 320, 240, 320, 0, 0, ND_FALSE, ND_ORDER_BGR, ND_FMT_RGB565, 0 },
     { ND_CTRL_ILI9341, 240, 320, 240, 320, 0, 0, ND_FALSE, ND_ORDER_BGR, ND_FMT_RGB565, 0 },
 
+    /* ================= 320x480 =========================================
+     * Three controllers on visually identical 3.5in/4in glass, and the
+     * difference is not cosmetic:
+     *
+     *   ILI9486  accepts RGB565 over SPI. 307,200 octets per frame.
+     *   ILI9488  does NOT. RGB565 is a parallel-interface mode only, so SPI
+     *            must send RGB666 -- 460,800 octets, 50% more traffic. A
+     *            driver that sends 16bpp gets a panel that initialises,
+     *            acknowledges everything and shows garbage.
+     *   ST7796   accepts RGB565, but hides its registers behind a 0xC3/0x96
+     *            unlock; without it the panel comes up blank.
+     *
+     * Nothing distinguishes them but the silkscreen, which is exactly why
+     * this table is keyed on the module rather than on a readback.
+     */
+    { ND_CTRL_ILI9486, 320, 480, 320, 480, 0, 0, ND_FALSE, ND_ORDER_BGR, ND_FMT_RGB565, 0 },
+    { ND_CTRL_ILI9488, 320, 480, 320, 480, 0, 0, ND_FALSE, ND_ORDER_BGR, ND_FMT_RGB666, 0 },
+    { ND_CTRL_ST7796,  320, 480, 320, 480, 0, 0, ND_FALSE, ND_ORDER_BGR, ND_FMT_RGB565, 0 },
+
     /* ================= GC9A01 =========================================
      * 1.28" round, 240x240. Full-frame memory, inverted, BGR.
      * Corners are outside the glass: drawing there is harmless but invisible,
