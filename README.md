@@ -266,6 +266,14 @@ tools/          toolchain registry, compile matrix, converters
 tests/          host unit tests + golden traces
 ```
 
+### Hardware guides
+
+| Guide | Covers |
+|---|---|
+| [docs/hardware/programming-8051.md](docs/hardware/programming-8051.md) | AT89S52, AT89C2051, STC89C52RC, STC15W408AS |
+| [docs/hardware/programming-pic.md](docs/hardware/programming-pic.md) | PIC12F675, PIC16F877A, PICkit 3 |
+| [docs/hardware/boards.md](docs/hardware/boards.md) | Boards with displays attached, and their pin traps |
+
 Toolchains live in `C:\embd_toolchains\`, never inside the repository.
 See [tools/install_toolchains.md](tools/install_toolchains.md) for reproducible setup.
 
