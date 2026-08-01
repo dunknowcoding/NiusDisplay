@@ -89,8 +89,14 @@ extern "C" {
 #define abs(x)               ND_ABS(x)
 #define constrain(x, lo, hi) ((x) < (lo) ? (lo) : ((x) > (hi) ? (hi) : (x)))
 
+#ifndef ND_ENABLE_MAP
+#  define ND_ENABLE_MAP (!ND_TINY)
+#endif
+
+#if ND_ENABLE_MAP
 nd_i32 map(nd_i32 x, nd_i32 in_min, nd_i32 in_max,
            nd_i32 out_min, nd_i32 out_max);
+#endif /* ND_ENABLE_MAP */
 
 /* --- sketch entry points ----------------------------------------------- */
 

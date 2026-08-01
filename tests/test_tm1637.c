@@ -311,7 +311,64 @@ ND_TEST(init_rejects_impossible_configurations)
     ND_ASSERT_EQ(nd_tm1637_init(&d, PIN_CLK, PIN_DIO, 9), ND_ERR_PARAM);
 }
 
+
+/* =====================================================================
+ * The 16-bit path - what makes this driver usable on an 8-bit part
+ * ===================================================================== */
+
+ND_TEST(show_i16_matches_show_int_for_values_that_fit)
+{
+    /*
+     * The two entry points must not drift. show_int delegates to show_i16 for
+     * anything inside 16 bits, so a divergence would mean the 32-bit fallback
+     * had grown its own formatting rules.
+     */
+    size_t n16, n32;
+    nd_u8 first16;
+
+    bring_up();
+    ND_ASSERT_EQ(nd_tm1637_show_i16(&dev, 1234, ND_FALSE, ND_FALSE), ND_OK);
+    n16 = nd_stub_rec.count;
+    first16 = nd_stub_rec.count ? nd_stub_rec.entries[0].value : 0;
+
+    bring_up();
+    ND_ASSERT_EQ(nd_tm1637_show_int(&dev, 1234L, ND_FALSE, ND_FALSE), ND_OK);
+    n32 = nd_stub_rec.count;
+
+    ND_ASSERT_EQ(n16, n32);
+    ND_ASSERT_EQ(first16, nd_stub_rec.entries[0].value);
+}
+
+ND_TEST(show_i16_handles_negative_values)
+{
+    bring_up();
+    ND_ASSERT_EQ(nd_tm1637_show_i16(&dev, -12, ND_FALSE, ND_FALSE), ND_OK);
+    /* A value needing every digit cannot also carry a sign. */
+    ND_ASSERT_EQ(nd_tm1637_show_i16(&dev, -1234, ND_FALSE, ND_FALSE), ND_ERR_PARAM);
+}
+
+ND_TEST(show_i16_rejects_values_that_do_not_fit)
+{
+    /* Truncating would turn a range error into a plausible wrong reading,
+       which on an instrument is the worse failure. */
+    bring_up();
+    ND_ASSERT_EQ(nd_tm1637_show_i16(&dev, 9999, ND_FALSE, ND_FALSE), ND_OK);
+    ND_ASSERT_EQ(nd_tm1637_show_i16(&dev, 10000, ND_FALSE, ND_FALSE), ND_ERR_PARAM);
+}
+
+ND_TEST(show_int_rejects_past_16_bits_on_a_4_digit_module)
+{
+    /* Only a 6-digit module can show more than 32767, so the 32-bit path must
+       refuse rather than narrow and wrap into a plausible value. */
+    bring_up();
+    ND_ASSERT_EQ(nd_tm1637_show_int(&dev, 100000L, ND_FALSE, ND_FALSE), ND_ERR_PARAM);
+}
+
 static const nd_test_case CASES[] = {
+    ND_CASE(show_i16_matches_show_int_for_values_that_fit),
+    ND_CASE(show_i16_handles_negative_values),
+    ND_CASE(show_i16_rejects_values_that_do_not_fit),
+    ND_CASE(show_int_rejects_past_16_bits_on_a_4_digit_module),
     ND_CASE(digit_patterns_match_the_seven_segment_map),
     ND_CASE(data_is_sent_lsb_first_not_msb),
     ND_CASE(there_is_no_device_address),

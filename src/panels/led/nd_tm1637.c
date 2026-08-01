@@ -10,6 +10,10 @@
 #include "nd_tm1637.h"
 
 #define TM_CMD_DATA     0x40    /* write to display, auto address increment */
+
+/* A minus sign is segment G alone. Same numeric value as TM_CMD_DATA by
+   coincidence -- they are unrelated namespaces, hence the separate name. */
+#define TM_SEG_MINUS    0x40
 #define TM_CMD_ADDR     0xC0    /* | digit index                            */
 #define TM_CMD_DISPLAY  0x88    /* | brightness, display on                 */
 #define TM_CMD_DISPLAY_OFF 0x80
@@ -204,28 +208,34 @@ nd_result nd_tm1637_clear(nd_tm1637 *d)
     return nd_tm1637_write_raw(d, blank, d->digits);
 }
 
-nd_result nd_tm1637_show_int(nd_tm1637 *d, nd_i32 value, nd_u8 colon,
+/*
+ * The 16-bit path. All digit extraction happens here so the 32-bit entry
+ * point below cannot drift from it.
+ */
+nd_result nd_tm1637_show_i16(nd_tm1637 *d, nd_i16 value, nd_u8 colon,
                              nd_u8 leading_zeros)
 {
     nd_u8 segs[6];
     nd_u8 i;
     nd_u8 negative = 0;
-    nd_i32 v;
+    nd_u16 v;
 
     if (!d) return ND_ERR_PARAM;
 
-    if (value < 0) { negative = 1; v = -value; }
-    else v = value;
+    if (value < 0) { negative = 1; v = (nd_u16)(-value); }
+    else v = (nd_u16)value;
 
     for (i = 0; i < sizeof segs; i++) ND_OCTET_SET(segs, i, 0x00);
 
-    /* Fill from the right. */
+    /* Fill from the right. 16-bit divide and modulo are inline on an 8051;
+       the 32-bit forms are called library routines. */
     for (i = 0; i < d->digits; i++) {
         nd_u8 pos = (nd_u8)(d->digits - 1 - i);
         if (v == 0 && i > 0 && !leading_zeros) break;
-        ND_OCTET_SET(segs, pos, nd_tm1637_digit_segments((nd_u8)(v % 10)));
-        v /= 10;
+        ND_OCTET_SET(segs, pos, nd_tm1637_digit_segments((nd_u8)(v % 10u)));
+        v /= 10u;
     }
+    /* `i` is now how many digit positions were used. */
 
     /*
      * Anything left over does not fit. Rejecting beats truncating: showing the
@@ -235,20 +245,56 @@ nd_result nd_tm1637_show_int(nd_tm1637 *d, nd_i32 value, nd_u8 colon,
     if (v != 0) return ND_ERR_PARAM;
 
     if (negative) {
-        /* The minus sign needs the leftmost digit, so the value must be one
-           digit shorter than the display. */
-        nd_u8 slot = (nd_u8)(d->digits - i - 1);
+        /*
+         * The sign needs a digit position of its own. If the magnitude already
+         * used them all there is nowhere to put it, and the earlier version of
+         * this code overwrote the leading digit instead -- so -1234 on a
+         * 4-digit module displayed "-234". That is exactly the plausible wrong
+         * reading this function refuses to produce elsewhere, so it is now
+         * rejected on the same grounds.
+         */
         if (i >= d->digits) return ND_ERR_PARAM;
-        ND_OCTET_SET(segs, slot, 0x40);     /* segment g alone */
+        ND_OCTET_SET(segs, (nd_u8)(d->digits - 1 - i), TM_SEG_MINUS);
     }
 
-    if (colon && d->digits >= 4) {
-        /* On the common clock module the colon hangs off digit 1's bit 7. */
-        ND_OCTET_SET(segs, 1, (nd_u8)(ND_OCTET_GET(segs, 1) | 0x80u));
-    }
+    if (colon) ND_OCTET_SET(segs, 1, (nd_u8)(ND_OCTET_GET(segs, 1) | 0x80u));
 
     return nd_tm1637_write_raw(d, segs, d->digits);
 }
+
+#if ND_TM1637_INT32
+nd_result nd_tm1637_show_int(nd_tm1637 *d, nd_i32 value, nd_u8 colon,
+                             nd_u8 leading_zeros)
+{
+    /* Reject before narrowing, so an out-of-range value is refused rather
+       than wrapping into a plausible one. */
+    if (value > 32767L || value < -32768L) {
+        nd_u8 segs[6];
+        nd_u8 i;
+        if (!d) return ND_ERR_PARAM;
+        /* A 6-digit module can legitimately show more than 32767, so fall back
+           to 32-bit extraction only in that case. */
+        if (d->digits < 6) return ND_ERR_PARAM;
+
+        for (i = 0; i < sizeof segs; i++) ND_OCTET_SET(segs, i, 0x00);
+        {
+            nd_u32 v = (value < 0) ? (nd_u32)(-value) : (nd_u32)value;
+            if (value < 0) return ND_ERR_PARAM;   /* no room for a sign here */
+            for (i = 0; i < d->digits; i++) {
+                nd_u8 pos = (nd_u8)(d->digits - 1 - i);
+                if (v == 0 && i > 0 && !leading_zeros) break;
+                ND_OCTET_SET(segs, pos, nd_tm1637_digit_segments((nd_u8)(v % 10u)));
+                v /= 10u;
+            }
+            if (v != 0) return ND_ERR_PARAM;
+        }
+        if (colon) ND_OCTET_SET(segs, 1, (nd_u8)(ND_OCTET_GET(segs, 1) | 0x80u));
+        return nd_tm1637_write_raw(d, segs, d->digits);
+    }
+
+    return nd_tm1637_show_i16(d, (nd_i16)value, colon, leading_zeros);
+}
+#endif /* ND_TM1637_INT32 */
 
 nd_result nd_tm1637_show_time(nd_tm1637 *d, nd_u8 hh, nd_u8 mm, nd_u8 colon)
 {

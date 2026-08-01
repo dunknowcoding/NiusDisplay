@@ -7,6 +7,16 @@
 
 #include "NiusDuino.h"
 
+/*
+ * map() is 32-bit because Arduino's is, and on an 8051 that costs roughly a
+ * kilobyte: SDCC links __divslong and __mullong to do it, and links them even
+ * when the sketch never calls map(), because it eliminates dead code per
+ * MODULE rather than per function.
+ *
+ * ND_TINY therefore drops it. A sketch that wants scaling on a 2 KB part can
+ * write the two multiplications it actually needs in 16-bit arithmetic.
+ */
+#if ND_ENABLE_MAP
 nd_i32 map(nd_i32 x, nd_i32 in_min, nd_i32 in_max,
            nd_i32 out_min, nd_i32 out_max)
 {
@@ -27,6 +37,7 @@ nd_i32 map(nd_i32 x, nd_i32 in_min, nd_i32 in_max,
      */
     return (x - in_min) * (out_max - out_min) / in_span + out_min;
 }
+#endif /* ND_ENABLE_MAP */
 
 void nd_duino_setup(void) { setup(); }
 void nd_duino_loop(void)  { loop(); }

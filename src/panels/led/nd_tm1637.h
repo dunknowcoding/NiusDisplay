@@ -61,8 +61,32 @@ nd_result nd_tm1637_clear(nd_tm1637 *d);
  * the low digits of a number turns a range error into a plausible-looking
  * wrong reading, which is worse on an instrument than a blank.
  */
+/*
+ * 16-bit form, and the one to prefer on an 8-bit part. A 4-digit module cannot
+ * show more than 9999 and a 6-digit no more than 65535 unsigned, so 32 bits
+ * buys nothing here -- while COSTING about 1,600 bytes on an 8051, because
+ * SDCC links __divslong, __divulong, __modslong, __modulong and __mullong to
+ * do the digit extraction. That is a quarter of the entire flash on an
+ * AT89S52.
+ */
+nd_result nd_tm1637_show_i16(nd_tm1637 *d, nd_i16 value, nd_u8 colon,
+                             nd_u8 leading_zeros);
+
+/*
+ * 32-bit form, for 6-digit modules showing values past 65535 and for hosts
+ * where the code size is irrelevant.
+ *
+ * Compiled out when ND_TM1637_INT32 is 0, which ND_TINY sets, so a small
+ * target never pays for the 32-bit runtime it cannot use.
+ */
+#ifndef ND_TM1637_INT32
+#  define ND_TM1637_INT32 (!ND_TINY)
+#endif
+
+#if ND_TM1637_INT32
 nd_result nd_tm1637_show_int(nd_tm1637 *d, nd_i32 value, nd_u8 colon,
                              nd_u8 leading_zeros);
+#endif
 
 /* Hours and minutes with the colon, the module's usual purpose. */
 nd_result nd_tm1637_show_time(nd_tm1637 *d, nd_u8 hh, nd_u8 mm, nd_u8 colon);

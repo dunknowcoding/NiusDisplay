@@ -194,7 +194,25 @@ one: get the code right on a bigger part first.
 
 ---
 
-## ⚠️ Footprint: the library does not fit yet
+## Footprint: what fits and what does not
+
+### ✅ Segment and character displays fit
+
+A TM1637 needs no graphics stack — `nd_tm1637.h` includes only `nd_hal.h`.
+
+| Build | CODE | RAM |
+|---|---|---|
+| TM1637, 4 digits, `-DND_TINY=1` | **4,677 B** | 105 B |
+
+That is 57% of an AT89S52, STC89C52RC or STC15W408AS. Use
+`nd_tm1637_show_i16()` rather than `show_int()`: a 4-digit module cannot
+exceed 9999, and the 32-bit form costs about 1,600 bytes in SDCC runtime
+routines.
+
+The **AT89C2051 (2 KB)** still does not fit at 4,677 B. Realistically that part
+wants a hand-written routine rather than this library.
+
+### ⚠️ The graphics path does not fit yet
 
 Measured with SDCC, not estimated:
 
