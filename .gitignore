@@ -114,3 +114,13 @@ venv/
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# --- Tier 3 port build output ------------------------------------------
+# SDCC and the XC compilers emit intermediates beside the sources; the
+# per-port Makefiles clean them, but a half-finished build should not be
+# committed.
+ports/**/*.ihx
+ports/**/*.mem
+ports/**/*.rel
+ports/**/*.lk
+ports/**/*.map
