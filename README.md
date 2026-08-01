@@ -149,9 +149,24 @@ cleanly.
 | **3** | Arduino‑*style* C + makefile | 8051 (SDCC) · PIC16/18 (XC8) · PIC24/dsPIC33 (XC16) |
 | **4** | HDL | FPGA IP core, instantiated in Verilog/VHDL |
 
-Tier 3 exists because SDCC, XC8 and XC16 have **no C++ compiler at all** — verified, not
-assumed. Those targets get `NiusDuino`, a pure‑C99 shim so code still reads as a sketch
-with `setup()`/`loop()` and identical NiusDisplay calls.
+Tier 3 exists because SDCC, XC8 and XC16 have **no C++ compiler at all** — verified by
+running them, not assumed. Those targets get [`NiusDuino`](src/compat/NiusDuino.h), a
+pure‑C99 shim so code still reads as a sketch with `setup()`/`loop()` and identical
+NiusDisplay calls.
+
+**Five Tier 3 ports build today**, each one file implementing the ~12‑function HAL:
+
+| Port | Toolchain | Code | RAM |
+|---|---|---|---|
+| [bare‑metal ARM](ports/baremetal-arm) | arm‑none‑eabi‑gcc | 4772 B | 168 B |
+| [MSP430](ports/msp430) | msp430‑elf‑gcc | 6556 B | 146 B |
+| [PIC18](ports/pic-xc8) | XC8 | 16176 B | 377 B |
+| [8051](ports/8051-sdcc) | SDCC | 39026 B | 145 B |
+| [C2000](ports/c2000) | cl2000 | 11 objects | — |
+
+Same demo, same sources — an ST7789 driver with graphics and the font engine. The spread
+is the *toolchain*, not the silicon: SDCC and XC8 have no `--gc-sections`, so their
+Makefiles list sources by hand.
 
 ---
 
