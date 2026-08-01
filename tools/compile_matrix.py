@@ -22,6 +22,7 @@ import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
+LOCK = None
 CFG = REPO / "tools" / "toolchains.json"
 WORK = REPO / "_work" / "matrix"
 MSYS_BASH = "C:/msys64/usr/bin/bash.exe"
@@ -118,6 +119,50 @@ static void box(struct Surface *s, int x, int y, int w, int h, unsigned c) {
 struct Surface g_surf;
 void nd_smoke(void) { g_surf.vt = &DUMMY_VT; g_surf.acc = 0; box(&g_surf, 0, 0, 4, 4, 0xF800u); }
 """
+
+
+def acquire_lock():
+    """Refuse to run two matrices at once.
+
+    arduino-cli keeps a global sketch cache and a shared core archive outside
+    any --build-path, so two concurrent runs corrupt each other's
+    intermediates. The failures that produces are actively misleading: the
+    linker reports things like "undefined reference to pinMode" from inside
+    the Arduino core's own SPI.cpp, which looks like a serious library bug and
+    is nothing of the kind.
+
+    Three separate debugging sessions were spent on those phantom failures
+    before this lock existed.
+    """
+    global LOCK
+    lock_path = WORK / "matrix.lock"
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        LOCK = open(lock_path, "x")
+    except FileExistsError:
+        # A stale lock from a killed run should not block forever.
+        age = time.time() - lock_path.stat().st_mtime
+        if age < 3600:
+            print(f"error: another compile_matrix is running "
+                  f"(lock held {age:.0f}s ago at {lock_path})", file=sys.stderr)
+            print("       concurrent runs corrupt arduino-cli's shared cache "
+                  "and produce misleading failures.", file=sys.stderr)
+            sys.exit(2)
+        lock_path.unlink()
+        LOCK = open(lock_path, "x")
+    LOCK.write(str(time.time()))
+    LOCK.flush()
+
+
+def release_lock():
+    global LOCK
+    if LOCK is None:
+        return
+    try:
+        LOCK.close()
+        (WORK / "matrix.lock").unlink(missing_ok=True)
+    except OSError:
+        pass
 
 
 def load_cfg() -> dict:
@@ -493,6 +538,7 @@ def main() -> int:
     cfg = load_cfg()
     WORK.mkdir(parents=True, exist_ok=True)
 
+    acquire_lock()
     groups = list(GROUPS) if args.group == "all" else [args.group]
     rows: list[tuple] = []
     for g in groups:
@@ -521,4 +567,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    finally:
+        release_lock()
