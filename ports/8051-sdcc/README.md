@@ -90,6 +90,59 @@ needing a real clock should drive the counter from a timer ISR.
 
 ## Not wired here
 
-I²C and parallel return `ND_ERR_UNSUPPORTED` rather than silently succeeding,
-so a caller discovers at `begin()` that this port cannot drive an I²C panel
+Parallel returns `ND_ERR_UNSUPPORTED` rather than silently succeeding, so a
+caller discovers at `begin()` that this port cannot drive a parallel panel
 instead of watching a blank display and suspecting the wiring.
+
+## I²C
+
+Bit-banged, open-drain, on `P1.0` (SCL) and `P1.1` (SDA). `demo_oled.c` drives
+a 128×64 SSD1306 with it. Two things here are load-bearing:
+
+**The master never drives a line high.** It pulls low, or releases and lets the
+pull-up do the rest. On a quasi-bidirectional 8051 port that is free — writing 1
+enables the weak pull-up and leaves the pin readable — but a port to a chip with
+a direction register must make "release" mean *switch to input*.
+
+**Port writes go through a software latch shadow, and must.** `P1 |= mask` with
+a runtime mask compiles to `MOV A,_P1 / ORL A,R7 / MOV _P1,A`, and that first
+instruction reads the **pins**. Any line a device is holding low is read as 0
+and written straight back into the latch, so the CPU starts driving a pin it
+only meant to leave released. On I²C this happens every transaction: the display
+pulls SDA low to acknowledge, the next `P1 |= scl_mask` latches SDA low too, and
+framing collapses one bit later. Two bytes of RAM fix it.
+
+## The real limit on this part is CALL DEPTH
+
+Not flash, and not RAM. `--stack-auto` gives every reentrant function a real
+stack frame, and the whole stack is the **223 bytes** between `0x21` and the top
+of internal RAM. The deepest chain the library has is:
+
+```text
+loop -> draw -> nd_gfx_next_page -> nd_gfx_flush -> oled_flush
+     -> nd_bus_data -> i2c_data -> nd_hal_i2c_write -> i2c_octet
+```
+
+Measured peak stack pointers on the 128×64 OLED demo, under the simulator:
+
+| Arrangement | Peak SP | Result |
+| --- | --- | --- |
+| Band loop called from `setup()` | `0xFD` | overflows into register bank 0, resets |
+| Band loop called from `loop()` | `0xF5` | runs, 10 bytes spare |
+
+`setup()`'s own live locals are what tipped it. Two things that look like they
+should help do not:
+
+- **Shrinking `oled_flush`'s chunk buffer.** SDCC cannot put an array in a
+  reentrant function's stack frame and places it in xdata, so halving it from
+  32 to 16 moved the peak SP by exactly zero.
+- **`--xstack`.** It needs SDCC's helper library rebuilt with the same flag; the
+  shipped `mcs51` libs have no xstack `__divsint` or `__mullong`, so the link
+  fails outright.
+
+What does help is removing frames from *above* the flush path, and avoiding
+32-bit arithmetic — `(nd_u32)y * row_octets` called `__mullong` eight times per
+output octet for values that never exceed a few thousand.
+
+For anything smaller than this part, use the segment path: `nd_seg8051.c` is
+409 bytes of assembly and needs no stack to speak of.
