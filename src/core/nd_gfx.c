@@ -579,10 +579,16 @@ nd_result nd_gfx_flush(nd_gfx *g)
          * display shows the first eighth of the image with everything else
          * black. That looks like a broken panel, not a missing argument.
          */
-        nd_result r = p->vt->set_window(p, 0,
-                          g->mode == ND_RENDER_PAGE ? g->page_y : 0,
-                          g->width,
-                          g->mode == ND_RENDER_PAGE ? g->page_h : g->height);
+        nd_result r = ND_OK;
+
+        /* Guarded: the vtable contract allows set_window to be absent on a
+           device that has no random access at all, and a panel that does not
+           need the coordinate must not be a null call. */
+        if (p->vt->set_window)
+            r = p->vt->set_window(p, 0,
+                    g->mode == ND_RENDER_PAGE ? g->page_y : 0,
+                    g->width,
+                    g->mode == ND_RENDER_PAGE ? g->page_h : g->height);
         if (r != ND_OK) return r;
 
         r = p->vt->flush(p, g->buf, octets);
