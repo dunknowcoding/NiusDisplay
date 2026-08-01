@@ -123,6 +123,7 @@ void nd_gfx_rect(nd_gfx *g, nd_coord x, nd_coord y,
 void nd_gfx_fill_rect(nd_gfx *g, nd_coord x, nd_coord y,
                       nd_coord w, nd_coord h, nd_color c);
 
+#if ND_ENABLE_SHAPES
 void nd_gfx_circle(nd_gfx *g, nd_coord cx, nd_coord cy, nd_coord r, nd_color c);
 void nd_gfx_fill_circle(nd_gfx *g, nd_coord cx, nd_coord cy, nd_coord r, nd_color c);
 
@@ -135,11 +136,14 @@ void nd_gfx_triangle(nd_gfx *g, nd_coord x0, nd_coord y0, nd_coord x1,
                      nd_coord y1, nd_coord x2, nd_coord y2, nd_color c);
 void nd_gfx_fill_triangle(nd_gfx *g, nd_coord x0, nd_coord y0, nd_coord x1,
                           nd_coord y1, nd_coord x2, nd_coord y2, nd_color c);
+#endif /* ND_ENABLE_SHAPES */
 
+#if ND_ENABLE_BITMAP
 /* 1bpp bitmap, MSB first, row-aligned to whole octets. */
 void nd_gfx_bitmap(nd_gfx *g, nd_coord x, nd_coord y,
                    ND_ROM nd_u8 *bits, nd_coord w, nd_coord h,
                    nd_color fg, nd_color bg, nd_bool has_bg);
+#endif /* ND_ENABLE_BITMAP */
 
 #ifdef __cplusplus
 }

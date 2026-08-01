@@ -7,6 +7,8 @@
 
 #include "nd_text.h"
 
+
+#if ND_ENABLE_TEXT
 void nd_text_init(nd_text_state *t, const nd_font *font)
 {
     if (!t) return;
@@ -204,3 +206,5 @@ nd_coord nd_text_width(const nd_text_state *t, const char *s)
     }
     return (nd_coord)(w > best ? w : best);
 }
+
+#endif /* ND_ENABLE_TEXT */

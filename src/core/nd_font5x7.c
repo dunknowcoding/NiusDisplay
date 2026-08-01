@@ -14,6 +14,8 @@
 
 #include "nd_text.h"
 
+
+#if ND_ENABLE_TEXT
 static ND_ROM nd_u8 FONT5X7_BITS[] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,   /* 0x20 space */
     0x20, 0x20, 0x20, 0x20, 0x20, 0x00, 0x20,   /* 0x21 ! */
@@ -123,3 +125,5 @@ const nd_font nd_font5x7 = {
     FONT5X7_BITS,
     0               /* no per-glyph table */
 };
+
+#endif /* ND_ENABLE_TEXT */

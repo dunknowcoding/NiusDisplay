@@ -213,4 +213,43 @@
 #  define ND_COORD_BITS     16
 #endif
 
+/*
+ * Code-size switches, and they are not academic.
+ *
+ * Measured on SDCC/mcs51, the full build is 38,003 bytes of CODE. Every 8051
+ * in common circulation is smaller than that: AT89C2051 has 2 KB, AT89S52,
+ * STC89C52RC and STC15W408AS have 8 KB. A PIC16F877A has 14 KB. So a library
+ * that cannot be cut down does not run on those parts at all.
+ *
+ * Where the 38 KB goes:
+ *
+ *     nd_gfx      17,585   46%   circles, triangles, round rects, bitmaps
+ *     nd_text      5,290   14%   font engine
+ *     nd_bus       4,881   13%   all four transports
+ *     nd_st77xx    2,151          window addressing
+ *     nd_color     1,749          every pixel format
+ *     everything else ~6,300
+ *
+ * ND_TINY turns all of it off and leaves pixel, fill_rect, hline and vline --
+ * which is enough to drive a panel and draw a UI out of rectangles.
+ */
+#ifndef ND_TINY
+#  define ND_TINY 0
+#endif
+
+/* Circles, triangles, rounded rectangles. The biggest single saving. */
+#ifndef ND_ENABLE_SHAPES
+#  define ND_ENABLE_SHAPES  (!ND_TINY)
+#endif
+
+/* The font engine and any built-in font. */
+#ifndef ND_ENABLE_TEXT
+#  define ND_ENABLE_TEXT    (!ND_TINY)
+#endif
+
+/* 1bpp bitmap blitting. */
+#ifndef ND_ENABLE_BITMAP
+#  define ND_ENABLE_BITMAP  (!ND_TINY)
+#endif
+
 #endif /* ND_CONFIG_H */

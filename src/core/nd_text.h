@@ -23,6 +23,8 @@
 
 #include "nd_gfx.h"
 
+#if ND_ENABLE_TEXT
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -111,5 +113,7 @@ extern const nd_font nd_font5x7;
 #ifdef __cplusplus
 }
 #endif
+
+#endif /* ND_ENABLE_TEXT */
 
 #endif /* ND_TEXT_H */

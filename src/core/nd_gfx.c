@@ -295,6 +295,8 @@ void nd_gfx_line(nd_gfx *g, nd_coord x0, nd_coord y0,
     }
 }
 
+#if ND_ENABLE_SHAPES
+
 /* =====================================================================
  * Circles
  * ===================================================================== */
@@ -492,9 +494,12 @@ void nd_gfx_fill_triangle(nd_gfx *g, nd_coord x0, nd_coord y0, nd_coord x1,
     }
 }
 
+#endif /* ND_ENABLE_SHAPES */
+
 /* =====================================================================
  * Bitmaps
  * ===================================================================== */
+#if ND_ENABLE_BITMAP
 
 void nd_gfx_bitmap(nd_gfx *g, nd_coord x, nd_coord y,
                    ND_ROM nd_u8 *bits, nd_coord w, nd_coord h,
@@ -518,6 +523,8 @@ void nd_gfx_bitmap(nd_gfx *g, nd_coord x, nd_coord y,
         }
     }
 }
+
+#endif /* ND_ENABLE_BITMAP */
 
 /* =====================================================================
  * Flushing
