@@ -126,3 +126,9 @@ ports/**/*.lk
 ports/**/*.map
 ports/**/*.elf
 ports/**/*.o
+ports/**/*.hex
+ports/**/*.p1
+ports/**/*.d
+ports/**/*.cmf
+ports/**/*.sdb
+ports/**/startup.*

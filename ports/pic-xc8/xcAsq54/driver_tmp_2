@@ -1,0 +1,2917 @@
+
+;; *************** function _main *****************
+;; Defined at:
+;;		line 35 in file "../../src/compat/NiusDuino.c"
+;; Parameters:    Size  Location     Type
+;;		None
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  2  183[None  ] int 
+;; Registers used:
+;;		wreg, fsr0l, fsr0h, fsr1l, fsr1h, fsr1l, fsr1h, fsr2l, fsr2h, bsr, status,2, status,0, pcl, pclath, pclatu, btemp, btemp+1, btemp+2, btemp+3, btemp+4, btemp+5, btemp+6, btemp+7, btemp+8, btemp+9, btemp+10, btemp+11, btemp+12, btemp+13, btemp+14, btemp+15, btemp+16, btemp+17, btemp+18, btemp+19, btemp+20, btemp+21, btemp+22, btemp+23, btemp+24, btemp+25, btemp+26, btemp+27, btemp+28, btemp+29, btemp+30, btemp+31, tosl, structret, tblptrl, tblptrh, tblptru, prodl, prodh, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         0       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         0       0       0       0       0       0       0
+;;Total ram usage:        0 bytes
+;; Hardware stack levels required when called: 11
+;; This function calls:
+;;		_loop
+;;		_setup
+;; This function is called by:
+;;		Startup code after reset
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _setup *****************
+;; Defined at:
+;;		line 36 in file "demo.c"
+;; Parameters:    Size  Location     Type
+;;		None
+;; Auto vars:     Size  Location     Type
+;;  cfg            16    0[BANK1 ] struct .
+;;  spi            14   16[BANK1 ] struct .
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, fsr0l, fsr0h, fsr1l, fsr1h, fsr1l, fsr1h, fsr2l, fsr2h, bsr, status,2, status,0, pcl, pclath, pclatu, btemp, btemp+1, btemp+2, btemp+3, btemp+4, btemp+5, btemp+6, btemp+7, btemp+8, btemp+9, btemp+10, btemp+11, btemp+12, btemp+13, btemp+14, btemp+15, btemp+16, btemp+17, btemp+18, btemp+19, btemp+20, btemp+21, btemp+22, btemp+23, btemp+24, btemp+25, btemp+26, btemp+27, btemp+28, btemp+29, btemp+30, btemp+31, tosl, structret, tblptrl, tblptrh, tblptru, prodl, prodh, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         0       0       0       0       0       0       0
+;;      Locals:         0       0      30       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         0       0      30       0       0       0       0
+;;Total ram usage:       30 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 10
+;; This function calls:
+;;		_nd_bus_begin
+;;		_nd_bus_select
+;;		_nd_bus_spi_setup
+;;		_nd_gfx_fill_screen
+;;		_nd_gfx_init
+;;		_nd_st7789_cfg_240x240
+;;		_nd_st7789_init
+;;		_nd_text_init
+;;		_nd_text_print
+;;		_nd_text_set_color
+;;		_nd_text_set_cursor
+;;		_nd_text_set_size
+;; This function is called by:
+;;		_main
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_text_set_size *****************
+;; Defined at:
+;;		line 39 in file "../../src/core/nd_text.c"
+;; Parameters:    Size  Location     Type
+;;  t               1    0[COMRAM] PTR struct .
+;;		 -> txt(18), 
+;;  sx              1    1[COMRAM] unsigned char 
+;;  sy              1    2[COMRAM] unsigned char 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         3       0       0       0       0       0       0
+;;      Locals:         4       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         7       0       0       0       0       0       0
+;;Total ram usage:        7 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_setup
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_text_set_cursor *****************
+;; Defined at:
+;;		line 24 in file "../../src/core/nd_text.c"
+;; Parameters:    Size  Location     Type
+;;  t               1    0[COMRAM] PTR struct .
+;;		 -> txt(18), 
+;;  x               2    1[COMRAM] short 
+;;  y               2    3[COMRAM] short 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         5       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         5       0       0       0       0       0       0
+;;Total ram usage:        5 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_setup
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_text_set_color *****************
+;; Defined at:
+;;		line 31 in file "../../src/core/nd_text.c"
+;; Parameters:    Size  Location     Type
+;;  t               1    0[COMRAM] PTR struct .
+;;		 -> txt(18), 
+;;  fg              4    1[COMRAM] unsigned long 
+;;  bg              4    5[COMRAM] unsigned long 
+;;  has_bg          1    9[COMRAM] unsigned char 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:        10       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:        10       0       0       0       0       0       0
+;;Total ram usage:       10 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_setup
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_text_print *****************
+;; Defined at:
+;;		line 174 in file "../../src/core/nd_text.c"
+;; Parameters:    Size  Location     Type
+;;  g               2   80[BANK0 ] PTR struct nd_gfx
+;;		 -> gfx(35), 
+;;  t               1   82[BANK0 ] PTR struct .
+;;		 -> txt(18), 
+;;  s               2   83[BANK0 ] PTR const unsigned char 
+;;		 -> STR_2(12), STR_1(6), 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, fsr0l, fsr0h, fsr1l, fsr1h, fsr1l, fsr1h, fsr2l, fsr2h, bsr, status,2, status,0, pcl, pclath, pclatu, btemp, btemp+1, btemp+2, btemp+3, btemp+4, btemp+5, btemp+6, btemp+7, btemp+8, btemp+9, btemp+10, btemp+11, btemp+12, btemp+13, btemp+14, btemp+15, btemp+16, btemp+17, btemp+18, btemp+19, btemp+20, btemp+21, btemp+22, btemp+23, btemp+24, btemp+25, btemp+26, btemp+27, btemp+28, btemp+29, btemp+30, btemp+31, tosl, structret, tblptrl, tblptrh, tblptru, prodl, prodh, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         0       5       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         0       5       0       0       0       0       0
+;;Total ram usage:        5 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 9
+;; This function calls:
+;;		_nd_text_char
+;; This function is called by:
+;;		_setup
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_text_char *****************
+;; Defined at:
+;;		line 104 in file "../../src/core/nd_text.c"
+;; Parameters:    Size  Location     Type
+;;  g               2   37[BANK0 ] PTR struct nd_gfx
+;;		 -> gfx(35), 
+;;  t               1   39[BANK0 ] PTR struct .
+;;		 -> txt(18), 
+;;  ch              1   40[BANK0 ] unsigned char 
+;; Auto vars:     Size  Location     Type
+;;  off             2   64[BANK0 ] unsigned short 
+;;  gh              1   73[BANK0 ] unsigned char 
+;;  gw              1   72[BANK0 ] unsigned char 
+;;  yo              1   67[BANK0 ] char 
+;;  xo              1   66[BANK0 ] char 
+;;  gl              2   76[BANK0 ] PTR const struct .
+;;		 -> NULL(0), 
+;;  cell_octets     2   62[BANK0 ] unsigned short 
+;;  f               2   78[BANK0 ] PTR const struct .
+;;		 -> nd_font5x7(11), 
+;;  advance         2   74[BANK0 ] short 
+;; Return value:  Size  Location     Type
+;;                  2   37[BANK0 ] short 
+;; Registers used:
+;;		wreg, fsr0l, fsr0h, fsr1l, fsr1h, fsr1l, fsr1h, fsr2l, fsr2h, bsr, status,2, status,0, pcl, pclath, pclatu, btemp, btemp+1, btemp+2, btemp+3, btemp+4, btemp+5, btemp+6, btemp+7, btemp+8, btemp+9, btemp+10, btemp+11, btemp+12, btemp+13, btemp+14, btemp+15, btemp+16, btemp+17, btemp+18, btemp+19, btemp+20, btemp+21, btemp+22, btemp+23, btemp+24, btemp+25, btemp+26, btemp+27, btemp+28, btemp+29, btemp+30, btemp+31, tosl, structret, tblptrl, tblptrh, tblptru, prodl, prodh, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         0       4       0       0       0       0       0
+;;      Locals:         0      18       0       0       0       0       0
+;;      Temps:          0      21       0       0       0       0       0
+;;      Totals:         0      43       0       0       0       0       0
+;;Total ram usage:       43 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 8
+;; This function calls:
+;;		___awdiv
+;;		_draw_scaled
+;;		_glyph_of
+;;		_nd_text_height
+;; This function is called by:
+;;		_nd_text_print
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_text_height *****************
+;; Defined at:
+;;		line 48 in file "../../src/core/nd_text.c"
+;; Parameters:    Size  Location     Type
+;;  t               1    0[COMRAM] PTR const struct .
+;;		 -> txt(18), 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  2    0[COMRAM] short 
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0, tblptrl, tblptrh, tblptru, prodl, prodh
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         2       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          3       0       0       0       0       0       0
+;;      Totals:         5       0       0       0       0       0       0
+;;Total ram usage:        5 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_nd_text_char
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _glyph_of *****************
+;; Defined at:
+;;		line 63 in file "../../src/core/nd_text.c"
+;; Parameters:    Size  Location     Type
+;;  f               2    0[COMRAM] PTR const struct .
+;;		 -> nd_font5x7(11), 
+;;  ch              1    2[COMRAM] unsigned char 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  2    0[COMRAM] PTR const struct .
+;; Registers used:
+;;		wreg, status,2, status,0, tblptrl, tblptrh, tblptru, prodl, prodh
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         3       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:         12       0       0       0       0       0       0
+;;      Totals:        15       0       0       0       0       0       0
+;;Total ram usage:       15 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_nd_text_char
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _draw_scaled *****************
+;; Defined at:
+;;		line 74 in file "../../src/core/nd_text.c"
+;; Parameters:    Size  Location     Type
+;;  g               2   14[BANK0 ] PTR struct nd_gfx
+;;		 -> gfx(35), 
+;;  t               1   16[BANK0 ] PTR struct .
+;;		 -> txt(18), 
+;;  bits            2   17[BANK0 ] PTR const unsigned char 
+;;		 -> FONT5X7_BITS(665), 
+;;  x0              2   19[BANK0 ] short 
+;;  y0              2   21[BANK0 ] short 
+;;  w               1   23[BANK0 ] unsigned char 
+;;  h               1   24[BANK0 ] unsigned char 
+;; Auto vars:     Size  Location     Type
+;;  py              2   34[BANK0 ] short 
+;;  px              2   32[BANK0 ] short 
+;;  idx             2   27[BANK0 ] unsigned short 
+;;  on              1   30[BANK0 ] unsigned char 
+;;  octet           1   29[BANK0 ] unsigned char 
+;;  row_octets      2   25[BANK0 ] unsigned short 
+;;  col             1   36[BANK0 ] unsigned char 
+;;  row             1   31[BANK0 ] unsigned char 
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, fsr0l, fsr0h, fsr1l, fsr1h, fsr1l, fsr1h, fsr2l, fsr2h, bsr, status,2, status,0, pcl, pclath, pclatu, btemp, btemp+1, btemp+2, btemp+3, btemp+4, btemp+5, btemp+6, btemp+7, btemp+8, btemp+9, btemp+10, btemp+11, btemp+12, btemp+13, btemp+14, btemp+15, btemp+16, btemp+17, btemp+18, btemp+19, btemp+20, btemp+21, btemp+22, btemp+23, btemp+24, btemp+25, btemp+26, btemp+27, btemp+28, btemp+29, btemp+30, btemp+31, tosl, structret, tblptrl, tblptrh, tblptru, prodl, prodh, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         0      11       0       0       0       0       0
+;;      Locals:         0      12       0       0       0       0       0
+;;      Temps:          3       0       0       0       0       0       0
+;;      Totals:         3      23       0       0       0       0       0
+;;Total ram usage:       26 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 7
+;; This function calls:
+;;		___awdiv
+;;		_nd_gfx_fill_rect
+;;		_nd_gfx_pixel
+;; This function is called by:
+;;		_nd_text_char
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_gfx_pixel *****************
+;; Defined at:
+;;		line 160 in file "../../src/core/nd_gfx.c"
+;; Parameters:    Size  Location     Type
+;;  g               2   98[COMRAM] PTR struct nd_gfx
+;;		 -> gfx(35), 
+;;  x               2  100[COMRAM] short 
+;;  y               2  102[COMRAM] short 
+;;  c               4  104[COMRAM] unsigned long 
+;; Auto vars:     Size  Location     Type
+;;  p               2  115[COMRAM] PTR struct nd_panel
+;;		 -> panel(29), 
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, fsr0l, fsr0h, fsr1l, fsr1h, fsr1l, fsr1h, fsr2l, fsr2h, bsr, status,2, status,0, pcl, pclath, pclatu, btemp, btemp+1, btemp+2, btemp+3, btemp+4, btemp+5, btemp+6, btemp+7, btemp+8, btemp+9, btemp+10, btemp+11, btemp+12, btemp+13, btemp+14, btemp+15, btemp+16, btemp+17, btemp+18, btemp+19, btemp+20, btemp+21, btemp+22, btemp+23, btemp+24, btemp+25, btemp+26, btemp+27, btemp+28, btemp+29, btemp+30, btemp+31, tosl, structret, tblptrl, tblptrh, tblptru, prodl, prodh, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:        10       0       0       0       0       0       0
+;;      Locals:         2       0       0       0       0       0       0
+;;      Temps:          7       0       0       0       0       0       0
+;;      Totals:        19       0       0       0       0       0       0
+;;Total ram usage:       19 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 6
+;; This function calls:
+;;		_buf_pixel
+;;		_clipped
+;;		_mark_dirty
+;;		_st77_fill_pixels
+;;		_st77_set_window
+;; This function is called by:
+;;		_draw_scaled
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _clipped *****************
+;; Defined at:
+;;		line 137 in file "../../src/core/nd_gfx.c"
+;; Parameters:    Size  Location     Type
+;;  g               2    0[COMRAM] PTR const struct nd_gfx
+;;		 -> gfx(35), 
+;;  x               2    2[COMRAM] short 
+;;  y               2    4[COMRAM] short 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      unsigned char 
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         6       0       0       0       0       0       0
+;;      Locals:         1       0       0       0       0       0       0
+;;      Temps:          7       0       0       0       0       0       0
+;;      Totals:        14       0       0       0       0       0       0
+;;Total ram usage:       14 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_nd_gfx_pixel
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function ___awdiv *****************
+;; Defined at:
+;;		line 7 in file "C:\embd_toolchains\pic\xc8\v3.00\pic\sources\c99\common\awdiv.c"
+;; Parameters:    Size  Location     Type
+;;  dividend        2    0[COMRAM] int 
+;;  divisor         2    2[COMRAM] int 
+;; Auto vars:     Size  Location     Type
+;;  quotient        2    6[COMRAM] int 
+;;  sign            1    5[COMRAM] unsigned char 
+;;  counter         1    4[COMRAM] unsigned char 
+;; Return value:  Size  Location     Type
+;;                  2    0[COMRAM] int 
+;; Registers used:
+;;		wreg, status,2, status,0
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         4       0       0       0       0       0       0
+;;      Locals:         4       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         8       0       0       0       0       0       0
+;;Total ram usage:        8 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_draw_scaled
+;;		_nd_text_char
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_text_init *****************
+;; Defined at:
+;;		line 10 in file "../../src/core/nd_text.c"
+;; Parameters:    Size  Location     Type
+;;  t               1    0[COMRAM] PTR struct .
+;;		 -> txt(18), 
+;;  font            2    1[COMRAM] PTR const struct .
+;;		 -> nd_font5x7(11), 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         3       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         3       0       0       0       0       0       0
+;;Total ram usage:        3 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_setup
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_st7789_init *****************
+;; Defined at:
+;;		line 69 in file "../../src/panels/color/nd_st7789.c"
+;; Parameters:    Size  Location     Type
+;;  panel           2   66[COMRAM] PTR struct nd_panel
+;;		 -> panel(29), 
+;;  bus             2   68[COMRAM] PTR struct nd_bus
+;;		 -> bus(50), 
+;;  cfg             2   70[COMRAM] PTR const struct .
+;;		 -> setup@cfg(16), 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, fsr1l, fsr1h, fsr2l, fsr2h, status,2, status,0, pcl, pclath, pclatu, tosl, tblptrl, tblptrh, tblptru, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         6       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         6       0       0       0       0       0       0
+;;Total ram usage:        6 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 8
+;; This function calls:
+;;		_nd_st77xx_begin
+;; This function is called by:
+;;		_setup
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_st77xx_begin *****************
+;; Defined at:
+;;		line 139 in file "../../src/panels/color/nd_st77xx.c"
+;; Parameters:    Size  Location     Type
+;;  panel           2   58[COMRAM] PTR struct nd_panel
+;;		 -> panel(29), 
+;;  bus             2   60[COMRAM] PTR struct nd_bus
+;;		 -> bus(50), 
+;;  cfg             2   62[COMRAM] PTR const struct .
+;;		 -> setup@cfg(16), 
+;;  init_seq        2   64[COMRAM] PTR const unsigned char 
+;;		 -> ST7789_INIT(81), 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, fsr1l, fsr1h, fsr2l, fsr2h, status,2, status,0, pcl, pclath, pclatu, tosl, tblptrl, tblptrh, tblptru, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         8       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         8       0       0       0       0       0       0
+;;Total ram usage:        8 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 7
+;; This function calls:
+;;		_nd_panel_apply_size
+;;		_st77_init
+;; This function is called by:
+;;		_nd_st7789_init
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _st77_init *****************
+;; Defined at:
+;;		line 111 in file "../../src/panels/color/nd_st77xx.c"
+;; Parameters:    Size  Location     Type
+;;  p               2   55[COMRAM] PTR struct nd_panel
+;;		 -> panel(29), 
+;; Auto vars:     Size  Location     Type
+;;  r               1   57[COMRAM] enum E50
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, fsr1l, fsr1h, fsr2l, fsr2h, status,2, status,0, pcl, pclath, pclatu, tosl, tblptrl, tblptrh, tblptru, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         2       0       0       0       0       0       0
+;;      Locals:         1       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         3       0       0       0       0       0       0
+;;Total ram usage:        3 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 6
+;; This function calls:
+;;		_nd_bus_reset_pulse
+;;		_nd_panel_run_init
+;;		_st77_set_invert
+;;		_st77_set_rotation
+;; This function is called by:
+;;		_nd_st77xx_begin
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _st77_set_invert *****************
+;; Defined at:
+;;		line 97 in file "../../src/panels/color/nd_st77xx.c"
+;; Parameters:    Size  Location     Type
+;;  p               2   40[COMRAM] PTR struct nd_panel
+;;		 -> panel(29), 
+;;  on              1   42[COMRAM] unsigned char 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0, pcl, pclath, pclatu, tosl, tblptrl, tblptrh, tblptru, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         3       0       0       0       0       0       0
+;;      Locals:         2       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         5       0       0       0       0       0       0
+;;Total ram usage:        5 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 4
+;; This function calls:
+;;		_nd_bus_cmd
+;; This function is called by:
+;;		_st77_init
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _st77_set_rotation *****************
+;; Defined at:
+;;		line 78 in file "../../src/panels/color/nd_st77xx.c"
+;; Parameters:    Size  Location     Type
+;;  p               2   40[COMRAM] PTR struct nd_panel
+;;		 -> panel(29), 
+;;  rotation        1   42[COMRAM] unsigned char 
+;; Auto vars:     Size  Location     Type
+;;  r               1   44[COMRAM] enum E50
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, fsr1l, fsr1h, fsr2l, fsr2h, status,2, status,0, pcl, pclath, pclatu, tosl, tblptrl, tblptrh, tblptru, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         3       0       0       0       0       0       0
+;;      Locals:         1       0       0       0       0       0       0
+;;      Temps:          1       0       0       0       0       0       0
+;;      Totals:         5       0       0       0       0       0       0
+;;Total ram usage:        5 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 5
+;; This function calls:
+;;		_madctl_for
+;;		_nd_bus_cmd
+;;		_nd_bus_data_u8
+;; This function is called by:
+;;		_st77_init
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _madctl_for *****************
+;; Defined at:
+;;		line 11 in file "../../src/panels/color/nd_st77xx.c"
+;; Parameters:    Size  Location     Type
+;;  p               2    0[COMRAM] PTR const struct nd_pane
+;;		 -> panel(29), 
+;;  rotation        1    2[COMRAM] unsigned char 
+;; Auto vars:     Size  Location     Type
+;;  m               1    4[COMRAM] unsigned char 
+;; Return value:  Size  Location     Type
+;;                  1    wreg      unsigned char 
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         3       0       0       0       0       0       0
+;;      Locals:         1       0       0       0       0       0       0
+;;      Temps:          1       0       0       0       0       0       0
+;;      Totals:         5       0       0       0       0       0       0
+;;Total ram usage:        5 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_st77_set_rotation
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_panel_run_init *****************
+;; Defined at:
+;;		line 10 in file "../../src/core/nd_panel.c"
+;; Parameters:    Size  Location     Type
+;;  panel           2   40[COMRAM] PTR struct nd_panel
+;;		 -> panel(29), 
+;;  seq             2   42[COMRAM] PTR const unsigned char 
+;;		 -> ST7789_INIT(81), 
+;; Auto vars:     Size  Location     Type
+;;  ms              1   50[COMRAM] unsigned char 
+;;  r               1   52[COMRAM] enum E50
+;;  argc            1   51[COMRAM] unsigned char 
+;;  has_delay       1   47[COMRAM] unsigned char 
+;;  cmd             1   46[COMRAM] unsigned char 
+;;  i               2   53[COMRAM] unsigned short 
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0, pcl, pclath, pclatu, tosl, tblptrl, tblptrh, tblptru, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         4       0       0       0       0       0       0
+;;      Locals:         9       0       0       0       0       0       0
+;;      Temps:          2       0       0       0       0       0       0
+;;      Totals:        15       0       0       0       0       0       0
+;;Total ram usage:       15 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 5
+;; This function calls:
+;;		_nd_bus_cmd
+;;		_nd_bus_data_u8
+;;		_nd_hal_delay_ms
+;; This function is called by:
+;;		_st77_init
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_bus_data_u8 *****************
+;; Defined at:
+;;		line 308 in file "../../src/core/nd_bus.c"
+;; Parameters:    Size  Location     Type
+;;  bus             2   37[COMRAM] PTR struct nd_bus
+;;		 -> bus(50), 
+;;  value           1   39[COMRAM] unsigned char 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0, pcl, pclath, pclatu, tosl, tblptrl, tblptrh, tblptru, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         3       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         3       0       0       0       0       0       0
+;;Total ram usage:        3 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 4
+;; This function calls:
+;;		_nd_bus_data
+;; This function is called by:
+;;		_nd_panel_run_init
+;;		_st77_set_rotation
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_bus_reset_pulse *****************
+;; Defined at:
+;;		line 326 in file "../../src/core/nd_bus.c"
+;; Parameters:    Size  Location     Type
+;;  bus             2    6[COMRAM] PTR struct nd_bus
+;;		 -> bus(50), 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         2       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          2       0       0       0       0       0       0
+;;      Totals:         4       0       0       0       0       0       0
+;;Total ram usage:        4 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 2
+;; This function calls:
+;;		_nd_hal_delay_ms
+;;		_nd_hal_gpio_write
+;; This function is called by:
+;;		_st77_init
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_panel_apply_size *****************
+;; Defined at:
+;;		line 58 in file "../../src/core/nd_panel.c"
+;; Parameters:    Size  Location     Type
+;;  panel           2    0[COMRAM] PTR struct nd_panel
+;;		 -> panel(29), 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, fsr1l, fsr1h, fsr2l, fsr2h, status,2, status,0
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         2       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         2       0       0       0       0       0       0
+;;Total ram usage:        2 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_nd_st77xx_begin
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_st7789_cfg_240x240 *****************
+;; Defined at:
+;;		line 108 in file "../../src/panels/color/nd_st7789.c"
+;; Parameters:    Size  Location     Type
+;;  cfg             2    2[COMRAM] PTR struct .
+;;		 -> setup@cfg(16), 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         2       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         2       0       0       0       0       0       0
+;;Total ram usage:        2 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 1
+;; This function calls:
+;;		_base
+;; This function is called by:
+;;		_setup
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _base *****************
+;; Defined at:
+;;		line 78 in file "../../src/panels/color/nd_st7789.c"
+;; Parameters:    Size  Location     Type
+;;  c               2    0[COMRAM] PTR struct .
+;;		 -> setup@cfg(16), 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         2       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         2       0       0       0       0       0       0
+;;Total ram usage:        2 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_nd_st7789_cfg_240x240
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_gfx_init *****************
+;; Defined at:
+;;		line 40 in file "../../src/core/nd_gfx.c"
+;; Parameters:    Size  Location     Type
+;;  g               2   51[COMRAM] PTR struct nd_gfx
+;;		 -> gfx(35), 
+;;  panel           2   53[COMRAM] PTR struct nd_panel
+;;		 -> panel(29), 
+;;  mode            1   55[COMRAM] unsigned char 
+;;  buffer          2   56[COMRAM] PTR unsigned char 
+;;		 -> NULL(0), 
+;;  buffer_octet    4   58[COMRAM] unsigned long 
+;;  page_h          2   62[COMRAM] short 
+;; Auto vars:     Size  Location     Type
+;;  need            4   64[COMRAM] unsigned long 
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, fsr1l, fsr1h, fsr2l, fsr2h, status,2, status,0, tblptrl, tblptrh, tblptru, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:        13       0       0       0       0       0       0
+;;      Locals:         8       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:        21       0       0       0       0       0       0
+;;Total ram usage:       21 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 2
+;; This function calls:
+;;		_nd_gfx_buffer_octets
+;;		_nd_gfx_clear_clip
+;; This function is called by:
+;;		_setup
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_gfx_clear_clip *****************
+;; Defined at:
+;;		line 80 in file "../../src/core/nd_gfx.c"
+;; Parameters:    Size  Location     Type
+;;  g               2    0[COMRAM] PTR struct nd_gfx
+;;		 -> gfx(35), 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, fsr1l, fsr1h, fsr2l, fsr2h, status,2, status,0
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         2       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         2       0       0       0       0       0       0
+;;Total ram usage:        2 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_nd_gfx_init
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_gfx_buffer_octets *****************
+;; Defined at:
+;;		line 14 in file "../../src/core/nd_gfx.c"
+;; Parameters:    Size  Location     Type
+;;  mode            1    wreg     unsigned char 
+;;  w               2   25[COMRAM] short 
+;;  h               2   27[COMRAM] short 
+;;  fmt             1   29[COMRAM] unsigned char 
+;;  page_h          2   30[COMRAM] short 
+;; Auto vars:     Size  Location     Type
+;;  mode            1   50[COMRAM] unsigned char 
+;;  rows            4   44[COMRAM] unsigned long 
+;;  row_octets      4   40[COMRAM] unsigned long 
+;;  bits            4   36[COMRAM] unsigned long 
+;; Return value:  Size  Location     Type
+;;                  4   25[COMRAM] unsigned long 
+;; Registers used:
+;;		wreg, status,2, status,0, tblptrl, tblptrh, tblptru, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         7       0       0       0       0       0       0
+;;      Locals:        15       0       0       0       0       0       0
+;;      Temps:          4       0       0       0       0       0       0
+;;      Totals:        26       0       0       0       0       0       0
+;;Total ram usage:       26 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 1
+;; This function calls:
+;;		___lmul
+;; This function is called by:
+;;		_nd_gfx_init
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_gfx_fill_screen *****************
+;; Defined at:
+;;		line 230 in file "../../src/core/nd_gfx.c"
+;; Parameters:    Size  Location     Type
+;;  g               2  119[COMRAM] PTR struct nd_gfx
+;;		 -> gfx(35), 
+;;  c               4  121[COMRAM] unsigned long 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, fsr0l, fsr0h, fsr1l, fsr1h, fsr1l, fsr1h, fsr2l, fsr2h, bsr, status,2, status,0, pcl, pclath, pclatu, btemp, btemp+1, btemp+2, btemp+3, btemp+4, btemp+5, btemp+6, btemp+7, btemp+8, btemp+9, btemp+10, btemp+11, btemp+12, btemp+13, btemp+14, btemp+15, btemp+16, btemp+17, btemp+18, btemp+19, btemp+20, btemp+21, btemp+22, btemp+23, btemp+24, btemp+25, btemp+26, btemp+27, btemp+28, btemp+29, btemp+30, btemp+31, tosl, structret, tblptrl, tblptrh, tblptru, prodl, prodh, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         6       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         6       0       0       0       0       0       0
+;;Total ram usage:        6 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 7
+;; This function calls:
+;;		_nd_gfx_fill_rect
+;; This function is called by:
+;;		_setup
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_bus_spi_setup *****************
+;; Defined at:
+;;		line 240 in file "../../src/core/nd_bus.c"
+;; Parameters:    Size  Location     Type
+;;  bus             2    2[COMRAM] PTR struct nd_bus
+;;		 -> bus(50), 
+;;  cfg             2    4[COMRAM] PTR const struct .
+;;		 -> setup@spi(14), 
+;;  dc              2    6[COMRAM] short 
+;;  rst             2    8[COMRAM] short 
+;;  bl              2   10[COMRAM] short 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, fsr1l, fsr1h, fsr2l, fsr2h, status,2, status,0, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:        10       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:        10       0       0       0       0       0       0
+;;Total ram usage:       10 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 1
+;; This function calls:
+;;		_bus_clear
+;; This function is called by:
+;;		_setup
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _bus_clear *****************
+;; Defined at:
+;;		line 232 in file "../../src/core/nd_bus.c"
+;; Parameters:    Size  Location     Type
+;;  bus             2    0[COMRAM] PTR struct nd_bus
+;;		 -> bus(50), 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         2       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         2       0       0       0       0       0       0
+;;Total ram usage:        2 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_nd_bus_spi_setup
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_bus_select *****************
+;; Defined at:
+;;		line 321 in file "../../src/core/nd_bus.c"
+;; Parameters:    Size  Location     Type
+;;  bus             2   11[COMRAM] PTR struct nd_bus
+;;		 -> bus(50), 
+;;  selected        1   13[COMRAM] unsigned char 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0, pcl, pclath, pclatu, tosl, tblptrl, tblptrh, tblptru, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         3       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          2       0       0       0       0       0       0
+;;      Totals:         5       0       0       0       0       0       0
+;;Total ram usage:        5 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 2
+;; This function calls:
+;;		_i2c_select
+;;		_par_select
+;;		_spi_select
+;; This function is called by:
+;;		_setup
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _par_select *****************
+;; Defined at:
+;;		line 186 in file "../../src/core/nd_bus.c"
+;; Parameters:    Size  Location     Type
+;;  bus             2    6[COMRAM] PTR struct nd_bus
+;;		 -> bus(50), 
+;;  selected        1    8[COMRAM] unsigned char 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         3       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          2       0       0       0       0       0       0
+;;      Totals:         5       0       0       0       0       0       0
+;;Total ram usage:        5 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 1
+;; This function calls:
+;;		_nd_hal_gpio_write
+;; This function is called by:
+;;		_nd_bus_select
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _i2c_select *****************
+;; Defined at:
+;;		line 109 in file "../../src/core/nd_bus.c"
+;; Parameters:    Size  Location     Type
+;;  bus             2    6[COMRAM] PTR struct nd_bus
+;;  selected        1    8[COMRAM] unsigned char 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		None
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         3       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         3       0       0       0       0       0       0
+;;Total ram usage:        3 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_nd_bus_select
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _spi_select *****************
+;; Defined at:
+;;		line 40 in file "../../src/core/nd_bus.c"
+;; Parameters:    Size  Location     Type
+;;  bus             2    6[COMRAM] PTR struct nd_bus
+;;		 -> bus(50), 
+;;  selected        1    8[COMRAM] unsigned char 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         3       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          2       0       0       0       0       0       0
+;;      Totals:         5       0       0       0       0       0       0
+;;Total ram usage:        5 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 1
+;; This function calls:
+;;		_nd_hal_gpio_write
+;; This function is called by:
+;;		_nd_bus_select
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_bus_begin *****************
+;; Defined at:
+;;		line 284 in file "../../src/core/nd_bus.c"
+;; Parameters:    Size  Location     Type
+;;  bus             2   14[COMRAM] PTR struct nd_bus
+;;		 -> bus(50), 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, fsr0l, fsr0h, fsr1l, fsr1h, fsr1l, fsr1h, fsr2l, fsr2h, bsr, status,2, status,0, pcl, pclath, pclatu, btemp, btemp+1, btemp+2, btemp+3, btemp+4, btemp+5, btemp+6, btemp+7, btemp+8, btemp+9, btemp+10, btemp+11, btemp+12, btemp+13, btemp+14, btemp+15, btemp+16, btemp+17, btemp+18, btemp+19, btemp+20, btemp+21, btemp+22, btemp+23, btemp+24, btemp+25, btemp+26, btemp+27, btemp+28, btemp+29, btemp+30, btemp+31, tosl, structret, tblptrl, tblptrh, tblptru, prodl, prodh, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         2       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          2       0       0       0       0       0       0
+;;      Totals:         4       0       0       0       0       0       0
+;;Total ram usage:        4 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 3
+;; This function calls:
+;;		_i2c_begin
+;;		_par_begin
+;;		_spi_begin
+;; This function is called by:
+;;		_setup
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _par_begin *****************
+;; Defined at:
+;;		line 164 in file "../../src/core/nd_bus.c"
+;; Parameters:    Size  Location     Type
+;;  bus             2   10[COMRAM] PTR struct nd_bus
+;;		 -> bus(50), 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         2       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          2       0       0       0       0       0       0
+;;      Totals:         4       0       0       0       0       0       0
+;;Total ram usage:        4 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 1
+;; This function calls:
+;;		_nd_hal_gpio_config
+;;		_nd_hal_gpio_write
+;;		_nd_hal_par_init
+;; This function is called by:
+;;		_nd_bus_begin
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _i2c_begin *****************
+;; Defined at:
+;;		line 95 in file "../../src/core/nd_bus.c"
+;; Parameters:    Size  Location     Type
+;;  bus             2   10[COMRAM] PTR struct nd_bus
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         2       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          2       0       0       0       0       0       0
+;;      Totals:         4       0       0       0       0       0       0
+;;Total ram usage:        4 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 1
+;; This function calls:
+;;		_nd_hal_gpio_config
+;;		_nd_hal_gpio_write
+;;		_nd_hal_i2c_init
+;; This function is called by:
+;;		_nd_bus_begin
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _spi_begin *****************
+;; Defined at:
+;;		line 14 in file "../../src/core/nd_bus.c"
+;; Parameters:    Size  Location     Type
+;;  bus             2   10[COMRAM] PTR struct nd_bus
+;;		 -> bus(50), 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         2       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          2       0       0       0       0       0       0
+;;      Totals:         4       0       0       0       0       0       0
+;;Total ram usage:        4 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 2
+;; This function calls:
+;;		_nd_hal_gpio_config
+;;		_nd_hal_gpio_write
+;;		_nd_hal_spi_init
+;; This function is called by:
+;;		_nd_bus_begin
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_hal_spi_init *****************
+;; Defined at:
+;;		line 125 in file "nd_hal_pic.c"
+;; Parameters:    Size  Location     Type
+;;  cfg             2    6[COMRAM] PTR const struct .
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         2       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          2       0       0       0       0       0       0
+;;      Totals:         4       0       0       0       0       0       0
+;;Total ram usage:        4 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 1
+;; This function calls:
+;;		_nd_hal_gpio_config
+;;		_nd_hal_gpio_write
+;; This function is called by:
+;;		_spi_begin
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_hal_par_init *****************
+;; Defined at:
+;;		line 201 in file "nd_hal_pic.c"
+;; Parameters:    Size  Location     Type
+;;  cfg             2    0[COMRAM] PTR const struct .
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         2       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         2       0       0       0       0       0       0
+;;Total ram usage:        2 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_par_begin
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_hal_i2c_init *****************
+;; Defined at:
+;;		line 193 in file "nd_hal_pic.c"
+;; Parameters:    Size  Location     Type
+;;  cfg             2    0[COMRAM] PTR const struct .
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         2       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         2       0       0       0       0       0       0
+;;Total ram usage:        2 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_i2c_begin
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_hal_gpio_config *****************
+;; Defined at:
+;;		line 41 in file "nd_hal_pic.c"
+;; Parameters:    Size  Location     Type
+;;  pin             2    0[COMRAM] short 
+;;  mode            1    2[COMRAM] enum E60
+;; Auto vars:     Size  Location     Type
+;;  mask            1    5[COMRAM] unsigned char 
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, status,2, status,0
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         3       0       0       0       0       0       0
+;;      Locals:         1       0       0       0       0       0       0
+;;      Temps:          2       0       0       0       0       0       0
+;;      Totals:         6       0       0       0       0       0       0
+;;Total ram usage:        6 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_nd_hal_spi_init
+;;		_spi_begin
+;;		_i2c_begin
+;;		_par_begin
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _loop *****************
+;; Defined at:
+;;		line 79 in file "demo.c"
+;; Parameters:    Size  Location     Type
+;;		None
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, fsr0l, fsr0h, fsr1l, fsr1h, fsr1l, fsr1h, fsr2l, fsr2h, bsr, status,2, status,0, pcl, pclath, pclatu, btemp, btemp+1, btemp+2, btemp+3, btemp+4, btemp+5, btemp+6, btemp+7, btemp+8, btemp+9, btemp+10, btemp+11, btemp+12, btemp+13, btemp+14, btemp+15, btemp+16, btemp+17, btemp+18, btemp+19, btemp+20, btemp+21, btemp+22, btemp+23, btemp+24, btemp+25, btemp+26, btemp+27, btemp+28, btemp+29, btemp+30, btemp+31, tosl, structret, tblptrl, tblptrh, tblptru, prodl, prodh, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         0       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         0       0       0       0       0       0       0
+;;Total ram usage:        0 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 7
+;; This function calls:
+;;		_nd_gfx_fill_rect
+;;		_nd_hal_delay_ms
+;; This function is called by:
+;;		_main
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_hal_delay_ms *****************
+;; Defined at:
+;;		line 110 in file "nd_hal_pic.c"
+;; Parameters:    Size  Location     Type
+;;  ms              2    2[COMRAM] unsigned short 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, status,2, status,0, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         2       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         2       0       0       0       0       0       0
+;;Total ram usage:        2 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 1
+;; This function calls:
+;;		_nd_hal_delay_us
+;; This function is called by:
+;;		_loop
+;;		_nd_bus_reset_pulse
+;;		_nd_panel_run_init
+;;		_st77_set_sleep
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_hal_delay_us *****************
+;; Defined at:
+;;		line 99 in file "nd_hal_pic.c"
+;; Parameters:    Size  Location     Type
+;;  us              2    0[COMRAM] unsigned short 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, status,2, status,0
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         2       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         2       0       0       0       0       0       0
+;;Total ram usage:        2 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_nd_hal_delay_ms
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_gfx_fill_rect *****************
+;; Defined at:
+;;		line 187 in file "../../src/core/nd_gfx.c"
+;; Parameters:    Size  Location     Type
+;;  g               2   98[COMRAM] PTR struct nd_gfx
+;;		 -> gfx(35), 
+;;  x               2  100[COMRAM] short 
+;;  y               2  102[COMRAM] short 
+;;  w               2  104[COMRAM] short 
+;;  h               2  106[COMRAM] short 
+;;  c               4  108[COMRAM] unsigned long 
+;; Auto vars:     Size  Location     Type
+;;  p               2    8[BANK0 ] PTR struct nd_panel
+;;		 -> panel(29), 
+;;  y1              2   12[BANK0 ] short 
+;;  x1              2   10[BANK0 ] short 
+;;  ix              2    6[BANK0 ] short 
+;;  iy              2    4[BANK0 ] short 
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, fsr0l, fsr0h, fsr1l, fsr1h, fsr1l, fsr1h, fsr2l, fsr2h, bsr, status,2, status,0, pcl, pclath, pclatu, btemp, btemp+1, btemp+2, btemp+3, btemp+4, btemp+5, btemp+6, btemp+7, btemp+8, btemp+9, btemp+10, btemp+11, btemp+12, btemp+13, btemp+14, btemp+15, btemp+16, btemp+17, btemp+18, btemp+19, btemp+20, btemp+21, btemp+22, btemp+23, btemp+24, btemp+25, btemp+26, btemp+27, btemp+28, btemp+29, btemp+30, btemp+31, tosl, structret, tblptrl, tblptrh, tblptru, prodl, prodh, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:        14       0       0       0       0       0       0
+;;      Locals:         0      14       0       0       0       0       0
+;;      Temps:          7       0       0       0       0       0       0
+;;      Totals:        21      14       0       0       0       0       0
+;;Total ram usage:       35 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 6
+;; This function calls:
+;;		___lmul
+;;		_buf_pixel
+;;		_mark_dirty
+;;		_st77_fill_pixels
+;;		_st77_set_window
+;; This function is called by:
+;;		_loop
+;;		_nd_gfx_fill_screen
+;;		_draw_scaled
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _st77_set_window *****************
+;; Defined at:
+;;		line 32 in file "../../src/panels/color/nd_st77xx.c"
+;; Parameters:    Size  Location     Type
+;;  p               2   37[COMRAM] PTR struct nd_panel
+;;		 -> panel(29), 
+;;  x               2   39[COMRAM] short 
+;;  y               2   41[COMRAM] short 
+;;  w               2   43[COMRAM] short 
+;;  h               2   45[COMRAM] short 
+;; Auto vars:     Size  Location     Type
+;;  buf             4   53[COMRAM] unsigned char [4]
+;;  rs              2   63[COMRAM] short 
+;;  cs              2   61[COMRAM] short 
+;;  y0              2   59[COMRAM] short 
+;;  x0              2   57[COMRAM] short 
+;;  y1              2   51[COMRAM] short 
+;;  x1              2   49[COMRAM] short 
+;;  r               1   65[COMRAM] enum E50
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0, pcl, pclath, pclatu, tosl, tblptrl, tblptrh, tblptru, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:        10       0       0       0       0       0       0
+;;      Locals:        17       0       0       0       0       0       0
+;;      Temps:          2       0       0       0       0       0       0
+;;      Totals:        29       0       0       0       0       0       0
+;;Total ram usage:       29 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 4
+;; This function calls:
+;;		_nd_bus_cmd
+;;		_nd_bus_data
+;;		_nd_panel_offsets
+;; This function is called by:
+;;		_nd_gfx_fill_rect
+;;		_nd_gfx_pixel
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_panel_offsets *****************
+;; Defined at:
+;;		line 66 in file "../../src/core/nd_panel.c"
+;; Parameters:    Size  Location     Type
+;;  panel           2    0[COMRAM] PTR const struct nd_pane
+;;		 -> panel(29), 
+;;  col             1    2[COMRAM] PTR short 
+;;		 -> st77_set_window@cs(2), 
+;;  row             1    3[COMRAM] PTR short 
+;;		 -> st77_set_window@rs(2), 
+;; Auto vars:     Size  Location     Type
+;;  rs              2   14[COMRAM] short 
+;;  cs              2   12[COMRAM] short 
+;;  spare_y         2   10[COMRAM] short 
+;;  spare_x         2    8[COMRAM] short 
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         4       0       0       0       0       0       0
+;;      Locals:         8       0       0       0       0       0       0
+;;      Temps:          4       0       0       0       0       0       0
+;;      Totals:        16       0       0       0       0       0       0
+;;Total ram usage:       16 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_st77_set_window
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_bus_data *****************
+;; Defined at:
+;;		line 301 in file "../../src/core/nd_bus.c"
+;; Parameters:    Size  Location     Type
+;;  bus             2   28[COMRAM] PTR struct nd_bus
+;;		 -> bus(50), 
+;;  data            1   30[COMRAM] PTR const unsigned char 
+;;		 -> st77_set_window@buf(4), nd_bus_data_u8@value(1), 
+;;  octets          4   31[COMRAM] unsigned long 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0, pcl, pclath, pclatu, tosl, tblptrl, tblptrh, tblptru, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         7       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          2       0       0       0       0       0       0
+;;      Totals:         9       0       0       0       0       0       0
+;;Total ram usage:        9 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 3
+;; This function calls:
+;;		_i2c_data
+;;		_par_data
+;;		_spi_data
+;; This function is called by:
+;;		_nd_bus_data_u8
+;;		_st77_set_window
+;;		_st77_write_pixels
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _par_data *****************
+;; Defined at:
+;;		line 203 in file "../../src/core/nd_bus.c"
+;; Parameters:    Size  Location     Type
+;;  bus             2   19[COMRAM] PTR struct nd_bus
+;;		 -> bus(50), 
+;;  data            1   21[COMRAM] PTR const unsigned char 
+;;		 -> st77_set_window@buf(4), nd_bus_data_u8@value(1), 
+;;  octets          4   22[COMRAM] unsigned long 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         7       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          2       0       0       0       0       0       0
+;;      Totals:         9       0       0       0       0       0       0
+;;Total ram usage:        9 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 1
+;; This function calls:
+;;		_nd_hal_gpio_write
+;;		_nd_hal_par_write
+;; This function is called by:
+;;		_nd_bus_data
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _i2c_data *****************
+;; Defined at:
+;;		line 120 in file "../../src/core/nd_bus.c"
+;; Parameters:    Size  Location     Type
+;;  bus             2   19[COMRAM] PTR struct nd_bus
+;;  data            2   21[COMRAM] PTR const unsigned char 
+;;  octets          4   23[COMRAM] unsigned long 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, status,2, status,0, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         7       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         7       0       0       0       0       0       0
+;;Total ram usage:        7 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 1
+;; This function calls:
+;;		_nd_hal_i2c_write
+;; This function is called by:
+;;		_nd_bus_data
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _spi_data *****************
+;; Defined at:
+;;		line 63 in file "../../src/core/nd_bus.c"
+;; Parameters:    Size  Location     Type
+;;  bus             2   19[COMRAM] PTR struct nd_bus
+;;		 -> bus(50), 
+;;  data            1   21[COMRAM] PTR const unsigned char 
+;;		 -> st77_set_window@buf(4), nd_bus_data_u8@value(1), 
+;;  octets          4   22[COMRAM] unsigned long 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         7       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          2       0       0       0       0       0       0
+;;      Totals:         9       0       0       0       0       0       0
+;;Total ram usage:        9 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 2
+;; This function calls:
+;;		_nd_hal_gpio_write
+;;		_nd_hal_spi_write
+;; This function is called by:
+;;		_nd_bus_data
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_bus_cmd *****************
+;; Defined at:
+;;		line 295 in file "../../src/core/nd_bus.c"
+;; Parameters:    Size  Location     Type
+;;  bus             2   25[COMRAM] PTR struct nd_bus
+;;		 -> bus(50), 
+;;  command         1   27[COMRAM] unsigned char 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0, pcl, pclath, pclatu, tosl, tblptrl, tblptrh, tblptru, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         3       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          2       0       0       0       0       0       0
+;;      Totals:         5       0       0       0       0       0       0
+;;Total ram usage:        5 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 3
+;; This function calls:
+;;		_i2c_cmd
+;;		_par_cmd
+;;		_spi_cmd
+;; This function is called by:
+;;		_nd_panel_run_init
+;;		_st77_set_window
+;;		_st77_set_rotation
+;;		_st77_set_invert
+;;		_st77_set_sleep
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _par_cmd *****************
+;; Defined at:
+;;		line 192 in file "../../src/core/nd_bus.c"
+;; Parameters:    Size  Location     Type
+;;  bus             2   19[COMRAM] PTR struct nd_bus
+;;		 -> bus(50), 
+;;  command         1   21[COMRAM] unsigned char 
+;; Auto vars:     Size  Location     Type
+;;  r               1   24[COMRAM] enum E50
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         3       0       0       0       0       0       0
+;;      Locals:         1       0       0       0       0       0       0
+;;      Temps:          2       0       0       0       0       0       0
+;;      Totals:         6       0       0       0       0       0       0
+;;Total ram usage:        6 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 1
+;; This function calls:
+;;		_nd_hal_gpio_write
+;;		_nd_hal_par_write
+;; This function is called by:
+;;		_nd_bus_cmd
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _i2c_cmd *****************
+;; Defined at:
+;;		line 115 in file "../../src/core/nd_bus.c"
+;; Parameters:    Size  Location     Type
+;;  bus             2   19[COMRAM] PTR struct nd_bus
+;;  command         1   21[COMRAM] unsigned char 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, status,2, status,0, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         3       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         3       0       0       0       0       0       0
+;;Total ram usage:        3 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 1
+;; This function calls:
+;;		_nd_hal_i2c_write
+;; This function is called by:
+;;		_nd_bus_cmd
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _spi_cmd *****************
+;; Defined at:
+;;		line 52 in file "../../src/core/nd_bus.c"
+;; Parameters:    Size  Location     Type
+;;  bus             2   19[COMRAM] PTR struct nd_bus
+;;		 -> bus(50), 
+;;  command         1   21[COMRAM] unsigned char 
+;; Auto vars:     Size  Location     Type
+;;  r               1   24[COMRAM] enum E50
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         3       0       0       0       0       0       0
+;;      Locals:         1       0       0       0       0       0       0
+;;      Temps:          2       0       0       0       0       0       0
+;;      Totals:         6       0       0       0       0       0       0
+;;Total ram usage:        6 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 2
+;; This function calls:
+;;		_nd_hal_gpio_write
+;;		_nd_hal_spi_write
+;; This function is called by:
+;;		_nd_bus_cmd
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _st77_fill_pixels *****************
+;; Defined at:
+;;		line 71 in file "../../src/panels/color/nd_st77xx.c"
+;; Parameters:    Size  Location     Type
+;;  p               2   86[COMRAM] PTR struct nd_panel
+;;		 -> panel(29), 
+;;  c               4   88[COMRAM] unsigned long 
+;;  count           4   92[COMRAM] unsigned long 
+;; Auto vars:     Size  Location     Type
+;;  px              2   96[COMRAM] unsigned char [2]
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, fsr1l, fsr1h, fsr2l, fsr2h, status,2, status,0, pcl, pclath, pclatu, tosl, tblptrl, tblptrh, tblptru, prodl, prodh, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:        10       0       0       0       0       0       0
+;;      Locals:         2       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:        12       0       0       0       0       0       0
+;;Total ram usage:       12 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 5
+;; This function calls:
+;;		_nd_bus_fill
+;;		_nd_color_pack
+;; This function is called by:
+;;		_nd_gfx_fill_rect
+;;		_nd_gfx_pixel
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_bus_fill *****************
+;; Defined at:
+;;		line 313 in file "../../src/core/nd_bus.c"
+;; Parameters:    Size  Location     Type
+;;  bus             2   76[COMRAM] PTR struct nd_bus
+;;		 -> bus(50), 
+;;  pattern         1   78[COMRAM] PTR const unsigned char 
+;;		 -> st77_fill_pixels@px(2), 
+;;  pattern_octe    1   79[COMRAM] unsigned char 
+;;  count           4   80[COMRAM] unsigned long 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, fsr1l, fsr1h, fsr2l, fsr2h, status,2, status,0, pcl, pclath, pclatu, tosl, tblptrl, tblptrh, tblptru, prodl, prodh, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         8       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          2       0       0       0       0       0       0
+;;      Totals:        10       0       0       0       0       0       0
+;;Total ram usage:       10 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 4
+;; This function calls:
+;;		_i2c_fill
+;;		_par_fill
+;;		_spi_fill
+;; This function is called by:
+;;		_st77_fill_pixels
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _par_fill *****************
+;; Defined at:
+;;		line 210 in file "../../src/core/nd_bus.c"
+;; Parameters:    Size  Location     Type
+;;  bus             2   32[COMRAM] PTR struct nd_bus
+;;		 -> bus(50), 
+;;  pattern         1   34[COMRAM] PTR const unsigned char 
+;;		 -> st77_fill_pixels@px(2), 
+;;  pattern_octe    1   35[COMRAM] unsigned char 
+;;  count           4   36[COMRAM] unsigned long 
+;; Auto vars:     Size  Location     Type
+;;  i               4   42[COMRAM] unsigned long 
+;;  r               1   46[COMRAM] enum E50
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         8       0       0       0       0       0       0
+;;      Locals:         5       0       0       0       0       0       0
+;;      Temps:          2       0       0       0       0       0       0
+;;      Totals:        15       0       0       0       0       0       0
+;;Total ram usage:       15 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 1
+;; This function calls:
+;;		_nd_hal_gpio_write
+;;		_nd_hal_par_write
+;; This function is called by:
+;;		_nd_bus_fill
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _i2c_fill *****************
+;; Defined at:
+;;		line 125 in file "../../src/core/nd_bus.c"
+;; Parameters:    Size  Location     Type
+;;  bus             2   32[COMRAM] PTR struct nd_bus
+;;  pattern         2   34[COMRAM] PTR const unsigned char 
+;;  pattern_octe    1   36[COMRAM] unsigned char 
+;;  count           4   37[COMRAM] unsigned long 
+;; Auto vars:     Size  Location     Type
+;;  this_octets     4   66[COMRAM] unsigned long 
+;;  r               1   70[COMRAM] enum E50
+;;  chunk          16   46[COMRAM] unsigned char [16]
+;;  remaining       4   71[COMRAM] unsigned long 
+;;  i               1   76[COMRAM] unsigned char 
+;;  n               1   75[COMRAM] unsigned char 
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, fsr1l, fsr1h, fsr2l, fsr2h, status,2, status,0, prodl, prodh, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         8       0       0       0       0       0       0
+;;      Locals:        31       0       0       0       0       0       0
+;;      Temps:          5       0       0       0       0       0       0
+;;      Totals:        44       0       0       0       0       0       0
+;;Total ram usage:       44 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 1
+;; This function calls:
+;;		___lbdiv
+;;		___lbmod
+;;		___lldiv
+;;		___lmul
+;;		___lwdiv
+;;		_nd_hal_i2c_write
+;; This function is called by:
+;;		_nd_bus_fill
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _spi_fill *****************
+;; Defined at:
+;;		line 70 in file "../../src/core/nd_bus.c"
+;; Parameters:    Size  Location     Type
+;;  bus             2   32[COMRAM] PTR struct nd_bus
+;;		 -> bus(50), 
+;;  pattern         1   34[COMRAM] PTR const unsigned char 
+;;		 -> st77_fill_pixels@px(2), 
+;;  pattern_octe    1   35[COMRAM] unsigned char 
+;;  count           4   36[COMRAM] unsigned long 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         8       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          2       0       0       0       0       0       0
+;;      Totals:        10       0       0       0       0       0       0
+;;Total ram usage:       10 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 3
+;; This function calls:
+;;		_nd_hal_gpio_write
+;;		_nd_hal_spi_fill
+;; This function is called by:
+;;		_nd_bus_fill
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_hal_spi_fill *****************
+;; Defined at:
+;;		line 156 in file "nd_hal_pic.c"
+;; Parameters:    Size  Location     Type
+;;  cfg             2   19[COMRAM] PTR const struct .
+;;  pattern         1   21[COMRAM] PTR const unsigned char 
+;;		 -> st77_fill_pixels@px(2), 
+;;  pattern_octe    1   22[COMRAM] unsigned char 
+;;  count           4   23[COMRAM] unsigned long 
+;; Auto vars:     Size  Location     Type
+;;  r               1   31[COMRAM] enum E50
+;;  n               4   27[COMRAM] unsigned long 
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         8       0       0       0       0       0       0
+;;      Locals:         5       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:        13       0       0       0       0       0       0
+;;Total ram usage:       13 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 2
+;; This function calls:
+;;		_nd_hal_spi_write
+;; This function is called by:
+;;		_spi_fill
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_hal_spi_write *****************
+;; Defined at:
+;;		line 137 in file "nd_hal_pic.c"
+;; Parameters:    Size  Location     Type
+;;  cfg             2    6[COMRAM] PTR const struct .
+;;  data            1    8[COMRAM] PTR const unsigned char 
+;;		 -> st77_fill_pixels@px(2), st77_set_window@buf(4), nd_bus_data_u8@value(1), spi_cmd@command(1), 
+;;  octets          4    9[COMRAM] unsigned long 
+;; Auto vars:     Size  Location     Type
+;;  i               4   13[COMRAM] unsigned long 
+;;  v               1   18[COMRAM] unsigned char 
+;;  b               1   17[COMRAM] unsigned char 
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         7       0       0       0       0       0       0
+;;      Locals:         6       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:        13       0       0       0       0       0       0
+;;Total ram usage:       13 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 1
+;; This function calls:
+;;		_nd_hal_gpio_write
+;; This function is called by:
+;;		_nd_hal_spi_fill
+;;		_spi_cmd
+;;		_spi_data
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_hal_par_write *****************
+;; Defined at:
+;;		line 203 in file "nd_hal_pic.c"
+;; Parameters:    Size  Location     Type
+;;  cfg             2    0[COMRAM] PTR const struct .
+;;  data            1    2[COMRAM] PTR const unsigned char 
+;;		 -> st77_fill_pixels@px(2), st77_set_window@buf(4), nd_bus_data_u8@value(1), par_cmd@command(1), 
+;;  octets          4    3[COMRAM] unsigned long 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         7       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         7       0       0       0       0       0       0
+;;Total ram usage:        7 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_par_cmd
+;;		_par_data
+;;		_par_fill
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_hal_gpio_write *****************
+;; Defined at:
+;;		line 62 in file "nd_hal_pic.c"
+;; Parameters:    Size  Location     Type
+;;  pin             2    0[COMRAM] short 
+;;  level           1    2[COMRAM] unsigned char 
+;; Auto vars:     Size  Location     Type
+;;  mask            1    5[COMRAM] unsigned char 
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, status,2, status,0
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         3       0       0       0       0       0       0
+;;      Locals:         1       0       0       0       0       0       0
+;;      Temps:          2       0       0       0       0       0       0
+;;      Totals:         6       0       0       0       0       0       0
+;;Total ram usage:        6 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_nd_hal_spi_init
+;;		_nd_hal_spi_write
+;;		_spi_begin
+;;		_spi_select
+;;		_spi_cmd
+;;		_spi_data
+;;		_spi_fill
+;;		_i2c_begin
+;;		_par_begin
+;;		_par_select
+;;		_par_cmd
+;;		_par_data
+;;		_par_fill
+;;		_nd_bus_reset_pulse
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_hal_i2c_write *****************
+;; Defined at:
+;;		line 195 in file "nd_hal_pic.c"
+;; Parameters:    Size  Location     Type
+;;  cfg             2    0[COMRAM] PTR const struct .
+;;  prefix          1    2[COMRAM] unsigned char 
+;;  data            1    3[COMRAM] PTR const unsigned char 
+;;		 -> i2c_fill@chunk(16), i2c_cmd@command(1), 
+;;  octets          4    4[COMRAM] unsigned long 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      enum E50
+;; Registers used:
+;;		wreg
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         8       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         8       0       0       0       0       0       0
+;;Total ram usage:        8 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_i2c_cmd
+;;		_i2c_data
+;;		_i2c_fill
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function ___lbmod *****************
+;; Defined at:
+;;		line 4 in file "C:\embd_toolchains\pic\xc8\v3.00\pic\sources\c99\common\lbmod.c"
+;; Parameters:    Size  Location     Type
+;;  dividend        1    wreg     unsigned char 
+;;  divisor         1    0[COMRAM] unsigned char 
+;; Auto vars:     Size  Location     Type
+;;  dividend        1    1[COMRAM] unsigned char 
+;;  rem             1    3[COMRAM] unsigned char 
+;;  counter         1    2[COMRAM] unsigned char 
+;; Return value:  Size  Location     Type
+;;                  1    wreg      unsigned char 
+;; Registers used:
+;;		wreg, status,2, status,0
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         1       0       0       0       0       0       0
+;;      Locals:         3       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         4       0       0       0       0       0       0
+;;Total ram usage:        4 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_i2c_fill
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function ___lbdiv *****************
+;; Defined at:
+;;		line 4 in file "C:\embd_toolchains\pic\xc8\v3.00\pic\sources\c99\common\lbdiv.c"
+;; Parameters:    Size  Location     Type
+;;  dividend        1    wreg     unsigned char 
+;;  divisor         1    0[COMRAM] unsigned char 
+;; Auto vars:     Size  Location     Type
+;;  dividend        1    1[COMRAM] unsigned char 
+;;  quotient        1    3[COMRAM] unsigned char 
+;;  counter         1    2[COMRAM] unsigned char 
+;; Return value:  Size  Location     Type
+;;                  1    wreg      unsigned char 
+;; Registers used:
+;;		wreg, status,2, status,0
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         1       0       0       0       0       0       0
+;;      Locals:         3       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         4       0       0       0       0       0       0
+;;Total ram usage:        4 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_i2c_fill
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _mark_dirty *****************
+;; Defined at:
+;;		line 113 in file "../../src/core/nd_gfx.c"
+;; Parameters:    Size  Location     Type
+;;  g               2    0[COMRAM] PTR struct nd_gfx
+;;		 -> gfx(35), 
+;;  x               2    2[COMRAM] short 
+;;  y               2    4[COMRAM] short 
+;;  w               2    6[COMRAM] short 
+;;  h               2    8[COMRAM] short 
+;; Auto vars:     Size  Location     Type
+;;  y1              2   21[COMRAM] short 
+;;  x1              2   19[COMRAM] short 
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:        10       0       0       0       0       0       0
+;;      Locals:         8       0       0       0       0       0       0
+;;      Temps:          9       0       0       0       0       0       0
+;;      Totals:        27       0       0       0       0       0       0
+;;Total ram usage:       27 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_nd_gfx_pixel
+;;		_nd_gfx_fill_rect
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _buf_pixel *****************
+;; Defined at:
+;;		line 144 in file "../../src/core/nd_gfx.c"
+;; Parameters:    Size  Location     Type
+;;  g               2   51[COMRAM] PTR struct nd_gfx
+;;		 -> gfx(35), 
+;;  x               2   53[COMRAM] short 
+;;  y               2   55[COMRAM] short 
+;;  c               4   57[COMRAM] unsigned long 
+;; Auto vars:     Size  Location     Type
+;;  pix             4   73[COMRAM] unsigned long 
+;;  idx             4   69[COMRAM] unsigned long 
+;;  bits            4   83[COMRAM] unsigned long 
+;;  row_octets      4   77[COMRAM] unsigned long 
+;;  ly              2   81[COMRAM] short 
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, fsr1l, fsr1h, fsr2l, fsr2h, status,2, status,0, tblptrl, tblptrh, tblptru, prodl, prodh, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:        10       0       0       0       0       0       0
+;;      Locals:        18       0       0       0       0       0       0
+;;      Temps:          8       0       0       0       0       0       0
+;;      Totals:        36       0       0       0       0       0       0
+;;Total ram usage:       36 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 3
+;; This function calls:
+;;		___lldiv
+;;		___lmul
+;;		_nd_color_pack
+;;		_nd_color_pack_bits
+;; This function is called by:
+;;		_nd_gfx_pixel
+;;		_nd_gfx_fill_rect
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_color_pack_bits *****************
+;; Defined at:
+;;		line 136 in file "../../src/core/nd_color.c"
+;; Parameters:    Size  Location     Type
+;;  out             2   24[COMRAM] PTR unsigned char 
+;;		 -> NULL(0), 
+;;  pixel_index     4   26[COMRAM] unsigned long 
+;;  c               4   30[COMRAM] unsigned long 
+;;  fmt             1   34[COMRAM] unsigned char 
+;; Auto vars:     Size  Location     Type
+;;  octet           4   43[COMRAM] unsigned long 
+;;  per_octet       4   39[COMRAM] unsigned long 
+;;  bits            1   50[COMRAM] unsigned char 
+;;  cur             1   49[COMRAM] unsigned char 
+;;  mask            1   48[COMRAM] unsigned char 
+;;  shift           1   47[COMRAM] unsigned char 
+;;  value           1   38[COMRAM] unsigned char 
+;; Return value:  Size  Location     Type
+;;                  1    wreg      void 
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0, prodl, prodh, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:        11       0       0       0       0       0       0
+;;      Locals:        13       0       0       0       0       0       0
+;;      Temps:          3       0       0       0       0       0       0
+;;      Totals:        27       0       0       0       0       0       0
+;;Total ram usage:       27 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 2
+;; This function calls:
+;;		___lldiv
+;;		___llmod
+;;		___lwdiv
+;;		_nd_color_to_gray2
+;;		_nd_color_to_gray4
+;;		_nd_color_to_mono
+;; This function is called by:
+;;		_buf_pixel
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_color_to_mono *****************
+;; Defined at:
+;;		line 68 in file "../../src/core/nd_color.c"
+;; Parameters:    Size  Location     Type
+;;  c               4   18[COMRAM] unsigned long 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      unsigned char 
+;; Registers used:
+;;		wreg, status,2, status,0, prodl, prodh, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         4       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          1       0       0       0       0       0       0
+;;      Totals:         5       0       0       0       0       0       0
+;;Total ram usage:        5 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 1
+;; This function calls:
+;;		_nd_color_luma
+;; This function is called by:
+;;		_nd_color_pack_bits
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_color_to_gray4 *****************
+;; Defined at:
+;;		line 65 in file "../../src/core/nd_color.c"
+;; Parameters:    Size  Location     Type
+;;  c               4   18[COMRAM] unsigned long 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      unsigned char 
+;; Registers used:
+;;		wreg, status,2, status,0, prodl, prodh, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         4       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          1       0       0       0       0       0       0
+;;      Totals:         5       0       0       0       0       0       0
+;;Total ram usage:        5 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 1
+;; This function calls:
+;;		_nd_color_luma
+;; This function is called by:
+;;		_nd_color_pack_bits
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_color_to_gray2 *****************
+;; Defined at:
+;;		line 66 in file "../../src/core/nd_color.c"
+;; Parameters:    Size  Location     Type
+;;  c               4   18[COMRAM] unsigned long 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      unsigned char 
+;; Registers used:
+;;		wreg, status,2, status,0, prodl, prodh, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         4       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          2       0       0       0       0       0       0
+;;      Totals:         6       0       0       0       0       0       0
+;;Total ram usage:        6 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 1
+;; This function calls:
+;;		_nd_color_luma
+;; This function is called by:
+;;		_nd_color_pack_bits
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function ___lwdiv *****************
+;; Defined at:
+;;		line 7 in file "C:\embd_toolchains\pic\xc8\v3.00\pic\sources\c99\common\lwdiv.c"
+;; Parameters:    Size  Location     Type
+;;  dividend        2    0[COMRAM] unsigned int 
+;;  divisor         2    2[COMRAM] unsigned int 
+;; Auto vars:     Size  Location     Type
+;;  quotient        2    5[COMRAM] unsigned int 
+;;  counter         1    4[COMRAM] unsigned char 
+;; Return value:  Size  Location     Type
+;;                  2    0[COMRAM] unsigned int 
+;; Registers used:
+;;		wreg, status,2, status,0
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         4       0       0       0       0       0       0
+;;      Locals:         3       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         7       0       0       0       0       0       0
+;;Total ram usage:        7 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_i2c_fill
+;;		_nd_color_pack_bits
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function ___llmod *****************
+;; Defined at:
+;;		line 7 in file "C:\embd_toolchains\pic\xc8\v3.00\pic\sources\c99\common\llmod.c"
+;; Parameters:    Size  Location     Type
+;;  dividend        4    0[COMRAM] unsigned long 
+;;  divisor         4    4[COMRAM] unsigned long 
+;; Auto vars:     Size  Location     Type
+;;  counter         1    8[COMRAM] unsigned char 
+;; Return value:  Size  Location     Type
+;;                  4    0[COMRAM] unsigned long 
+;; Registers used:
+;;		wreg, status,2, status,0
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         8       0       0       0       0       0       0
+;;      Locals:         1       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         9       0       0       0       0       0       0
+;;Total ram usage:        9 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_nd_color_pack_bits
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function ___lldiv *****************
+;; Defined at:
+;;		line 7 in file "C:\embd_toolchains\pic\xc8\v3.00\pic\sources\c99\common\__lldiv.c"
+;; Parameters:    Size  Location     Type
+;;  dividend        4    0[COMRAM] unsigned long 
+;;  divisor         4    4[COMRAM] unsigned long 
+;; Auto vars:     Size  Location     Type
+;;  quotient        4    8[COMRAM] unsigned long 
+;;  counter         1   12[COMRAM] unsigned char 
+;; Return value:  Size  Location     Type
+;;                  4    0[COMRAM] unsigned long 
+;; Registers used:
+;;		wreg, status,2, status,0
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         8       0       0       0       0       0       0
+;;      Locals:         5       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:        13       0       0       0       0       0       0
+;;Total ram usage:       13 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_i2c_fill
+;;		_nd_color_pack_bits
+;;		_buf_pixel
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_color_pack *****************
+;; Defined at:
+;;		line 82 in file "../../src/core/nd_color.c"
+;; Parameters:    Size  Location     Type
+;;  out             1   22[COMRAM] PTR unsigned char 
+;;		 -> st77_fill_pixels@px(2), NULL(0), 
+;;  octet_index     4   23[COMRAM] unsigned long 
+;;  c               4   27[COMRAM] unsigned long 
+;;  fmt             1   31[COMRAM] unsigned char 
+;;  order           1   32[COMRAM] unsigned char 
+;; Auto vars:     Size  Location     Type
+;;  v               2   46[COMRAM] unsigned short 
+;;  t               1   45[COMRAM] unsigned char 
+;;  b               1   50[COMRAM] unsigned char 
+;;  r               1   49[COMRAM] unsigned char 
+;;  g               1   48[COMRAM] unsigned char 
+;; Return value:  Size  Location     Type
+;;                  1    wreg      unsigned char 
+;; Registers used:
+;;		wreg, fsr2l, fsr2h, status,2, status,0, prodl, prodh, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:        11       0       0       0       0       0       0
+;;      Locals:         6       0       0       0       0       0       0
+;;      Temps:         12       0       0       0       0       0       0
+;;      Totals:        29       0       0       0       0       0       0
+;;Total ram usage:       29 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 2
+;; This function calls:
+;;		_nd_color_to_gray8
+;;		_nd_color_to_rgb332
+;;		_nd_color_to_rgb565
+;; This function is called by:
+;;		_buf_pixel
+;;		_st77_fill_pixels
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_color_to_rgb565 *****************
+;; Defined at:
+;;		line 25 in file "../../src/core/nd_color.c"
+;; Parameters:    Size  Location     Type
+;;  c               4    0[COMRAM] unsigned long 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  2    0[COMRAM] unsigned short 
+;; Registers used:
+;;		wreg, status,2, status,0
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         4       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          8       0       0       0       0       0       0
+;;      Totals:        12       0       0       0       0       0       0
+;;Total ram usage:       12 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_nd_color_pack
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_color_to_rgb332 *****************
+;; Defined at:
+;;		line 48 in file "../../src/core/nd_color.c"
+;; Parameters:    Size  Location     Type
+;;  c               4    0[COMRAM] unsigned long 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      unsigned char 
+;; Registers used:
+;;		wreg, status,2, status,0
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         4       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          3       0       0       0       0       0       0
+;;      Totals:         7       0       0       0       0       0       0
+;;Total ram usage:        7 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_nd_color_pack
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_color_to_gray8 *****************
+;; Defined at:
+;;		line 64 in file "../../src/core/nd_color.c"
+;; Parameters:    Size  Location     Type
+;;  c               4   18[COMRAM] unsigned long 
+;; Auto vars:     Size  Location     Type
+;;		None
+;; Return value:  Size  Location     Type
+;;                  1    wreg      unsigned char 
+;; Registers used:
+;;		wreg, status,2, status,0, prodl, prodh, cstack
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         4       0       0       0       0       0       0
+;;      Locals:         0       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:         4       0       0       0       0       0       0
+;;Total ram usage:        4 bytes
+;; Hardware stack levels used: 1
+;; Hardware stack levels required when called: 1
+;; This function calls:
+;;		_nd_color_luma
+;; This function is called by:
+;;		_nd_color_pack
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function _nd_color_luma *****************
+;; Defined at:
+;;		line 55 in file "../../src/core/nd_color.c"
+;; Parameters:    Size  Location     Type
+;;  c               4    0[COMRAM] unsigned long 
+;; Auto vars:     Size  Location     Type
+;;  y               2   16[COMRAM] unsigned short 
+;; Return value:  Size  Location     Type
+;;                  1    wreg      unsigned char 
+;; Registers used:
+;;		wreg, status,2, status,0, prodl, prodh
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         4       0       0       0       0       0       0
+;;      Locals:         4       0       0       0       0       0       0
+;;      Temps:         10       0       0       0       0       0       0
+;;      Totals:        18       0       0       0       0       0       0
+;;Total ram usage:       18 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_nd_color_to_gray8
+;;		_nd_color_to_gray4
+;;		_nd_color_to_gray2
+;;		_nd_color_to_mono
+;; This function uses a non-reentrant model
+;;
+
+;; *************** function ___lmul *****************
+;; Defined at:
+;;		line 15 in file "C:\embd_toolchains\pic\xc8\v3.00\pic\sources\c99\common\Umul32.c"
+;; Parameters:    Size  Location     Type
+;;  multiplier      4   13[COMRAM] unsigned long 
+;;  multiplicand    4   17[COMRAM] unsigned long 
+;; Auto vars:     Size  Location     Type
+;;  product         4   21[COMRAM] unsigned long 
+;; Return value:  Size  Location     Type
+;;                  4   13[COMRAM] unsigned long 
+;; Registers used:
+;;		wreg, status,2, status,0
+;; Tracked objects:
+;;		On entry : 
+;;		On exit  : 
+;;		Unchanged: 
+;; Data sizes:     COMRAM   BANK0   BANK1   BANK2   BANK3   BANK4   BANK5
+;;      Params:         8       0       0       0       0       0       0
+;;      Locals:         4       0       0       0       0       0       0
+;;      Temps:          0       0       0       0       0       0       0
+;;      Totals:        12       0       0       0       0       0       0
+;;Total ram usage:       12 bytes
+;; Hardware stack levels used: 1
+;; This function calls:
+;;		Nothing
+;; This function is called by:
+;;		_i2c_fill
+;;		_nd_gfx_buffer_octets
+;;		_buf_pixel
+;;		_nd_gfx_fill_rect
+;; This function uses a non-reentrant model
+;;

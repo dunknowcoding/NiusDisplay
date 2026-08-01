@@ -1,0 +1,2380 @@
+;!
+;!Data Sizes:
+;!    Strings     18
+;!    Constant    833
+;!    Data        0
+;!    BSS         137
+;!    Persistent  0
+;!    Stack       0
+;!
+;!Auto Spaces:
+;!    Space          Size  Autos    Used
+;!    COMRAM          127    125     126
+;!    BANK0           128     85     107
+;!    BANK1           256     30     144
+;!    BANK2           256      0       0
+;!    BANK3           256      0       0
+;!    BANK4           256      0       0
+;!    BANK5           256      0       0
+;!
+;!Pointer List with Targets:
+;!
+;!    base@c	PTR struct . size(2) Largest target is 16
+;!		 -> setup@cfg(BANK1[16]), 
+;!
+;!    buf_pixel@g	PTR struct nd_gfx size(2) Largest target is 35
+;!		 -> gfx(BANK1[35]), 
+;!
+;!    buf_pixel@g$buf	PTR unsigned char  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    buf_pixel@g$panel	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    buf_pixel@g$panel$bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    buf_pixel@g$panel$init_seq	PTR const unsigned char  size(2) Largest target is 81
+;!		 -> ST7789_INIT(CODE[81]), 
+;!
+;!    buf_pixel@g$panel$state	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    buf_pixel@g$panel$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    bus_clear@bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    bus_clear@bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    bus_clear@bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    clipped@g	PTR const struct nd_gfx size(2) Largest target is 35
+;!		 -> gfx(BANK1[35]), 
+;!
+;!    clipped@g$buf	PTR unsigned char  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    clipped@g$panel	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    draw_scaled@bits	PTR const unsigned char  size(2) Largest target is 665
+;!		 -> FONT5X7_BITS(CODE[665]), 
+;!
+;!    draw_scaled@g	PTR struct nd_gfx size(2) Largest target is 35
+;!		 -> gfx(BANK1[35]), 
+;!
+;!    draw_scaled@t	PTR struct . size(1) Largest target is 18
+;!		 -> txt(BANK0[18]), 
+;!
+;!    draw_scaled@t$font	PTR const struct . size(2) Largest target is 11
+;!		 -> nd_font5x7(CODE[11]), 
+;!
+;!    gfx$buf	PTR unsigned char  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    gfx$panel	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    gfx$panel$begin	PTR FTN(PTR struct nd_bus,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    gfx$panel$bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    gfx$panel$cmd	PTR FTN(PTR struct nd_bus,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    gfx$panel$data	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    gfx$panel$end	PTR FTN(PTR struct nd_bus,)void  size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    gfx$panel$fill	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    gfx$panel$fill_pixels	PTR FTN(PTR struct nd_panel,unsigned long ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    gfx$panel$flush	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    gfx$panel$init	PTR FTN(PTR struct nd_panel,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    gfx$panel$init_seq	PTR const unsigned char  size(2) Largest target is 81
+;!		 -> ST7789_INIT(CODE[81]), 
+;!
+;!    gfx$panel$select	PTR FTN(PTR struct nd_bus,unsigned char ,)void  size(2) Largest target is 0
+;!
+;!    gfx$panel$set_invert	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    gfx$panel$set_rotation	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    gfx$panel$set_sleep	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    gfx$panel$set_window	PTR FTN(PTR struct nd_panel,short ,short ,short ,short ,)enum E50 size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    gfx$panel$state	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    gfx$panel$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    gfx$panel$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    gfx$panel$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    gfx$panel$write_pixels	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    glyph_of@f	PTR const struct . size(2) Largest target is 11
+;!		 -> nd_font5x7(CODE[11]), 
+;!
+;!    glyph_of@f$bitmap	PTR const unsigned char  size(2) Largest target is 665
+;!		 -> FONT5X7_BITS(CODE[665]), 
+;!
+;!    glyph_of@f$glyphs	PTR const struct . size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    i2c_begin@bus	PTR struct nd_bus size(2) Largest target is 0
+;!
+;!    i2c_begin@bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    i2c_begin@bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    i2c_cmd@bus	PTR struct nd_bus size(2) Largest target is 0
+;!
+;!    i2c_cmd@bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    i2c_cmd@bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    i2c_data@bus	PTR struct nd_bus size(2) Largest target is 0
+;!
+;!    i2c_data@bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    i2c_data@bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    i2c_data@data	PTR const unsigned char  size(2) Largest target is 0
+;!
+;!    i2c_end@bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    i2c_end@bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    i2c_fill@bus	PTR struct nd_bus size(2) Largest target is 0
+;!
+;!    i2c_fill@bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    i2c_fill@bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    i2c_fill@pattern	PTR const unsigned char  size(2) Largest target is 0
+;!
+;!    i2c_select@bus	PTR struct nd_bus size(2) Largest target is 0
+;!
+;!    I2C_VT$begin	PTR FTN(PTR struct nd_bus,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    I2C_VT$begin	PTR FTN(PTR struct nd_bus,)enum E50 size(2) Largest target is 1
+;!		 -> i2c_begin(), par_begin(), spi_begin(), 
+;!
+;!    I2C_VT$cmd	PTR FTN(PTR struct nd_bus,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    I2C_VT$cmd	PTR FTN(PTR struct nd_bus,unsigned char ,)enum E50 size(2) Largest target is 1
+;!		 -> i2c_cmd(), par_cmd(), spi_cmd(), 
+;!
+;!    I2C_VT$data	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    I2C_VT$data	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 1
+;!		 -> i2c_data(), par_data(), spi_data(), 
+;!
+;!    I2C_VT$end	PTR FTN(PTR struct nd_bus,)void  size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    I2C_VT$end	PTR FTN(PTR struct nd_bus,)void  size(2) Largest target is 1
+;!		 -> i2c_end(), par_end(), spi_end(), 
+;!
+;!    I2C_VT$fill	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    I2C_VT$fill	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 1
+;!		 -> i2c_fill(), par_fill(), spi_fill(), 
+;!
+;!    I2C_VT$fill_pixels	PTR FTN(PTR struct nd_panel,unsigned long ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    I2C_VT$flush	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    I2C_VT$init	PTR FTN(PTR struct nd_panel,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    I2C_VT$select	PTR FTN(PTR struct nd_bus,unsigned char ,)void  size(2) Largest target is 0
+;!
+;!    I2C_VT$select	PTR FTN(PTR struct nd_bus,unsigned char ,)void  size(2) Largest target is 1
+;!		 -> i2c_select(), par_select(), spi_select(), 
+;!
+;!    I2C_VT$set_invert	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    I2C_VT$set_rotation	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    I2C_VT$set_sleep	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    I2C_VT$set_window	PTR FTN(PTR struct nd_panel,short ,short ,short ,short ,)enum E50 size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    I2C_VT$write_pixels	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    madctl_for@p	PTR const struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    madctl_for@p$bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    madctl_for@p$init_seq	PTR const unsigned char  size(2) Largest target is 81
+;!		 -> ST7789_INIT(CODE[81]), 
+;!
+;!    madctl_for@p$state	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    madctl_for@p$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    mark_dirty@g	PTR struct nd_gfx size(2) Largest target is 35
+;!		 -> gfx(BANK1[35]), 
+;!
+;!    mark_dirty@g$buf	PTR unsigned char  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    mark_dirty@g$panel	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    nd_bus_backlight@bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_bus_backlight@bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_bus_begin@bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_bus_begin@bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_bus_begin@bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_bus_begin@bus$vt$begin	PTR FTN(PTR struct nd_bus,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_bus_begin@bus$vt$cmd	PTR FTN(PTR struct nd_bus,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_bus_begin@bus$vt$data	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_bus_begin@bus$vt$end	PTR FTN(PTR struct nd_bus,)void  size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_bus_begin@bus$vt$fill	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_bus_begin@bus$vt$select	PTR FTN(PTR struct nd_bus,unsigned char ,)void  size(2) Largest target is 0
+;!
+;!    nd_bus_cmd@bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_bus_cmd@bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_bus_cmd@bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_bus_cmd@bus$vt$begin	PTR FTN(PTR struct nd_bus,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_bus_cmd@bus$vt$cmd	PTR FTN(PTR struct nd_bus,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_bus_cmd@bus$vt$data	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_bus_cmd@bus$vt$end	PTR FTN(PTR struct nd_bus,)void  size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_bus_cmd@bus$vt$fill	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_bus_cmd@bus$vt$select	PTR FTN(PTR struct nd_bus,unsigned char ,)void  size(2) Largest target is 0
+;!
+;!    nd_bus_data@bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_bus_data@bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_bus_data@bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_bus_data@bus$vt$begin	PTR FTN(PTR struct nd_bus,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_bus_data@bus$vt$cmd	PTR FTN(PTR struct nd_bus,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_bus_data@bus$vt$data	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_bus_data@bus$vt$end	PTR FTN(PTR struct nd_bus,)void  size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_bus_data@bus$vt$fill	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_bus_data@bus$vt$select	PTR FTN(PTR struct nd_bus,unsigned char ,)void  size(2) Largest target is 0
+;!
+;!    nd_bus_data@data	PTR const unsigned char  size(1) Largest target is 4
+;!		 -> nd_bus_data_u8@value(COMRAM[1]), st77_set_window@buf(COMRAM[4]), 
+;!
+;!    nd_bus_data_u8@bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_bus_end@bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_bus_end@bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_bus_end@bus$vt$begin	PTR FTN(PTR struct nd_bus,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_bus_end@bus$vt$cmd	PTR FTN(PTR struct nd_bus,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_bus_end@bus$vt$data	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_bus_end@bus$vt$end	PTR FTN(PTR struct nd_bus,)void  size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_bus_end@bus$vt$fill	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_bus_end@bus$vt$select	PTR FTN(PTR struct nd_bus,unsigned char ,)void  size(2) Largest target is 0
+;!
+;!    nd_bus_fill@bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_bus_fill@bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_bus_fill@bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_bus_fill@bus$vt$begin	PTR FTN(PTR struct nd_bus,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_bus_fill@bus$vt$cmd	PTR FTN(PTR struct nd_bus,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_bus_fill@bus$vt$data	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_bus_fill@bus$vt$end	PTR FTN(PTR struct nd_bus,)void  size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_bus_fill@bus$vt$fill	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_bus_fill@bus$vt$select	PTR FTN(PTR struct nd_bus,unsigned char ,)void  size(2) Largest target is 0
+;!
+;!    nd_bus_fill@pattern	PTR const unsigned char  size(1) Largest target is 2
+;!		 -> st77_fill_pixels@px(COMRAM[2]), 
+;!
+;!    nd_bus_i2c_setup@bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_bus_i2c_setup@bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_bus_i2c_setup@bus$vt$begin	PTR FTN(PTR struct nd_bus,)enum E50 size(2) Largest target is 1
+;!		 -> i2c_begin(), par_begin(), spi_begin(), 
+;!
+;!    nd_bus_i2c_setup@bus$vt$cmd	PTR FTN(PTR struct nd_bus,unsigned char ,)enum E50 size(2) Largest target is 1
+;!		 -> i2c_cmd(), par_cmd(), spi_cmd(), 
+;!
+;!    nd_bus_i2c_setup@bus$vt$data	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 1
+;!		 -> i2c_data(), par_data(), spi_data(), 
+;!
+;!    nd_bus_i2c_setup@bus$vt$end	PTR FTN(PTR struct nd_bus,)void  size(2) Largest target is 1
+;!		 -> i2c_end(), par_end(), spi_end(), 
+;!
+;!    nd_bus_i2c_setup@bus$vt$fill	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 1
+;!		 -> i2c_fill(), par_fill(), spi_fill(), 
+;!
+;!    nd_bus_i2c_setup@bus$vt$select	PTR FTN(PTR struct nd_bus,unsigned char ,)void  size(2) Largest target is 1
+;!		 -> i2c_select(), par_select(), spi_select(), 
+;!
+;!    nd_bus_par_setup@bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_bus_par_setup@bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_bus_par_setup@bus$vt$begin	PTR FTN(PTR struct nd_bus,)enum E50 size(2) Largest target is 1
+;!		 -> i2c_begin(), par_begin(), spi_begin(), 
+;!
+;!    nd_bus_par_setup@bus$vt$cmd	PTR FTN(PTR struct nd_bus,unsigned char ,)enum E50 size(2) Largest target is 1
+;!		 -> i2c_cmd(), par_cmd(), spi_cmd(), 
+;!
+;!    nd_bus_par_setup@bus$vt$data	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 1
+;!		 -> i2c_data(), par_data(), spi_data(), 
+;!
+;!    nd_bus_par_setup@bus$vt$end	PTR FTN(PTR struct nd_bus,)void  size(2) Largest target is 1
+;!		 -> i2c_end(), par_end(), spi_end(), 
+;!
+;!    nd_bus_par_setup@bus$vt$fill	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 1
+;!		 -> i2c_fill(), par_fill(), spi_fill(), 
+;!
+;!    nd_bus_par_setup@bus$vt$select	PTR FTN(PTR struct nd_bus,unsigned char ,)void  size(2) Largest target is 1
+;!		 -> i2c_select(), par_select(), spi_select(), 
+;!
+;!    nd_bus_reset_pulse@bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_bus_reset_pulse@bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_bus_reset_pulse@bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_bus_select@bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_bus_select@bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_bus_select@bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_bus_select@bus$vt$begin	PTR FTN(PTR struct nd_bus,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_bus_select@bus$vt$cmd	PTR FTN(PTR struct nd_bus,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_bus_select@bus$vt$data	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_bus_select@bus$vt$end	PTR FTN(PTR struct nd_bus,)void  size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_bus_select@bus$vt$fill	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_bus_select@bus$vt$select	PTR FTN(PTR struct nd_bus,unsigned char ,)void  size(2) Largest target is 0
+;!
+;!    nd_bus_spi_setup@bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_bus_spi_setup@bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_bus_spi_setup@bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_bus_spi_setup@bus$vt$begin	PTR FTN(PTR struct nd_bus,)enum E50 size(2) Largest target is 1
+;!		 -> i2c_begin(), par_begin(), spi_begin(), 
+;!
+;!    nd_bus_spi_setup@bus$vt$cmd	PTR FTN(PTR struct nd_bus,unsigned char ,)enum E50 size(2) Largest target is 1
+;!		 -> i2c_cmd(), par_cmd(), spi_cmd(), 
+;!
+;!    nd_bus_spi_setup@bus$vt$data	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 1
+;!		 -> i2c_data(), par_data(), spi_data(), 
+;!
+;!    nd_bus_spi_setup@bus$vt$end	PTR FTN(PTR struct nd_bus,)void  size(2) Largest target is 1
+;!		 -> i2c_end(), par_end(), spi_end(), 
+;!
+;!    nd_bus_spi_setup@bus$vt$fill	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 1
+;!		 -> i2c_fill(), par_fill(), spi_fill(), 
+;!
+;!    nd_bus_spi_setup@bus$vt$select	PTR FTN(PTR struct nd_bus,unsigned char ,)void  size(2) Largest target is 1
+;!		 -> i2c_select(), par_select(), spi_select(), 
+;!
+;!    nd_bus_spi_setup@cfg	PTR const struct . size(2) Largest target is 14
+;!		 -> setup@spi(BANK1[14]), 
+;!
+;!    nd_color_pack@out	PTR unsigned char  size(1) Largest target is 2
+;!		 -> st77_fill_pixels@px(COMRAM[2]), NULL(NULL[0]), 
+;!
+;!    nd_color_pack_bits@out	PTR unsigned char  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_font5x7$bitmap	PTR const unsigned char  size(2) Largest target is 665
+;!		 -> FONT5X7_BITS(CODE[665]), 
+;!
+;!    nd_font5x7$glyphs	PTR const struct . size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_gfx_clear_clip@g	PTR struct nd_gfx size(2) Largest target is 35
+;!		 -> gfx(BANK1[35]), 
+;!
+;!    nd_gfx_clear_clip@g$buf	PTR unsigned char  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_gfx_clear_clip@g$panel	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    nd_gfx_fill_rect@g	PTR struct nd_gfx size(2) Largest target is 35
+;!		 -> gfx(BANK1[35]), 
+;!
+;!    nd_gfx_fill_rect@g$buf	PTR unsigned char  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_gfx_fill_rect@g$panel	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    nd_gfx_fill_rect@p	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    nd_gfx_fill_rect@p$begin	PTR FTN(PTR struct nd_bus,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_gfx_fill_rect@p$bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_gfx_fill_rect@p$cmd	PTR FTN(PTR struct nd_bus,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_fill_rect@p$data	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_fill_rect@p$end	PTR FTN(PTR struct nd_bus,)void  size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_gfx_fill_rect@p$fill	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_fill_rect@p$fill_pixels	PTR FTN(PTR struct nd_panel,unsigned long ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_fill_rect@p$flush	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_fill_rect@p$init	PTR FTN(PTR struct nd_panel,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_gfx_fill_rect@p$init_seq	PTR const unsigned char  size(2) Largest target is 81
+;!		 -> ST7789_INIT(CODE[81]), 
+;!
+;!    nd_gfx_fill_rect@p$select	PTR FTN(PTR struct nd_bus,unsigned char ,)void  size(2) Largest target is 0
+;!
+;!    nd_gfx_fill_rect@p$set_invert	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_fill_rect@p$set_rotation	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_fill_rect@p$set_sleep	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_fill_rect@p$set_window	PTR FTN(PTR struct nd_panel,short ,short ,short ,short ,)enum E50 size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_gfx_fill_rect@p$state	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_gfx_fill_rect@p$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_gfx_fill_rect@p$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_gfx_fill_rect@p$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_gfx_fill_rect@p$vt$fill_pixels	PTR FTN(PTR struct nd_panel,unsigned long ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_fill_rect@p$vt$flush	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_fill_rect@p$vt$init	PTR FTN(PTR struct nd_panel,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_gfx_fill_rect@p$vt$set_invert	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_fill_rect@p$vt$set_rotation	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_fill_rect@p$vt$set_sleep	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_fill_rect@p$vt$set_window	PTR FTN(PTR struct nd_panel,short ,short ,short ,short ,)enum E50 size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_gfx_fill_rect@p$vt$write_pixels	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_fill_rect@p$write_pixels	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_fill_screen@g	PTR struct nd_gfx size(2) Largest target is 35
+;!		 -> gfx(BANK1[35]), 
+;!
+;!    nd_gfx_fill_screen@g$buf	PTR unsigned char  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_gfx_fill_screen@g$panel	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    nd_gfx_first_page@g$buf	PTR unsigned char  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_gfx_first_page@g$panel	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    nd_gfx_flush@g$buf	PTR unsigned char  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_gfx_flush@g$panel	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    nd_gfx_flush@p$begin	PTR FTN(PTR struct nd_bus,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_gfx_flush@p$bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_gfx_flush@p$cmd	PTR FTN(PTR struct nd_bus,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_flush@p$data	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_flush@p$end	PTR FTN(PTR struct nd_bus,)void  size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_gfx_flush@p$fill	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_flush@p$fill_pixels	PTR FTN(PTR struct nd_panel,unsigned long ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_flush@p$flush	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_flush@p$init	PTR FTN(PTR struct nd_panel,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_gfx_flush@p$init_seq	PTR const unsigned char  size(2) Largest target is 81
+;!		 -> ST7789_INIT(CODE[81]), 
+;!
+;!    nd_gfx_flush@p$select	PTR FTN(PTR struct nd_bus,unsigned char ,)void  size(2) Largest target is 0
+;!
+;!    nd_gfx_flush@p$set_invert	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_flush@p$set_rotation	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_flush@p$set_sleep	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_flush@p$set_window	PTR FTN(PTR struct nd_panel,short ,short ,short ,short ,)enum E50 size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_gfx_flush@p$state	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_gfx_flush@p$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_gfx_flush@p$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_gfx_flush@p$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_gfx_flush@p$vt$fill_pixels	PTR FTN(PTR struct nd_panel,unsigned long ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_flush@p$vt$flush	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_flush@p$vt$init	PTR FTN(PTR struct nd_panel,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_gfx_flush@p$vt$set_invert	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_flush@p$vt$set_rotation	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_flush@p$vt$set_sleep	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_flush@p$vt$set_window	PTR FTN(PTR struct nd_panel,short ,short ,short ,short ,)enum E50 size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_gfx_flush@p$vt$write_pixels	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_flush@p$write_pixels	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_init@buffer	PTR unsigned char  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_gfx_init@g	PTR struct nd_gfx size(2) Largest target is 35
+;!		 -> gfx(BANK1[35]), 
+;!
+;!    nd_gfx_init@g$buf	PTR unsigned char  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_gfx_init@g$panel	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    nd_gfx_init@g$panel$begin	PTR FTN(PTR struct nd_bus,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_gfx_init@g$panel$bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_gfx_init@g$panel$cmd	PTR FTN(PTR struct nd_bus,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_init@g$panel$data	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_init@g$panel$end	PTR FTN(PTR struct nd_bus,)void  size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_gfx_init@g$panel$fill	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_init@g$panel$fill_pixels	PTR FTN(PTR struct nd_panel,unsigned long ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_init@g$panel$flush	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_init@g$panel$init	PTR FTN(PTR struct nd_panel,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_gfx_init@g$panel$init_seq	PTR const unsigned char  size(2) Largest target is 81
+;!		 -> ST7789_INIT(CODE[81]), 
+;!
+;!    nd_gfx_init@g$panel$select	PTR FTN(PTR struct nd_bus,unsigned char ,)void  size(2) Largest target is 0
+;!
+;!    nd_gfx_init@g$panel$set_invert	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_init@g$panel$set_rotation	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_init@g$panel$set_sleep	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_init@g$panel$set_window	PTR FTN(PTR struct nd_panel,short ,short ,short ,short ,)enum E50 size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_gfx_init@g$panel$state	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_gfx_init@g$panel$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_gfx_init@g$panel$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_gfx_init@g$panel$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_gfx_init@g$panel$write_pixels	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_init@panel	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    nd_gfx_init@panel$bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_gfx_init@panel$init_seq	PTR const unsigned char  size(2) Largest target is 81
+;!		 -> ST7789_INIT(CODE[81]), 
+;!
+;!    nd_gfx_init@panel$state	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_gfx_init@panel$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_gfx_next_page@g$buf	PTR unsigned char  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_gfx_next_page@g$panel	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    nd_gfx_pixel@g	PTR struct nd_gfx size(2) Largest target is 35
+;!		 -> gfx(BANK1[35]), 
+;!
+;!    nd_gfx_pixel@g$buf	PTR unsigned char  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_gfx_pixel@g$panel	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    nd_gfx_pixel@p	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    nd_gfx_pixel@p$begin	PTR FTN(PTR struct nd_bus,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_gfx_pixel@p$bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_gfx_pixel@p$cmd	PTR FTN(PTR struct nd_bus,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_pixel@p$data	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_pixel@p$end	PTR FTN(PTR struct nd_bus,)void  size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_gfx_pixel@p$fill	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_pixel@p$fill_pixels	PTR FTN(PTR struct nd_panel,unsigned long ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_pixel@p$flush	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_pixel@p$init	PTR FTN(PTR struct nd_panel,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_gfx_pixel@p$init_seq	PTR const unsigned char  size(2) Largest target is 81
+;!		 -> ST7789_INIT(CODE[81]), 
+;!
+;!    nd_gfx_pixel@p$select	PTR FTN(PTR struct nd_bus,unsigned char ,)void  size(2) Largest target is 0
+;!
+;!    nd_gfx_pixel@p$set_invert	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_pixel@p$set_rotation	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_pixel@p$set_sleep	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_pixel@p$set_window	PTR FTN(PTR struct nd_panel,short ,short ,short ,short ,)enum E50 size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_gfx_pixel@p$state	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_gfx_pixel@p$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_gfx_pixel@p$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_gfx_pixel@p$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_gfx_pixel@p$vt$fill_pixels	PTR FTN(PTR struct nd_panel,unsigned long ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_pixel@p$vt$flush	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_pixel@p$vt$init	PTR FTN(PTR struct nd_panel,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_gfx_pixel@p$vt$set_invert	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_pixel@p$vt$set_rotation	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_pixel@p$vt$set_sleep	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_pixel@p$vt$set_window	PTR FTN(PTR struct nd_panel,short ,short ,short ,short ,)enum E50 size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_gfx_pixel@p$vt$write_pixels	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_pixel@p$write_pixels	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_set_clip@g$buf	PTR unsigned char  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_gfx_set_clip@g$panel	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    nd_gfx_set_rotation@g$buf	PTR unsigned char  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_gfx_set_rotation@g$panel	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    nd_gfx_set_rotation@g$panel$bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_gfx_set_rotation@g$panel$init_seq	PTR const unsigned char  size(2) Largest target is 81
+;!		 -> ST7789_INIT(CODE[81]), 
+;!
+;!    nd_gfx_set_rotation@g$panel$state	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_gfx_set_rotation@g$panel$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_gfx_set_rotation@g$panel$vt$fill_pixels	PTR FTN(PTR struct nd_panel,unsigned long ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_set_rotation@g$panel$vt$flush	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_set_rotation@g$panel$vt$init	PTR FTN(PTR struct nd_panel,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_gfx_set_rotation@g$panel$vt$set_invert	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_set_rotation@g$panel$vt$set_rotation	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_set_rotation@g$panel$vt$set_sleep	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_gfx_set_rotation@g$panel$vt$set_window	PTR FTN(PTR struct nd_panel,short ,short ,short ,short ,)enum E50 size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_gfx_set_rotation@g$panel$vt$write_pixels	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_hal_i2c_init@cfg	PTR const struct . size(2) Largest target is 0
+;!
+;!    nd_hal_i2c_write@cfg	PTR const struct . size(2) Largest target is 0
+;!
+;!    nd_hal_i2c_write@data	PTR const unsigned char  size(1) Largest target is 16
+;!		 -> i2c_cmd@command(COMRAM[1]), i2c_fill@chunk(COMRAM[16]), 
+;!
+;!    nd_hal_par_init@cfg	PTR const struct . size(2) Largest target is 0
+;!
+;!    nd_hal_par_write@cfg	PTR const struct . size(2) Largest target is 0
+;!
+;!    nd_hal_par_write@data	PTR const unsigned char  size(1) Largest target is 4
+;!		 -> nd_bus_data_u8@value(COMRAM[1]), par_cmd@command(COMRAM[1]), st77_fill_pixels@px(COMRAM[2]), st77_set_window@buf(COMRAM[4]), 
+;!
+;!    nd_hal_spi_fill@cfg	PTR const struct . size(2) Largest target is 0
+;!
+;!    nd_hal_spi_fill@pattern	PTR const unsigned char  size(1) Largest target is 2
+;!		 -> st77_fill_pixels@px(COMRAM[2]), 
+;!
+;!    nd_hal_spi_init@cfg	PTR const struct . size(2) Largest target is 0
+;!
+;!    nd_hal_spi_write@cfg	PTR const struct . size(2) Largest target is 0
+;!
+;!    nd_hal_spi_write@data	PTR const unsigned char  size(1) Largest target is 4
+;!		 -> nd_bus_data_u8@value(COMRAM[1]), spi_cmd@command(COMRAM[1]), st77_fill_pixels@px(COMRAM[2]), st77_set_window@buf(COMRAM[4]), 
+;!
+;!    nd_panel_apply_size@panel	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    nd_panel_apply_size@panel$bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_panel_apply_size@panel$init_seq	PTR const unsigned char  size(2) Largest target is 81
+;!		 -> ST7789_INIT(CODE[81]), 
+;!
+;!    nd_panel_apply_size@panel$state	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_panel_apply_size@panel$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_panel_offsets@col	PTR short  size(1) Largest target is 2
+;!		 -> st77_set_window@cs(COMRAM[2]), 
+;!
+;!    nd_panel_offsets@panel	PTR const struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    nd_panel_offsets@panel$bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_panel_offsets@panel$init_seq	PTR const unsigned char  size(2) Largest target is 81
+;!		 -> ST7789_INIT(CODE[81]), 
+;!
+;!    nd_panel_offsets@panel$state	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_panel_offsets@panel$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_panel_offsets@row	PTR short  size(1) Largest target is 2
+;!		 -> st77_set_window@rs(COMRAM[2]), 
+;!
+;!    nd_panel_run_init@panel	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    nd_panel_run_init@panel$bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_panel_run_init@panel$init_seq	PTR const unsigned char  size(2) Largest target is 81
+;!		 -> ST7789_INIT(CODE[81]), 
+;!
+;!    nd_panel_run_init@panel$state	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_panel_run_init@panel$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_panel_run_init@seq	PTR const unsigned char  size(2) Largest target is 81
+;!		 -> ST7789_INIT(CODE[81]), 
+;!
+;!    nd_st7789_cfg_240x240@cfg	PTR struct . size(2) Largest target is 16
+;!		 -> setup@cfg(BANK1[16]), 
+;!
+;!    nd_st7789_init@bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_st7789_init@cfg	PTR const struct . size(2) Largest target is 16
+;!		 -> setup@cfg(BANK1[16]), 
+;!
+;!    nd_st7789_init@panel	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    nd_st77xx_begin@bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_st77xx_begin@cfg	PTR const struct . size(2) Largest target is 16
+;!		 -> setup@cfg(BANK1[16]), 
+;!
+;!    nd_st77xx_begin@init_seq	PTR const unsigned char  size(2) Largest target is 81
+;!		 -> ST7789_INIT(CODE[81]), 
+;!
+;!    nd_st77xx_begin@panel	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    nd_st77xx_begin@panel$bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_st77xx_begin@panel$bus$begin	PTR FTN(PTR struct nd_bus,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_st77xx_begin@panel$bus$cmd	PTR FTN(PTR struct nd_bus,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_st77xx_begin@panel$bus$data	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_st77xx_begin@panel$bus$end	PTR FTN(PTR struct nd_bus,)void  size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_st77xx_begin@panel$bus$fill	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_st77xx_begin@panel$bus$select	PTR FTN(PTR struct nd_bus,unsigned char ,)void  size(2) Largest target is 0
+;!
+;!    nd_st77xx_begin@panel$bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_st77xx_begin@panel$bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_st77xx_begin@panel$init_seq	PTR const unsigned char  size(2) Largest target is 81
+;!		 -> ST7789_INIT(CODE[81]), 
+;!
+;!    nd_st77xx_begin@panel$state	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_st77xx_begin@panel$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_st77xx_begin@panel$vt$fill_pixels	PTR FTN(PTR struct nd_panel,unsigned long ,unsigned long ,)enum E50 size(2) Largest target is 1
+;!		 -> st77_fill_pixels(), 
+;!
+;!    nd_st77xx_begin@panel$vt$flush	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 1
+;!		 -> NULL(), 
+;!
+;!    nd_st77xx_begin@panel$vt$init	PTR FTN(PTR struct nd_panel,)enum E50 size(2) Largest target is 1
+;!		 -> st77_init(), 
+;!
+;!    nd_st77xx_begin@panel$vt$set_invert	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 1
+;!		 -> st77_set_invert(), 
+;!
+;!    nd_st77xx_begin@panel$vt$set_rotation	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 1
+;!		 -> st77_set_rotation(), 
+;!
+;!    nd_st77xx_begin@panel$vt$set_sleep	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 1
+;!		 -> st77_set_sleep(), 
+;!
+;!    nd_st77xx_begin@panel$vt$set_window	PTR FTN(PTR struct nd_panel,short ,short ,short ,short ,)enum E50 size(2) Largest target is 1
+;!		 -> st77_set_window(), 
+;!
+;!    nd_st77xx_begin@panel$vt$write_pixels	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 1
+;!		 -> st77_write_pixels(), 
+;!
+;!    nd_st77xx_vt$begin	PTR FTN(PTR struct nd_bus,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_st77xx_vt$cmd	PTR FTN(PTR struct nd_bus,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_st77xx_vt$data	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_st77xx_vt$end	PTR FTN(PTR struct nd_bus,)void  size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_st77xx_vt$fill	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_st77xx_vt$fill_pixels	PTR FTN(PTR struct nd_panel,unsigned long ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_st77xx_vt$fill_pixels	PTR FTN(PTR struct nd_panel,unsigned long ,unsigned long ,)enum E50 size(2) Largest target is 1
+;!		 -> st77_fill_pixels(), 
+;!
+;!    nd_st77xx_vt$flush	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_st77xx_vt$flush	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 1
+;!		 -> NULL(), 
+;!
+;!    nd_st77xx_vt$init	PTR FTN(PTR struct nd_panel,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    nd_st77xx_vt$init	PTR FTN(PTR struct nd_panel,)enum E50 size(2) Largest target is 1
+;!		 -> st77_init(), 
+;!
+;!    nd_st77xx_vt$select	PTR FTN(PTR struct nd_bus,unsigned char ,)void  size(2) Largest target is 0
+;!
+;!    nd_st77xx_vt$set_invert	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_st77xx_vt$set_invert	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 1
+;!		 -> st77_set_invert(), 
+;!
+;!    nd_st77xx_vt$set_rotation	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_st77xx_vt$set_rotation	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 1
+;!		 -> st77_set_rotation(), 
+;!
+;!    nd_st77xx_vt$set_sleep	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_st77xx_vt$set_sleep	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 1
+;!		 -> st77_set_sleep(), 
+;!
+;!    nd_st77xx_vt$set_window	PTR FTN(PTR struct nd_panel,short ,short ,short ,short ,)enum E50 size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    nd_st77xx_vt$set_window	PTR FTN(PTR struct nd_panel,short ,short ,short ,short ,)enum E50 size(2) Largest target is 1
+;!		 -> st77_set_window(), 
+;!
+;!    nd_st77xx_vt$write_pixels	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    nd_st77xx_vt$write_pixels	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 1
+;!		 -> st77_write_pixels(), 
+;!
+;!    nd_text_char@f	PTR const struct . size(2) Largest target is 11
+;!		 -> nd_font5x7(CODE[11]), 
+;!
+;!    nd_text_char@f$bitmap	PTR const unsigned char  size(2) Largest target is 665
+;!		 -> FONT5X7_BITS(CODE[665]), 
+;!
+;!    nd_text_char@f$glyphs	PTR const struct . size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_text_char@g	PTR struct nd_gfx size(2) Largest target is 35
+;!		 -> gfx(BANK1[35]), 
+;!
+;!    nd_text_char@g$buf	PTR unsigned char  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_text_char@g$panel	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    nd_text_char@gl	PTR const struct . size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_text_char@t	PTR struct . size(1) Largest target is 18
+;!		 -> txt(BANK0[18]), 
+;!
+;!    nd_text_char@t$font	PTR const struct . size(2) Largest target is 11
+;!		 -> nd_font5x7(CODE[11]), 
+;!
+;!    nd_text_height@t	PTR const struct . size(1) Largest target is 18
+;!		 -> txt(BANK0[18]), 
+;!
+;!    nd_text_height@t$font	PTR const struct . size(2) Largest target is 11
+;!		 -> nd_font5x7(CODE[11]), 
+;!
+;!    nd_text_height@t$font$bitmap	PTR const unsigned char  size(2) Largest target is 665
+;!		 -> FONT5X7_BITS(CODE[665]), 
+;!
+;!    nd_text_height@t$font$glyphs	PTR const struct . size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_text_init@font	PTR const struct . size(2) Largest target is 11
+;!		 -> nd_font5x7(CODE[11]), 
+;!
+;!    nd_text_init@t	PTR struct . size(1) Largest target is 18
+;!		 -> txt(BANK0[18]), 
+;!
+;!    nd_text_init@t$font	PTR const struct . size(2) Largest target is 11
+;!		 -> nd_font5x7(CODE[11]), 
+;!
+;!    nd_text_init@t$font$bitmap	PTR const unsigned char  size(2) Largest target is 665
+;!		 -> FONT5X7_BITS(CODE[665]), 
+;!
+;!    nd_text_init@t$font$glyphs	PTR const struct . size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    nd_text_print@g	PTR struct nd_gfx size(2) Largest target is 35
+;!		 -> gfx(BANK1[35]), 
+;!
+;!    nd_text_print@s	PTR const unsigned char  size(2) Largest target is 12
+;!		 -> STR_1(CODE[6]), STR_2(CODE[12]), 
+;!
+;!    nd_text_print@t	PTR struct . size(1) Largest target is 18
+;!		 -> txt(BANK0[18]), 
+;!
+;!    nd_text_set_color@t	PTR struct . size(1) Largest target is 18
+;!		 -> txt(BANK0[18]), 
+;!
+;!    nd_text_set_color@t$font	PTR const struct . size(2) Largest target is 11
+;!		 -> nd_font5x7(CODE[11]), 
+;!
+;!    nd_text_set_cursor@t	PTR struct . size(1) Largest target is 18
+;!		 -> txt(BANK0[18]), 
+;!
+;!    nd_text_set_cursor@t$font	PTR const struct . size(2) Largest target is 11
+;!		 -> nd_font5x7(CODE[11]), 
+;!
+;!    nd_text_set_size@t	PTR struct . size(1) Largest target is 18
+;!		 -> txt(BANK0[18]), 
+;!
+;!    nd_text_set_size@t$font	PTR const struct . size(2) Largest target is 11
+;!		 -> nd_font5x7(CODE[11]), 
+;!
+;!    nd_text_width@t$font	PTR const struct . size(2) Largest target is 11
+;!		 -> nd_font5x7(CODE[11]), 
+;!
+;!    nd_text_width@t$font$bitmap	PTR const unsigned char  size(2) Largest target is 665
+;!		 -> FONT5X7_BITS(CODE[665]), 
+;!
+;!    nd_text_width@t$font$glyphs	PTR const struct . size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    panel$bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    panel$bus$begin	PTR FTN(PTR struct nd_bus,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    panel$bus$cmd	PTR FTN(PTR struct nd_bus,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    panel$bus$data	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    panel$bus$end	PTR FTN(PTR struct nd_bus,)void  size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    panel$bus$fill	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    panel$bus$select	PTR FTN(PTR struct nd_bus,unsigned char ,)void  size(2) Largest target is 0
+;!
+;!    panel$bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    panel$bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    panel$init_seq	PTR const unsigned char  size(2) Largest target is 81
+;!		 -> ST7789_INIT(CODE[81]), 
+;!
+;!    panel$state	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    panel$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    par_begin@bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    par_begin@bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    par_begin@bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    par_cmd@bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    par_cmd@bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    par_cmd@bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    par_data@bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    par_data@bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    par_data@bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    par_data@data	PTR const unsigned char  size(1) Largest target is 4
+;!		 -> nd_bus_data_u8@value(COMRAM[1]), st77_set_window@buf(COMRAM[4]), 
+;!
+;!    par_end@bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    par_end@bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    par_fill@bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    par_fill@bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    par_fill@bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    par_fill@pattern	PTR const unsigned char  size(1) Largest target is 2
+;!		 -> st77_fill_pixels@px(COMRAM[2]), 
+;!
+;!    par_select@bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    par_select@bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    par_select@bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    PAR_VT$begin	PTR FTN(PTR struct nd_bus,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    PAR_VT$begin	PTR FTN(PTR struct nd_bus,)enum E50 size(2) Largest target is 1
+;!		 -> i2c_begin(), par_begin(), spi_begin(), 
+;!
+;!    PAR_VT$cmd	PTR FTN(PTR struct nd_bus,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    PAR_VT$cmd	PTR FTN(PTR struct nd_bus,unsigned char ,)enum E50 size(2) Largest target is 1
+;!		 -> i2c_cmd(), par_cmd(), spi_cmd(), 
+;!
+;!    PAR_VT$data	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    PAR_VT$data	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 1
+;!		 -> i2c_data(), par_data(), spi_data(), 
+;!
+;!    PAR_VT$end	PTR FTN(PTR struct nd_bus,)void  size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    PAR_VT$end	PTR FTN(PTR struct nd_bus,)void  size(2) Largest target is 1
+;!		 -> i2c_end(), par_end(), spi_end(), 
+;!
+;!    PAR_VT$fill	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    PAR_VT$fill	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 1
+;!		 -> i2c_fill(), par_fill(), spi_fill(), 
+;!
+;!    PAR_VT$fill_pixels	PTR FTN(PTR struct nd_panel,unsigned long ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    PAR_VT$flush	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    PAR_VT$init	PTR FTN(PTR struct nd_panel,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    PAR_VT$select	PTR FTN(PTR struct nd_bus,unsigned char ,)void  size(2) Largest target is 0
+;!
+;!    PAR_VT$select	PTR FTN(PTR struct nd_bus,unsigned char ,)void  size(2) Largest target is 1
+;!		 -> i2c_select(), par_select(), spi_select(), 
+;!
+;!    PAR_VT$set_invert	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    PAR_VT$set_rotation	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    PAR_VT$set_sleep	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    PAR_VT$set_window	PTR FTN(PTR struct nd_panel,short ,short ,short ,short ,)enum E50 size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    PAR_VT$write_pixels	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    S109nd_panel$bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    S109nd_panel$init_seq	PTR const unsigned char  size(2) Largest target is 81
+;!		 -> ST7789_INIT(CODE[81]), 
+;!
+;!    S109nd_panel$state	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    S109nd_panel$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    S117$1$0	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    S117$2$0	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    S117$2$1	PTR const unsigned char  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    S117$3$0	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    S117$4$0	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    S117$7$0	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    S117$7$1	PTR const unsigned char  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    S117$fill_pixels	PTR FTN(PTR struct nd_panel,unsigned long ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    S117$flush	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    S117$init	PTR FTN(PTR struct nd_panel,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    S117$set_invert	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    S117$set_rotation	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    S117$set_sleep	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    S117$set_window	PTR FTN(PTR struct nd_panel,short ,short ,short ,short ,)enum E50 size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    S117$write_pixels	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    S195nd_gfx$buf	PTR unsigned char  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    S195nd_gfx$panel	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    S215$bitmap	PTR const unsigned char  size(2) Largest target is 665
+;!		 -> FONT5X7_BITS(CODE[665]), 
+;!
+;!    S215$glyphs	PTR const struct . size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    S225$font	PTR const struct . size(2) Largest target is 11
+;!		 -> nd_font5x7(CODE[11]), 
+;!
+;!    S33nd_bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    S33nd_bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    S3771$0$0	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    S3771$1$0	PTR struct nd_panel size(2) Largest target is 0
+;!
+;!    S3771$2$0	PTR struct nd_panel size(2) Largest target is 0
+;!
+;!    S3771$2$1	PTR const unsigned char  size(2) Largest target is 0
+;!
+;!    S3771$3$0	PTR struct nd_panel size(2) Largest target is 0
+;!
+;!    S3771$4$0	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    S3771$5$0	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    S3771$6$0	PTR struct nd_panel size(2) Largest target is 0
+;!
+;!    S3771$fill_pixels	PTR FTN(PTR struct nd_panel,unsigned long ,unsigned long ,)enum E50 size(2) Largest target is 1
+;!		 -> st77_fill_pixels(), 
+;!
+;!    S3771$flush	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 1
+;!		 -> NULL(), 
+;!
+;!    S3771$init	PTR FTN(PTR struct nd_panel,)enum E50 size(2) Largest target is 1
+;!		 -> st77_init(), 
+;!
+;!    S3771$set_invert	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 1
+;!		 -> st77_set_invert(), 
+;!
+;!    S3771$set_rotation	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 1
+;!		 -> st77_set_rotation(), 
+;!
+;!    S3771$set_sleep	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 1
+;!		 -> st77_set_sleep(), 
+;!
+;!    S3771$set_window	PTR FTN(PTR struct nd_panel,short ,short ,short ,short ,)enum E50 size(2) Largest target is 1
+;!		 -> st77_set_window(), 
+;!
+;!    S3771$write_pixels	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 1
+;!		 -> st77_write_pixels(), 
+;!
+;!    S39$0$0	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    S39$1$0	PTR struct nd_bus size(2) Largest target is 0
+;!
+;!    S39$2$0	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    S39$3$0	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    S39$3$1	PTR const unsigned char  size(1) Largest target is 4
+;!		 -> nd_bus_data_u8@value(COMRAM[1]), st77_set_window@buf(COMRAM[4]), 
+;!
+;!    S39$4$0	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    S39$4$1	PTR const unsigned char  size(1) Largest target is 2
+;!		 -> st77_fill_pixels@px(COMRAM[2]), 
+;!
+;!    S39$5$0	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    S39$begin	PTR FTN(PTR struct nd_bus,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    S39$cmd	PTR FTN(PTR struct nd_bus,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    S39$data	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    S39$end	PTR FTN(PTR struct nd_bus,)void  size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    S39$fill	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    S39$select	PTR FTN(PTR struct nd_bus,unsigned char ,)void  size(2) Largest target is 0
+;!
+;!    S624$0$0	PTR struct nd_bus size(2) Largest target is 0
+;!
+;!    S624$1$0	PTR struct nd_bus size(2) Largest target is 0
+;!
+;!    S624$2$0	PTR struct nd_bus size(2) Largest target is 0
+;!
+;!    S624$3$0	PTR struct nd_bus size(2) Largest target is 0
+;!
+;!    S624$3$1	PTR const unsigned char  size(2) Largest target is 0
+;!
+;!    S624$4$0	PTR struct nd_bus size(2) Largest target is 0
+;!
+;!    S624$4$1	PTR const unsigned char  size(2) Largest target is 0
+;!
+;!    S624$5$0	PTR struct nd_bus size(2) Largest target is 0
+;!
+;!    S624$begin	PTR FTN(PTR struct nd_bus,)enum E50 size(2) Largest target is 1
+;!		 -> i2c_begin(), par_begin(), spi_begin(), 
+;!
+;!    S624$cmd	PTR FTN(PTR struct nd_bus,unsigned char ,)enum E50 size(2) Largest target is 1
+;!		 -> i2c_cmd(), par_cmd(), spi_cmd(), 
+;!
+;!    S624$data	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 1
+;!		 -> i2c_data(), par_data(), spi_data(), 
+;!
+;!    S624$end	PTR FTN(PTR struct nd_bus,)void  size(2) Largest target is 1
+;!		 -> i2c_end(), par_end(), spi_end(), 
+;!
+;!    S624$fill	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 1
+;!		 -> i2c_fill(), par_fill(), spi_fill(), 
+;!
+;!    S624$select	PTR FTN(PTR struct nd_bus,unsigned char ,)void  size(2) Largest target is 1
+;!		 -> i2c_select(), par_select(), spi_select(), 
+;!
+;!    sp__glyph_of	PTR const struct . size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    spi_begin@bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    spi_begin@bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    spi_begin@bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    spi_cmd@bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    spi_cmd@bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    spi_cmd@bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    spi_data@bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    spi_data@bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    spi_data@bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    spi_data@data	PTR const unsigned char  size(1) Largest target is 4
+;!		 -> nd_bus_data_u8@value(COMRAM[1]), st77_set_window@buf(COMRAM[4]), 
+;!
+;!    spi_end@bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    spi_end@bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    spi_fill@bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    spi_fill@bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    spi_fill@bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    spi_fill@pattern	PTR const unsigned char  size(1) Largest target is 2
+;!		 -> st77_fill_pixels@px(COMRAM[2]), 
+;!
+;!    spi_select@bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    spi_select@bus$user	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    spi_select@bus$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    SPI_VT$begin	PTR FTN(PTR struct nd_bus,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    SPI_VT$begin	PTR FTN(PTR struct nd_bus,)enum E50 size(2) Largest target is 1
+;!		 -> i2c_begin(), par_begin(), spi_begin(), 
+;!
+;!    SPI_VT$cmd	PTR FTN(PTR struct nd_bus,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    SPI_VT$cmd	PTR FTN(PTR struct nd_bus,unsigned char ,)enum E50 size(2) Largest target is 1
+;!		 -> i2c_cmd(), par_cmd(), spi_cmd(), 
+;!
+;!    SPI_VT$data	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    SPI_VT$data	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 1
+;!		 -> i2c_data(), par_data(), spi_data(), 
+;!
+;!    SPI_VT$end	PTR FTN(PTR struct nd_bus,)void  size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    SPI_VT$end	PTR FTN(PTR struct nd_bus,)void  size(2) Largest target is 1
+;!		 -> i2c_end(), par_end(), spi_end(), 
+;!
+;!    SPI_VT$fill	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    SPI_VT$fill	PTR FTN(PTR struct nd_bus,PTR const unsigned char ,unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 1
+;!		 -> i2c_fill(), par_fill(), spi_fill(), 
+;!
+;!    SPI_VT$fill_pixels	PTR FTN(PTR struct nd_panel,unsigned long ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    SPI_VT$flush	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    SPI_VT$init	PTR FTN(PTR struct nd_panel,)enum E50 size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    SPI_VT$select	PTR FTN(PTR struct nd_bus,unsigned char ,)void  size(2) Largest target is 0
+;!
+;!    SPI_VT$select	PTR FTN(PTR struct nd_bus,unsigned char ,)void  size(2) Largest target is 1
+;!		 -> i2c_select(), par_select(), spi_select(), 
+;!
+;!    SPI_VT$set_invert	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    SPI_VT$set_rotation	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    SPI_VT$set_sleep	PTR FTN(PTR struct nd_panel,unsigned char ,)enum E50 size(2) Largest target is 0
+;!
+;!    SPI_VT$set_window	PTR FTN(PTR struct nd_panel,short ,short ,short ,short ,)enum E50 size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    SPI_VT$write_pixels	PTR FTN(PTR struct nd_panel,PTR const unsigned char ,unsigned long ,)enum E50 size(2) Largest target is 0
+;!
+;!    st77_fill_pixels@p	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    st77_fill_pixels@p$bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    st77_fill_pixels@p$init_seq	PTR const unsigned char  size(2) Largest target is 81
+;!		 -> ST7789_INIT(CODE[81]), 
+;!
+;!    st77_fill_pixels@p$state	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    st77_fill_pixels@p$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    st77_init@p	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    st77_init@p$bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    st77_init@p$init_seq	PTR const unsigned char  size(2) Largest target is 81
+;!		 -> ST7789_INIT(CODE[81]), 
+;!
+;!    st77_init@p$state	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    st77_init@p$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    st77_set_invert@p	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    st77_set_invert@p$bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    st77_set_invert@p$init_seq	PTR const unsigned char  size(2) Largest target is 81
+;!		 -> ST7789_INIT(CODE[81]), 
+;!
+;!    st77_set_invert@p$state	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    st77_set_invert@p$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    st77_set_rotation@p	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    st77_set_rotation@p$bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    st77_set_rotation@p$init_seq	PTR const unsigned char  size(2) Largest target is 81
+;!		 -> ST7789_INIT(CODE[81]), 
+;!
+;!    st77_set_rotation@p$state	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    st77_set_rotation@p$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    st77_set_sleep@p$bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    st77_set_sleep@p$init_seq	PTR const unsigned char  size(2) Largest target is 81
+;!		 -> ST7789_INIT(CODE[81]), 
+;!
+;!    st77_set_sleep@p$state	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    st77_set_sleep@p$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    st77_set_window@p	PTR struct nd_panel size(2) Largest target is 29
+;!		 -> panel(BANK1[29]), 
+;!
+;!    st77_set_window@p$bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    st77_set_window@p$init_seq	PTR const unsigned char  size(2) Largest target is 81
+;!		 -> ST7789_INIT(CODE[81]), 
+;!
+;!    st77_set_window@p$state	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    st77_set_window@p$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    st77_write_pixels@p$bus	PTR struct nd_bus size(2) Largest target is 50
+;!		 -> bus(BANK1[50]), 
+;!
+;!    st77_write_pixels@p$init_seq	PTR const unsigned char  size(2) Largest target is 81
+;!		 -> ST7789_INIT(CODE[81]), 
+;!
+;!    st77_write_pixels@p$state	PTR void  size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!    st77_write_pixels@p$vt	PTR const struct . size(2) Largest target is 16
+;!		 -> I2C_VT(CODE[12]), nd_st77xx_vt(CODE[16]), PAR_VT(CODE[12]), SPI_VT(CODE[12]), 
+;!
+;!    txt$font	PTR const struct . size(2) Largest target is 11
+;!		 -> nd_font5x7(CODE[11]), 
+;!
+;!    txt$font$bitmap	PTR const unsigned char  size(2) Largest target is 665
+;!		 -> FONT5X7_BITS(CODE[665]), 
+;!
+;!    txt$font$glyphs	PTR const struct . size(2) Largest target is 0
+;!		 -> NULL(NULL[0]), 
+;!
+;!
+;!Critical Paths under _main in COMRAM
+;!
+;!    _setup->_nd_gfx_fill_screen
+;!    _nd_text_char->_draw_scaled
+;!    _draw_scaled->_nd_gfx_fill_rect
+;!    _nd_gfx_pixel->_st77_fill_pixels
+;!    _nd_st7789_init->_nd_st77xx_begin
+;!    _nd_st77xx_begin->_st77_init
+;!    _st77_init->_nd_panel_run_init
+;!    _st77_set_rotation->_nd_bus_data_u8
+;!    _nd_panel_run_init->_nd_bus_data_u8
+;!    _nd_bus_data_u8->_nd_bus_data
+;!    _nd_bus_reset_pulse->_nd_hal_gpio_write
+;!    _nd_st7789_cfg_240x240->_base
+;!    _nd_gfx_init->_nd_gfx_buffer_octets
+;!    _nd_gfx_buffer_octets->___lmul
+;!    _nd_gfx_fill_screen->_nd_gfx_fill_rect
+;!    _nd_bus_spi_setup->_bus_clear
+;!    _nd_bus_select->_par_select
+;!    _nd_bus_select->_spi_select
+;!    _spi_select->_nd_hal_gpio_write
+;!    _par_select->_nd_hal_gpio_write
+;!    _nd_bus_begin->_i2c_begin
+;!    _nd_bus_begin->_par_begin
+;!    _nd_bus_begin->_spi_begin
+;!    _spi_begin->_nd_hal_spi_init
+;!    _nd_hal_spi_init->_nd_hal_gpio_config
+;!    _nd_hal_spi_init->_nd_hal_gpio_write
+;!    _loop->_nd_gfx_fill_rect
+;!    _nd_hal_delay_ms->_nd_hal_delay_us
+;!    _nd_gfx_fill_rect->_st77_fill_pixels
+;!    _st77_set_window->_nd_bus_data
+;!    _nd_bus_data->_par_data
+;!    _nd_bus_data->_spi_data
+;!    _spi_data->_nd_hal_spi_write
+;!    _nd_bus_cmd->_par_cmd
+;!    _nd_bus_cmd->_spi_cmd
+;!    _spi_cmd->_nd_hal_spi_write
+;!    _st77_fill_pixels->_nd_bus_fill
+;!    _nd_bus_fill->_i2c_fill
+;!    _spi_fill->_nd_hal_spi_fill
+;!    _nd_hal_spi_fill->_nd_hal_spi_write
+;!    _nd_hal_spi_write->_nd_hal_gpio_write
+;!    _buf_pixel->_nd_color_pack
+;!    _buf_pixel->_nd_color_pack_bits
+;!    _nd_color_pack_bits->_nd_color_to_gray2
+;!    _nd_color_to_mono->_nd_color_luma
+;!    _nd_color_to_gray4->_nd_color_luma
+;!    _nd_color_to_gray2->_nd_color_luma
+;!    _nd_color_pack->_nd_color_to_gray8
+;!    _nd_color_to_gray8->_nd_color_luma
+;!    ___lmul->___lldiv
+;!
+;!Critical Paths under _main in BANK0
+;!
+;!    _setup->_nd_text_print
+;!    _nd_text_print->_nd_text_char
+;!    _nd_text_char->_draw_scaled
+;!    _draw_scaled->_nd_gfx_fill_rect
+;!    _nd_gfx_fill_screen->_nd_gfx_fill_rect
+;!    _loop->_nd_gfx_fill_rect
+;!
+;!Critical Paths under _main in BANK1
+;!
+;!    _main->_setup
+;!
+;!Critical Paths under _main in BANK2
+;!
+;!    None.
+;!
+;!Critical Paths under _main in BANK3
+;!
+;!    None.
+;!
+;!Critical Paths under _main in BANK4
+;!
+;!    None.
+;!
+;!Critical Paths under _main in BANK5
+;!
+;!    None.
+;!
+;!Call Graph Tables:
+;!
+;! ---------------------------------------------------------------------------------
+;! (Depth) Function   	        Calls       Base Space   Used Autos Params    Refs
+;! ---------------------------------------------------------------------------------
+;! (0) _main                                                 0     0      0  123864
+;!                               _loop
+;!                              _setup
+;! ---------------------------------------------------------------------------------
+;! (1) _setup                                               30    30      0  100249
+;!                                              0 BANK1     30    30      0
+;!                       _nd_bus_begin
+;!                      _nd_bus_select
+;!                   _nd_bus_spi_setup
+;!                 _nd_gfx_fill_screen
+;!                        _nd_gfx_init
+;!              _nd_st7789_cfg_240x240
+;!                     _nd_st7789_init
+;!                       _nd_text_init
+;!                      _nd_text_print
+;!                  _nd_text_set_color
+;!                 _nd_text_set_cursor
+;!                   _nd_text_set_size
+;! ---------------------------------------------------------------------------------
+;! (2) _nd_text_set_size                                     7     4      3     309
+;!                                              0 COMRAM     7     4      3
+;! ---------------------------------------------------------------------------------
+;! (2) _nd_text_set_cursor                                   5     0      5     173
+;!                                              0 COMRAM     5     0      5
+;! ---------------------------------------------------------------------------------
+;! (2) _nd_text_set_color                                   10     0     10     241
+;!                                              0 COMRAM    10     0     10
+;! ---------------------------------------------------------------------------------
+;! (2) _nd_text_print                                        5     0      5   51373
+;!                                             80 BANK0      5     0      5
+;!                       _nd_text_char
+;! ---------------------------------------------------------------------------------
+;! (3) _nd_text_char                                        43    39      4   51135
+;!                                             37 BANK0     43    39      4
+;!                            ___awdiv
+;!                        _draw_scaled
+;!                           _glyph_of
+;!                     _nd_text_height
+;! ---------------------------------------------------------------------------------
+;! (4) _nd_text_height                                       5     3      2     133
+;!                                              0 COMRAM     5     3      2
+;! ---------------------------------------------------------------------------------
+;! (4) _glyph_of                                            15    12      3     285
+;!                                              0 COMRAM    15    12      3
+;! ---------------------------------------------------------------------------------
+;! (4) _draw_scaled                                         26    15     11   47567
+;!                                            119 COMRAM     3     3      0
+;!                                             14 BANK0     23    12     11
+;!                            ___awdiv
+;!                   _nd_gfx_fill_rect
+;!                       _nd_gfx_pixel
+;! ---------------------------------------------------------------------------------
+;! (5) _nd_gfx_pixel                                        19     9     10   22142
+;!                                             98 COMRAM    19     9     10
+;!                          _buf_pixel
+;!                            _clipped
+;!                         _mark_dirty
+;!                   _st77_fill_pixels *
+;!                    _st77_set_window *
+;! ---------------------------------------------------------------------------------
+;! (6) _clipped                                             14     8      6     356
+;!                                              0 COMRAM    14     8      6
+;! ---------------------------------------------------------------------------------
+;! (5) ___awdiv                                              8     4      4     457
+;!                                              0 COMRAM     8     4      4
+;! ---------------------------------------------------------------------------------
+;! (2) _nd_text_init                                         3     0      3     347
+;!                                              0 COMRAM     3     0      3
+;! ---------------------------------------------------------------------------------
+;! (2) _nd_st7789_init                                       6     0      6   15630
+;!                                             66 COMRAM     6     0      6
+;!                    _nd_st77xx_begin
+;! ---------------------------------------------------------------------------------
+;! (3) _nd_st77xx_begin                                      8     0      8   15528
+;!                                             58 COMRAM     8     0      8
+;!                _nd_panel_apply_size
+;!                          _st77_init
+;! ---------------------------------------------------------------------------------
+;! (4) _st77_init                                            3     1      2   14893
+;!                                             55 COMRAM     3     1      2
+;!                 _nd_bus_reset_pulse
+;!                  _nd_panel_run_init
+;!                    _st77_set_invert
+;!                  _st77_set_rotation
+;! ---------------------------------------------------------------------------------
+;! (5) _st77_set_rotation                                    5     2      3    5590
+;!                                             40 COMRAM     5     2      3
+;!                         _madctl_for
+;!                         _nd_bus_cmd
+;!                     _nd_bus_data_u8
+;! ---------------------------------------------------------------------------------
+;! (6) _madctl_for                                           5     2      3     145
+;!                                              0 COMRAM     5     2      3
+;! ---------------------------------------------------------------------------------
+;! (5) _st77_set_invert                                      5     2      3    2527
+;!                                             40 COMRAM     5     2      3
+;!                         _nd_bus_cmd
+;! ---------------------------------------------------------------------------------
+;! (5) _nd_panel_run_init                                   15    11      4    5815
+;!                                             40 COMRAM    15    11      4
+;!                         _nd_bus_cmd
+;!                     _nd_bus_data_u8
+;!                    _nd_hal_delay_ms
+;! ---------------------------------------------------------------------------------
+;! (6) _nd_bus_data_u8                                       3     0      3    2456
+;!                                             37 COMRAM     3     0      3
+;!                         _madctl_for (ARG)
+;!                        _nd_bus_data
+;! ---------------------------------------------------------------------------------
+;! (5) _nd_bus_reset_pulse                                   4     2      2     642
+;!                                              6 COMRAM     4     2      2
+;!                    _nd_hal_delay_ms
+;!                  _nd_hal_gpio_write
+;! ---------------------------------------------------------------------------------
+;! (4) _nd_panel_apply_size                                  2     0      2     189
+;!                                              0 COMRAM     2     0      2
+;! ---------------------------------------------------------------------------------
+;! (2) _nd_st7789_cfg_240x240                                2     0      2     378
+;!                                              2 COMRAM     2     0      2
+;!                               _base
+;! ---------------------------------------------------------------------------------
+;! (3) _base                                                 2     0      2     189
+;!                                              0 COMRAM     2     0      2
+;! ---------------------------------------------------------------------------------
+;! (2) _nd_gfx_init                                         21     8     13    1987
+;!                                             51 COMRAM    21     8     13
+;!               _nd_gfx_buffer_octets
+;!                  _nd_gfx_clear_clip
+;! ---------------------------------------------------------------------------------
+;! (3) _nd_gfx_clear_clip                                    2     0      2     220
+;!                                              0 COMRAM     2     0      2
+;! ---------------------------------------------------------------------------------
+;! (3) _nd_gfx_buffer_octets                                26    19      7     649
+;!                                             25 COMRAM    26    19      7
+;!                             ___lmul
+;! ---------------------------------------------------------------------------------
+;! (2) _nd_gfx_fill_screen                                   6     0      6   23693
+;!                                            119 COMRAM     6     0      6
+;!                   _nd_gfx_fill_rect
+;! ---------------------------------------------------------------------------------
+;! (2) _nd_bus_spi_setup                                    10     0     10     545
+;!                                              2 COMRAM    10     0     10
+;!                          _bus_clear
+;! ---------------------------------------------------------------------------------
+;! (3) _bus_clear                                            2     0      2     127
+;!                                              0 COMRAM     2     0      2
+;! ---------------------------------------------------------------------------------
+;! (2) _nd_bus_select                                        5     2      3    1155
+;!                                             11 COMRAM     5     2      3
+;!                         _i2c_select *
+;!                         _par_select *
+;!                         _spi_select *
+;! ---------------------------------------------------------------------------------
+;! (3) _spi_select                                           5     2      3     494
+;!                                              6 COMRAM     5     2      3
+;!                  _nd_hal_gpio_write
+;! ---------------------------------------------------------------------------------
+;! (3) _par_select                                           5     2      3     500
+;!                                              6 COMRAM     5     2      3
+;!                  _nd_hal_gpio_write
+;! ---------------------------------------------------------------------------------
+;! (3) _i2c_select                                           3     0      3       0
+;!                                              6 COMRAM     3     0      3
+;! ---------------------------------------------------------------------------------
+;! (2) _nd_bus_begin                                         4     2      2    4034
+;!                                             14 COMRAM     4     2      2
+;!                          _i2c_begin *
+;!                          _par_begin *
+;!                          _spi_begin *
+;! ---------------------------------------------------------------------------------
+;! (3) _spi_begin                                            4     2      2    2028
+;!                                             10 COMRAM     4     2      2
+;!                 _nd_hal_gpio_config
+;!                  _nd_hal_gpio_write
+;!                    _nd_hal_spi_init
+;! ---------------------------------------------------------------------------------
+;! (4) _nd_hal_spi_init                                      4     2      2     907
+;!                                              6 COMRAM     4     2      2
+;!                 _nd_hal_gpio_config
+;!                  _nd_hal_gpio_write
+;! ---------------------------------------------------------------------------------
+;! (3) _par_begin                                            4     2      2    1034
+;!                                             10 COMRAM     4     2      2
+;!                 _nd_hal_gpio_config
+;!                  _nd_hal_gpio_write
+;!                    _nd_hal_par_init
+;! ---------------------------------------------------------------------------------
+;! (4) _nd_hal_par_init                                      2     0      2       3
+;!                                              0 COMRAM     2     0      2
+;! ---------------------------------------------------------------------------------
+;! (3) _i2c_begin                                            4     2      2     845
+;!                                             10 COMRAM     4     2      2
+;!                 _nd_hal_gpio_config
+;!                  _nd_hal_gpio_write
+;!                    _nd_hal_i2c_init
+;! ---------------------------------------------------------------------------------
+;! (4) _nd_hal_i2c_init                                      2     0      2       3
+;!                                              0 COMRAM     2     0      2
+;! ---------------------------------------------------------------------------------
+;! (5) _nd_hal_gpio_config                                   6     3      3     317
+;!                                              0 COMRAM     6     3      3
+;! ---------------------------------------------------------------------------------
+;! (1) _loop                                                 0     0      0   23615
+;!                   _nd_gfx_fill_rect
+;!                    _nd_hal_delay_ms
+;! ---------------------------------------------------------------------------------
+;! (6) _nd_hal_delay_ms                                      2     0      2      83
+;!                                              2 COMRAM     2     0      2
+;!                    _nd_hal_delay_us
+;! ---------------------------------------------------------------------------------
+;! (7) _nd_hal_delay_us                                      2     0      2      34
+;!                                              0 COMRAM     2     0      2
+;! ---------------------------------------------------------------------------------
+;! (5) _nd_gfx_fill_rect                                    35    21     14   23532
+;!                                             98 COMRAM    21     7     14
+;!                                              0 BANK0     14    14      0
+;!                             ___lmul
+;!                          _buf_pixel
+;!                         _mark_dirty
+;!                   _st77_fill_pixels *
+;!                    _st77_set_window *
+;! ---------------------------------------------------------------------------------
+;! (6) _st77_set_window                                     29    19     10    7185
+;!                                             37 COMRAM    29    19     10
+;!                         _nd_bus_cmd
+;!                        _nd_bus_data
+;!                   _nd_panel_offsets
+;! ---------------------------------------------------------------------------------
+;! (7) _nd_panel_offsets                                    16    12      4    1081
+;!                                              0 COMRAM    16    12      4
+;! ---------------------------------------------------------------------------------
+;! (7) _nd_bus_data                                          9     2      7    2379
+;!                                             28 COMRAM     9     2      7
+;!                           _i2c_data *
+;!                           _par_data *
+;!                           _spi_data *
+;! ---------------------------------------------------------------------------------
+;! (8) _spi_data                                            10     2      8    1405
+;!                                             19 COMRAM     9     2      7
+;!                  _nd_hal_gpio_write
+;!                   _nd_hal_spi_write
+;! ---------------------------------------------------------------------------------
+;! (8) _par_data                                            10     2      8     592
+;!                                             19 COMRAM     9     2      7
+;!                  _nd_hal_gpio_write
+;!                   _nd_hal_par_write
+;! ---------------------------------------------------------------------------------
+;! (8) _i2c_data                                             8     0      8     129
+;!                                             19 COMRAM     7     0      7
+;!                   _nd_hal_i2c_write
+;! ---------------------------------------------------------------------------------
+;! (7) _nd_bus_cmd                                           5     2      3    2422
+;!                                             25 COMRAM     5     2      3
+;!                            _i2c_cmd *
+;!                            _par_cmd *
+;!                            _spi_cmd *
+;! ---------------------------------------------------------------------------------
+;! (8) _spi_cmd                                              6     3      3    1473
+;!                                             19 COMRAM     6     3      3
+;!                  _nd_hal_gpio_write
+;!                   _nd_hal_spi_write
+;! ---------------------------------------------------------------------------------
+;! (8) _par_cmd                                              6     3      3     654
+;!                                             19 COMRAM     6     3      3
+;!                  _nd_hal_gpio_write
+;!                   _nd_hal_par_write
+;! ---------------------------------------------------------------------------------
+;! (8) _i2c_cmd                                              3     0      3      98
+;!                                             19 COMRAM     3     0      3
+;!                   _nd_hal_i2c_write
+;! ---------------------------------------------------------------------------------
+;! (6) _st77_fill_pixels                                    12     2     10    6898
+;!                                             86 COMRAM    12     2     10
+;!                        _nd_bus_fill
+;!                      _nd_color_pack
+;! ---------------------------------------------------------------------------------
+;! (7) _nd_bus_fill                                         10     2      8    4815
+;!                                             76 COMRAM    10     2      8
+;!                           _i2c_fill *
+;!                           _par_fill *
+;!                           _spi_fill *
+;! ---------------------------------------------------------------------------------
+;! (8) _spi_fill                                            11     2      9    1674
+;!                                             32 COMRAM    10     2      8
+;!                  _nd_hal_gpio_write
+;!                    _nd_hal_spi_fill
+;! ---------------------------------------------------------------------------------
+;! (9) _nd_hal_spi_fill                                     13     5      8    1087
+;!                                             19 COMRAM    13     5      8
+;!                   _nd_hal_spi_write
+;! ---------------------------------------------------------------------------------
+;! (9) _nd_hal_spi_write                                    13     6      7     849
+;!                                              6 COMRAM    13     6      7
+;!                  _nd_hal_gpio_write
+;! ---------------------------------------------------------------------------------
+;! (8) _par_fill                                            16     7      9     728
+;!                                             32 COMRAM    15     7      8
+;!                  _nd_hal_gpio_write
+;!                   _nd_hal_par_write
+;! ---------------------------------------------------------------------------------
+;! (9) _nd_hal_par_write                                     7     0      7      27
+;!                                              0 COMRAM     7     0      7
+;! ---------------------------------------------------------------------------------
+;! (10) _nd_hal_gpio_write                                   6     3      3     401
+;!                                              0 COMRAM     6     3      3
+;! ---------------------------------------------------------------------------------
+;! (8) _i2c_fill                                            45    36      9    2153
+;!                                             32 COMRAM    44    36      8
+;!                            ___lbdiv
+;!                            ___lbmod
+;!                            ___lldiv
+;!                             ___lmul
+;!                            ___lwdiv
+;!                   _nd_hal_i2c_write
+;! ---------------------------------------------------------------------------------
+;! (9) _nd_hal_i2c_write                                     8     0      8      36
+;!                                              0 COMRAM     8     0      8
+;! ---------------------------------------------------------------------------------
+;! (9) ___lbmod                                              4     3      1     254
+;!                                              0 COMRAM     4     3      1
+;! ---------------------------------------------------------------------------------
+;! (9) ___lbdiv                                              4     3      1     266
+;!                                              0 COMRAM     4     3      1
+;! ---------------------------------------------------------------------------------
+;! (6) _mark_dirty                                          27    17     10    1511
+;!                                              0 COMRAM    27    17     10
+;! ---------------------------------------------------------------------------------
+;! (6) _buf_pixel                                           36    26     10    5328
+;!                                             51 COMRAM    36    26     10
+;!                            ___lldiv
+;!                             ___lmul
+;!                      _nd_color_pack
+;!                 _nd_color_pack_bits
+;! ---------------------------------------------------------------------------------
+;! (7) _nd_color_pack_bits                                  27    16     11    2252
+;!                                             24 COMRAM    27    16     11
+;!                            ___lldiv
+;!                            ___llmod
+;!                            ___lwdiv
+;!                  _nd_color_to_gray2
+;!                  _nd_color_to_gray4
+;!                   _nd_color_to_mono
+;! ---------------------------------------------------------------------------------
+;! (8) _nd_color_to_mono                                     5     1      4     247
+;!                                             18 COMRAM     5     1      4
+;!                      _nd_color_luma
+;! ---------------------------------------------------------------------------------
+;! (8) _nd_color_to_gray4                                    5     1      4     247
+;!                                             18 COMRAM     5     1      4
+;!                      _nd_color_luma
+;! ---------------------------------------------------------------------------------
+;! (8) _nd_color_to_gray2                                    6     2      4     247
+;!                                             18 COMRAM     6     2      4
+;!                      _nd_color_luma
+;! ---------------------------------------------------------------------------------
+;! (9) ___lwdiv                                              7     3      4     253
+;!                                              0 COMRAM     7     3      4
+;! ---------------------------------------------------------------------------------
+;! (8) ___llmod                                              9     1      8     238
+;!                                              0 COMRAM     9     1      8
+;! ---------------------------------------------------------------------------------
+;! (9) ___lldiv                                             13     5      8     259
+;!                                              0 COMRAM    13     5      8
+;! ---------------------------------------------------------------------------------
+;! (7) _nd_color_pack                                       29    18     11    1816
+;!                                             22 COMRAM    29    18     11
+;!                  _nd_color_to_gray8
+;!                 _nd_color_to_rgb332
+;!                 _nd_color_to_rgb565
+;! ---------------------------------------------------------------------------------
+;! (8) _nd_color_to_rgb565                                  12     8      4     102
+;!                                              0 COMRAM    12     8      4
+;! ---------------------------------------------------------------------------------
+;! (8) _nd_color_to_rgb332                                   7     3      4     102
+;!                                              0 COMRAM     7     3      4
+;! ---------------------------------------------------------------------------------
+;! (8) _nd_color_to_gray8                                    4     0      4     247
+;!                                             18 COMRAM     4     0      4
+;!                      _nd_color_luma
+;! ---------------------------------------------------------------------------------
+;! (9) _nd_color_luma                                       18    14      4     213
+;!                                              0 COMRAM    18    14      4
+;! ---------------------------------------------------------------------------------
+;! (9) ___lmul                                              12     4      8     184
+;!                                             13 COMRAM    12     4      8
+;!                            ___lldiv (ARG)
+;! ---------------------------------------------------------------------------------
+;! Estimated maximum stack depth 10
+;! ---------------------------------------------------------------------------------
+;!
+;! Call Graph Graphs:
+;!
+;! _main (ROOT)
+;!   _loop
+;!     _nd_gfx_fill_rect
+;!       ___lmul
+;!         ___lldiv (ARG)
+;!       _buf_pixel
+;!         ___lldiv
+;!         ___lmul
+;!         _nd_color_pack
+;!           _nd_color_to_gray8
+;!             _nd_color_luma
+;!           _nd_color_to_rgb332
+;!           _nd_color_to_rgb565
+;!         _nd_color_pack_bits
+;!           ___lldiv
+;!           ___llmod
+;!           ___lwdiv
+;!           _nd_color_to_gray2
+;!             _nd_color_luma
+;!           _nd_color_to_gray4
+;!             _nd_color_luma
+;!           _nd_color_to_mono
+;!             _nd_color_luma
+;!       _mark_dirty
+;!       _st77_fill_pixels *
+;!         _nd_bus_fill
+;!           _i2c_fill *
+;!             ___lbdiv
+;!             ___lbmod
+;!             ___lldiv
+;!             ___lmul
+;!             ___lwdiv
+;!             _nd_hal_i2c_write
+;!           _par_fill *
+;!             _nd_hal_gpio_write
+;!             _nd_hal_par_write
+;!           _spi_fill *
+;!             _nd_hal_gpio_write
+;!             _nd_hal_spi_fill
+;!               _nd_hal_spi_write
+;!                 _nd_hal_gpio_write
+;!         _nd_color_pack
+;!       _st77_set_window *
+;!         _nd_bus_cmd
+;!           _i2c_cmd *
+;!             _nd_hal_i2c_write
+;!           _par_cmd *
+;!             _nd_hal_gpio_write
+;!             _nd_hal_par_write
+;!           _spi_cmd *
+;!             _nd_hal_gpio_write
+;!             _nd_hal_spi_write
+;!         _nd_bus_data
+;!           _i2c_data *
+;!             _nd_hal_i2c_write
+;!           _par_data *
+;!             _nd_hal_gpio_write
+;!             _nd_hal_par_write
+;!           _spi_data *
+;!             _nd_hal_gpio_write
+;!             _nd_hal_spi_write
+;!         _nd_panel_offsets
+;!     _nd_hal_delay_ms
+;!       _nd_hal_delay_us
+;!   _setup
+;!     _nd_bus_begin
+;!       _i2c_begin *
+;!         _nd_hal_gpio_config
+;!         _nd_hal_gpio_write
+;!         _nd_hal_i2c_init
+;!       _par_begin *
+;!         _nd_hal_gpio_config
+;!         _nd_hal_gpio_write
+;!         _nd_hal_par_init
+;!       _spi_begin *
+;!         _nd_hal_gpio_config
+;!         _nd_hal_gpio_write
+;!         _nd_hal_spi_init
+;!           _nd_hal_gpio_config
+;!           _nd_hal_gpio_write
+;!     _nd_bus_select
+;!       _i2c_select *
+;!       _par_select *
+;!         _nd_hal_gpio_write
+;!       _spi_select *
+;!         _nd_hal_gpio_write
+;!     _nd_bus_spi_setup
+;!       _bus_clear
+;!     _nd_gfx_fill_screen
+;!       _nd_gfx_fill_rect
+;!     _nd_gfx_init
+;!       _nd_gfx_buffer_octets
+;!         ___lmul
+;!       _nd_gfx_clear_clip
+;!     _nd_st7789_cfg_240x240
+;!       _base
+;!     _nd_st7789_init
+;!       _nd_st77xx_begin
+;!         _nd_panel_apply_size
+;!         _st77_init
+;!           _nd_bus_reset_pulse
+;!             _nd_hal_delay_ms
+;!             _nd_hal_gpio_write
+;!           _nd_panel_run_init
+;!             _nd_bus_cmd
+;!             _nd_bus_data_u8
+;!               _madctl_for (ARG)
+;!               _nd_bus_data (ARG)
+;!             _nd_hal_delay_ms
+;!           _st77_set_invert
+;!             _nd_bus_cmd
+;!           _st77_set_rotation
+;!             _madctl_for
+;!             _nd_bus_cmd
+;!             _nd_bus_data_u8
+;!     _nd_text_init
+;!     _nd_text_print
+;!       _nd_text_char
+;!         ___awdiv
+;!         _draw_scaled
+;!           ___awdiv
+;!           _nd_gfx_fill_rect
+;!           _nd_gfx_pixel
+;!             _buf_pixel
+;!             _clipped
+;!             _mark_dirty
+;!             _st77_fill_pixels *
+;!             _st77_set_window *
+;!         _glyph_of
+;!         _nd_text_height
+;!     _nd_text_set_color
+;!     _nd_text_set_cursor
+;!     _nd_text_set_size
+;!
+;!Address spaces:
+;!Name               Size   Autos  Total    Usage
+;!BIGRAM            1535      0       0      0.0%
+;!BITBANK5           256      0       0      0.0%
+;!BANK5              256      0       0      0.0%
+;!BITBANK4           256      0       0      0.0%
+;!BANK4              256      0       0      0.0%
+;!BITBANK3           256      0       0      0.0%
+;!BANK3              256      0       0      0.0%
+;!BITBANK2           256      0       0      0.0%
+;!BANK2              256      0       0      0.0%
+;!BITBANK1           256      0       0      0.0%
+;!BANK1              256     30     144     56.2%
+;!BITBANK0           128      0       0      0.0%
+;!BANK0              128     85     107     83.6%
+;!BITCOMRAM          127      0       0      0.0%
+;!COMRAM             127    125     126     99.2%
+;!BITBIGSFRh         126      0       0      0.0%
+;!BITBIGSFRl           1      0       0      0.0%
+;!STACK                0      0       0      0.0%
+;!DATA                 0      0     377      0.0%
