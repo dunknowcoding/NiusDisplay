@@ -201,17 +201,40 @@ one: get the code right on a bigger part first.
 
 A TM1637 needs no graphics stack — `nd_tm1637.h` includes only `nd_hal.h`.
 
-| Build | CODE | RAM |
-|---|---|---|
-| TM1637, 4 digits, `-DND_TINY=1` | **4,677 B** | 105 B |
+| Flags | CODE |
+|---|---|
+| `-DND_TINY=1` | 4,677 B |
+| `+ -DND_HAL_BUSES=0` | **3,419 B** |
 
-That is 57% of an AT89S52, STC89C52RC or STC15W408AS. Use
-`nd_tm1637_show_i16()` rather than `show_int()`: a 4-digit module cannot
-exceed 9999, and the 32-bit form costs about 1,600 bytes in SDCC runtime
-routines.
+3,419 B is **42% of an 8 KB part**, leaving most of the flash for your
+application. Build a segment project with:
 
-The **AT89C2051 (2 KB)** still does not fit at 4,677 B. Realistically that part
-wants a hand-written routine rather than this library.
+```
+-DND_TINY=1 -DND_HAL_BUSES=0
+```
+
+`ND_HAL_BUSES=0` removes SPI, I2C and parallel from the port HAL — nine of its
+sixteen functions, which a two-wire TM1637 never touches. SDCC links them
+anyway because it eliminates dead code per module, not per function.
+
+Prefer `nd_tm1637_show_i16()` over `show_int()`: a 4-digit module cannot exceed
+9999, and the 32-bit form costs about 1,600 bytes of SDCC runtime.
+
+### The AT89C2051 (2 KB) still does not fit
+
+3,419 B is 1.7x over. The remaining bulk is the TM1637 driver's own nine public
+functions — init, brightness, display on/off, raw write, clear, integer, time,
+and the segment table. A hand-written routine that does exactly one thing is
+around 300 bytes, and that is the honest comparison: the gap is API surface,
+not inefficiency.
+
+Two notes for anyone trying to close it:
+
+- `--model-small` does **not** help. It fails to link — *"could not get 54
+  consecutive bytes in internal RAM"* — because the part has 128 bytes of IRAM
+  and no XRAM at all. `--model-large` with `--stack-auto` is what links.
+- Dropping to `init` + `show_i16` + `brightness` alone would get close to 2 KB,
+  but at that point a purpose-written routine is the better engineering.
 
 ### ⚠️ The graphics path does not fit yet
 

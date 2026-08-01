@@ -98,6 +98,23 @@ nd_u32 nd_hal_millis(void) { return g_ticks; }
 
 /* --- SPI, bit-banged --------------------------------------------------- */
 
+/*
+ * Bus transports.
+ *
+ * SDCC eliminates dead code per MODULE, not per function, so every one of
+ * these is linked even by a sketch that only drives a TM1637 over two GPIOs.
+ * Nine of this file's sixteen functions are bus code a segment display never
+ * touches.
+ *
+ * ND_HAL_BUSES=0 compiles them out. A segment or character display needs only
+ * GPIO and delay, and is the case where the saving matters most.
+ */
+#ifndef ND_HAL_BUSES
+#  define ND_HAL_BUSES 1
+#endif
+
+#if ND_HAL_BUSES
+
 nd_result nd_hal_spi_init(const nd_spi_cfg *cfg)
 {
     if (!cfg) return ND_ERR_PARAM;
@@ -185,3 +202,5 @@ nd_result nd_hal_par_init(const nd_par_cfg *cfg) { (void)cfg; return ND_ERR_UNSU
 void      nd_hal_par_deinit(const nd_par_cfg *cfg) { (void)cfg; }
 nd_result nd_hal_par_write(const nd_par_cfg *cfg, const nd_u8 *data, nd_u32 octets)
 { (void)cfg; (void)data; (void)octets; return ND_ERR_UNSUPPORTED; }
+
+#endif /* ND_HAL_BUSES */
