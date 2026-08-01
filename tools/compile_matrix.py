@@ -431,30 +431,58 @@ def check_core(cfg) -> list[tuple]:
 
 
 def check_fpga(cfg) -> list[tuple]:
+    """Lint every RTL module and RUN every testbench.
+
+    Lint alone would pass a module that is syntactically perfect and
+    functionally wrong -- which is exactly what happened: the SPI master
+    linted clean under -Wall while holding bit 7 on MOSI for all eight bits,
+    so every octet went out as 0x00 or 0xFF. Only simulation found it.
+    """
     f = cfg["fpga"]
     results = []
-    d = WORK / "fpga"
-    write(d / "nd_smoke.v", (
-        "// Minimal lint target: proves the FPGA flow is wired up.\n"
-        "module nd_smoke(input wire clk, input wire rst_n, output reg sck);\n"
-        "  always @(posedge clk or negedge rst_n)\n"
-        "    if (!rst_n) sck <= 1'b0; else sck <= ~sck;\n"
-        "endmodule\n"
-    ))
-    # Both tools MUST be launched through MSYS2's bash with /ucrt64/bin on PATH.
-    #   verilator : its wrapper is a perl script, and Git Bash's perl has no
-    #               Pod::Usage in @INC, so the wrapper aborts at BEGIN.
-    #   iverilog  : links against MSYS2 ucrt64 DLLs; launched bare it dies with
-    #               0xC0000139 STATUS_ENTRYPOINT_NOT_FOUND before running.
-    def msys(script: str):
-        return run([MSYS_BASH, "-lc",
-                    f"export PATH=/ucrt64/bin:$PATH; cd '{d.as_posix()}' && {script}"])
+    d = WORK / "hdl"
+    d.mkdir(parents=True, exist_ok=True)
 
-    ok, out = msys("verilator --lint-only nd_smoke.v")
-    results.append(("fpga/verilator", PASS if ok else FAIL, "--lint-only", "", "" if ok else tail(out)))
+    rtl = sorted((REPO / "hdl" / "rtl").glob("*.v"))
+    tbs = sorted((REPO / "hdl" / "tb").glob("tb_*.v"))
 
-    ok, out = msys("iverilog -o nd_smoke.vvp nd_smoke.v")
-    results.append(("fpga/iverilog", PASS if ok else FAIL, "compile", "", "" if ok else tail(out)))
+    def add(key, status, detail, note=""):
+        results.append((f"fpga/{key}", status, detail, "", note))
+
+    if not rtl:
+        add("rtl", SKIP, "no RTL yet")
+        return results
+
+    # Both tools MUST be launched through MSYS2's bash with /ucrt64/bin on
+    # PATH. verilator's wrapper is a perl script and Git Bash's perl lacks
+    # Pod::Usage; iverilog links against ucrt64 DLLs and dies without them.
+    # A login shell also resets the working directory, hence the explicit cd.
+    bash = f.get("bash", "C:/msys64/usr/bin/bash.exe")
+    repo = str(REPO).replace("\\", "/").replace("G:", "/g").replace("C:", "/c")
+
+    def msys(cmd):
+        return run([bash, "-lc", f"export PATH=/ucrt64/bin:$PATH; cd {repo} || exit 1; {cmd}"])
+
+    for v in rtl:
+        rel = v.relative_to(REPO).as_posix()
+        ok, out = msys(f"verilator --lint-only -Wall {rel}")
+        add(f"lint/{v.stem}", PASS if ok else FAIL, "verilator -Wall",
+            "" if ok else tail(out))
+
+    for tb in tbs:
+        rel = tb.relative_to(REPO).as_posix()
+        srcs = " ".join(x.relative_to(REPO).as_posix() for x in rtl)
+        vvp = f"_work/hdl/{tb.stem}.vvp"
+        ok, out = msys(f"iverilog -g2012 -o {vvp} {rel} {srcs}")
+        if not ok:
+            add(f"sim/{tb.stem}", FAIL, "iverilog", tail(out))
+            continue
+        # vvp writes its VCD to the cwd, so run it from the work directory.
+        ok, out = msys(f"cd _work/hdl && vvp {tb.stem}.vvp")
+        passed = "PASS:" in out and "FAIL" not in out
+        add(f"sim/{tb.stem}", PASS if (ok and passed) else FAIL,
+            "vvp", "" if passed else tail(out))
+
     return results
 
 
