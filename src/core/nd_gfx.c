@@ -258,12 +258,119 @@ void nd_gfx_rect(nd_gfx *g, nd_coord x, nd_coord y,
  * Lines
  * ===================================================================== */
 
+/*
+ * Does this bounding box touch the clip window at all?
+ *
+ * fill_rect has always clipped up front, and the reason given there applies
+ * with far more force to the shape routines: they walk pixel by pixel, so an
+ * off-screen shape costs time proportional to its SIZE rather than nothing.
+ * A line from (-32768,-32768) to (32767,32767) plots 65536 pixels and every
+ * single one is then discarded inside nd_gfx_pixel.
+ *
+ * On a host that is merely wasteful. On an 8051 at roughly one MIPS it is a
+ * visible hang from one bad coordinate -- and a coordinate computed from a
+ * sensor reading is exactly where a bad one comes from. Found when a fuzzer
+ * that drew 40000 wild lines failed to finish in ten minutes.
+ *
+ * Arithmetic is done in long, because nd_coord is 16-bit on the small targets
+ * and x + w overflows silently there -- which would make this check itself the
+ * bug it exists to prevent.
+ */
+static nd_bool box_visible(const nd_gfx *g, long x0, long y0, long x1, long y1)
+{
+    long cx0 = g->clip.x, cy0 = g->clip.y;
+    long cx1 = cx0 + g->clip.w - 1, cy1 = cy0 + g->clip.h - 1;
+
+    if (g->clip.w <= 0 || g->clip.h <= 0) return ND_FALSE;
+    if (x1 < cx0 || x0 > cx1) return ND_FALSE;
+    if (y1 < cy0 || y0 > cy1) return ND_FALSE;
+    return ND_TRUE;
+}
+
+/*
+ * Cohen-Sutherland outcodes, in long so that a 16-bit nd_coord cannot overflow
+ * midway through the arithmetic that exists to keep it in range.
+ */
+#define ND_OC_L 1
+#define ND_OC_R 2
+#define ND_OC_B 4
+#define ND_OC_T 8
+
+static int outcode(const nd_gfx *g, long x, long y)
+{
+    long x1 = (long)g->clip.x + g->clip.w - 1;
+    long y1 = (long)g->clip.y + g->clip.h - 1;
+    int c = 0;
+    if (x < g->clip.x) c |= ND_OC_L; else if (x > x1) c |= ND_OC_R;
+    if (y < g->clip.y) c |= ND_OC_B; else if (y > y1) c |= ND_OC_T;
+    return c;
+}
+
+static nd_bool clip_segment(const nd_gfx *g, nd_coord *px0, nd_coord *py0,
+                            nd_coord *px1, nd_coord *py1)
+{
+    long x0 = *px0, y0 = *py0, x1 = *px1, y1 = *py1;
+    long cxl = g->clip.x, cxr = (long)g->clip.x + g->clip.w - 1;
+    long cyb = g->clip.y, cyt = (long)g->clip.y + g->clip.h - 1;
+    int c0 = outcode(g, x0, y0), c1 = outcode(g, x1, y1);
+    int guard = 0;
+
+    if (g->clip.w <= 0 || g->clip.h <= 0) return ND_FALSE;
+
+    /* Bounded: each pass drives one endpoint onto an edge, so four is the most
+       that can ever be needed. The counter is there so that a rounding
+       surprise cannot turn this into the hang it was written to remove. */
+    while (guard++ < 8) {
+        if (!(c0 | c1)) break;              /* both inside  */
+        if (c0 & c1)   return ND_FALSE;     /* both outside the same edge */
+
+        {
+            int c = c0 ? c0 : c1;
+            long x = 0, y = 0;
+
+            if (c & ND_OC_T)      { x = x0 + (x1 - x0) * (cyt - y0) / (y1 - y0); y = cyt; }
+            else if (c & ND_OC_B) { x = x0 + (x1 - x0) * (cyb - y0) / (y1 - y0); y = cyb; }
+            else if (c & ND_OC_R) { y = y0 + (y1 - y0) * (cxr - x0) / (x1 - x0); x = cxr; }
+            else                  { y = y0 + (y1 - y0) * (cxl - x0) / (x1 - x0); x = cxl; }
+
+            if (c == c0) { x0 = x; y0 = y; c0 = outcode(g, x0, y0); }
+            else         { x1 = x; y1 = y; c1 = outcode(g, x1, y1); }
+        }
+    }
+
+    *px0 = (nd_coord)x0; *py0 = (nd_coord)y0;
+    *px1 = (nd_coord)x1; *py1 = (nd_coord)y1;
+    return ND_TRUE;
+}
+
 void nd_gfx_line(nd_gfx *g, nd_coord x0, nd_coord y0,
                  nd_coord x1, nd_coord y1, nd_color c)
 {
     nd_coord dx, dy, sx, sy, err, e2;
 
     if (!g) return;
+
+    /* Reject before walking. See box_visible. */
+    if (!box_visible(g, ND_MIN((long)x0, (long)x1), ND_MIN((long)y0, (long)y1),
+                        ND_MAX((long)x0, (long)x1), ND_MAX((long)y0, (long)y1)))
+        return;
+
+    /*
+     * Trim the segment to the clip window before stepping it.
+     *
+     * Rejecting off-screen shapes is not enough on its own: a line from
+     * (-32768,-32768) to (32767,32767) DOES cross the window, so it survives
+     * the bounding-box test and then walks 65536 pixels to light up the
+     * handful that are visible. At one MIPS that is most of a second for one
+     * line, from a single coordinate a sketch computed wrongly.
+     *
+     * Clipping the endpoints makes the cost proportional to what is drawn
+     * rather than to what was asked for. The entering endpoint can land at
+     * most one pixel off where an unclipped Bresenham would have put it, which
+     * on these panels is invisible and is the trade every windowing system
+     * makes.
+     */
+    if (!clip_segment(g, &x0, &y0, &x1, &y1)) return;
 
     /* Axis-aligned lines go through fill_rect, which in DIRECT mode is one
        window instead of one per pixel. Worth the special case: UI work is
@@ -307,6 +414,8 @@ void nd_gfx_circle(nd_gfx *g, nd_coord cx, nd_coord cy, nd_coord r, nd_color c)
 
     if (!g || r < 0) return;
     if (r == 0) { nd_gfx_pixel(g, cx, cy, c); return; }
+    if (!box_visible(g, (long)cx - r, (long)cy - r, (long)cx + r, (long)cy + r))
+        return;
 
     while (x <= y) {
         /* Eight-way symmetry: one octant computed, eight plotted. */
@@ -331,6 +440,8 @@ void nd_gfx_fill_circle(nd_gfx *g, nd_coord cx, nd_coord cy, nd_coord r, nd_colo
 
     if (!g || r < 0) return;
     if (r == 0) { nd_gfx_pixel(g, cx, cy, c); return; }
+    if (!box_visible(g, (long)cx - r, (long)cy - r, (long)cx + r, (long)cy + r))
+        return;
 
     while (x <= y) {
         /* Spans rather than pixels, so DIRECT mode issues a handful of window
