@@ -18,4 +18,4 @@ Maturity is composition-specific:
 - only an exact wired panel run may establish `physical`.
 
 Image packaging belongs to NiusBurner. Physical programming, debug, recovery,
-and restoration are delegated to an external programming backend.
+and restoration are delegated to a separate programmer/debugger tool.

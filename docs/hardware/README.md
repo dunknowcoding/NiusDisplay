@@ -15,7 +15,8 @@ Display wiring notes for the parts NiusDisplay targets.
 
 Firmware packaging belongs to
 [NiusBurner](https://github.com/dunknowcoding/NiusBurner). Physical debug,
-programming, recovery, and restoration are delegated to an external programming backend,
+programming, recovery, and restoration are delegated to a separate
+programmer/debugger tool,
 so this display library does not carry a second programmer or USB/debug stack.
 
 ## Status

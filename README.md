@@ -275,7 +275,8 @@ tests/          host unit tests + golden traces
 Toolchains live outside the repository. Set `EMBD_TOOLCHAINS` to your chosen
 toolchain root. Image building and packaging belong to
 [NiusBurner](https://github.com/dunknowcoding/NiusBurner); physical debug,
-programming, recovery, and restoration are delegated to an external programming backend.
+programming, recovery, and restoration are delegated to a separate
+programmer/debugger tool.
 
 A companion simulator, **NiusDispVis**, renders what a physical panel would have shown by
 modelling the *controller* rather than the framebuffer — so driver and model become two
