@@ -9,7 +9,7 @@
 #   make         build demo.hex
 #   make clean
 
-XC8    ?= C:/embd_toolchains/pic/xc8/v3.00/bin/xc8-cc.exe
+XC8    ?= $(EMBD_TOOLCHAINS)/pic/xc8/v3.00/bin/xc8-cc.exe
 MCU    ?= 18F4520
 
 ROOT := ../..

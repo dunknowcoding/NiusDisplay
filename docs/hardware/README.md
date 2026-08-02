@@ -1,20 +1,22 @@
 # Hardware guides
 
-Programming and wiring for the parts NiusDisplay is developed against.
+Display wiring notes for the parts NiusDisplay targets.
 
 | Guide | Covers |
 |---|---|
-| [programming-8051.md](programming-8051.md) | AT89S52, AT89C2051, STC89C52RC, STC15W408AS |
-| [programming-pic.md](programming-pic.md) | PIC12F675, PIC16F877A via PICkit 3 |
 | [boards.md](boards.md) | Dev boards with displays attached, and their pin traps |
 
 ## Tools in this repository
 
 | Tool | Purpose |
 |---|---|
-| [`tools/at89c2051_prog/`](../../tools/at89c2051_prog/) | Nano-hosted 12 V parallel programmer for the AT89C2051 |
 | [`tools/compile_matrix.py`](../../tools/compile_matrix.py) | Builds the library on every installed toolchain |
 | [`tools/gen_font5x7.py`](../../tools/gen_font5x7.py) | Regenerates the built-in font |
+
+Firmware packaging belongs to
+[NiusBurner](https://github.com/dunknowcoding/NiusBurner). Physical debug,
+programming, recovery, and restoration are delegated to an external programming backend,
+so this display library does not carry a second programmer or USB/debug stack.
 
 ## Status
 

@@ -11,7 +11,7 @@
 #   make        compile all objects
 #   make clean
 
-CL   ?= C:/embd_toolchains/c2000/25.11.1.LTS/ti-cgt-c2000_25.11.1.LTS
+CL   ?= $(EMBD_TOOLCHAINS)/c2000/25.11.1.LTS/ti-cgt-c2000_25.11.1.LTS
 CC   := $(CL)/bin/cl2000.exe
 
 ROOT := ../..

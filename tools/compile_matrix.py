@@ -4,9 +4,9 @@
 This is the honest measure of the word "universal": a target counts as
 supported only when it appears here with a PASS. Run it from the repo root:
 
-    conda run -n embedded python tools/compile_matrix.py            # everything ready
-    conda run -n embedded python tools/compile_matrix.py --group arduino
-    conda run -n embedded python tools/compile_matrix.py --sketch examples/st7789_hello_basic
+    python tools/compile_matrix.py                                  # everything ready
+    python tools/compile_matrix.py --group arduino
+    python tools/compile_matrix.py --sketch examples/st7789_hello_basic
 
 Toolchains marked "blocked" in tools/toolchains.json are reported as SKIP
 with their reason, never silently omitted.
@@ -31,7 +31,7 @@ LOCK = None
 RUN_ID = f"r{os.getpid()}"
 CFG = REPO / "tools" / "toolchains.json"
 WORK = REPO / "_work" / "matrix"
-MSYS_BASH = "C:/msys64/usr/bin/bash.exe"
+MSYS_BASH = os.environ.get("MSYS_BASH", "bash")
 
 PASS, FAIL, SKIP = "PASS", "FAIL", "SKIP"
 
@@ -184,7 +184,24 @@ def release_lock():
 
 
 def load_cfg() -> dict:
-    return json.loads(CFG.read_text(encoding="utf-8"))
+    def expand(value):
+        if isinstance(value, str):
+            return os.path.expandvars(value)
+        if isinstance(value, list):
+            return [expand(item) for item in value]
+        if isinstance(value, dict):
+            return {key: expand(item) for key, item in value.items()}
+        return value
+
+    return expand(json.loads(CFG.read_text(encoding="utf-8")))
+
+
+def cxx_command(command: str) -> str:
+    if command.endswith("gcc.exe"):
+        return command[:-7] + "g++.exe"
+    if command.endswith("gcc"):
+        return command[:-3] + "g++"
+    return command
 
 
 def run(cmd, cwd=None, timeout=900):
@@ -306,7 +323,7 @@ def check_bare(cfg) -> list[tuple]:
 
         elif key in ("msp430_gcc", "riscv_gcc"):
             root = Path(spec["root"])
-            gpp = str(root / spec["cmd"]).replace("gcc.exe", "g++.exe")
+            gpp = cxx_command(str(root / spec["cmd"]))
             extra = ["-mmcu=msp430f5529"] if key == "msp430_gcc" else ["-march=rv32imac", "-mabi=ilp32"]
             ok, out = run([gpp, "-c", "-ffreestanding", "-fno-exceptions", "-fno-rtti",
                            *extra, str(cpp), "-o", str(d / f"{key}.o")], cwd=d)
@@ -331,7 +348,7 @@ def check_bare(cfg) -> list[tuple]:
             add(key, PASS if ok else FAIL, label, "" if ok else tail(out))
 
         elif key == "arm_gcc":
-            gpp = spec["cmd"].replace("gcc.exe", "g++.exe")
+            gpp = cxx_command(spec["cmd"])
             ok, out = run([gpp, "-c", "-mcpu=cortex-m4", "-mthumb", "-ffreestanding",
                            "-fno-exceptions", "-fno-rtti", str(cpp),
                            "-o", str(d / "arm.o")], cwd=d)
@@ -501,7 +518,7 @@ def check_fpga(cfg) -> list[tuple]:
     # PATH. verilator's wrapper is a perl script and Git Bash's perl lacks
     # Pod::Usage; iverilog links against ucrt64 DLLs and dies without them.
     # A login shell also resets the working directory, hence the explicit cd.
-    bash = f.get("bash", "C:/msys64/usr/bin/bash.exe")
+    bash = f.get("bash", MSYS_BASH)
     repo = str(REPO).replace("\\", "/").replace("G:", "/g").replace("C:", "/c")
 
     def msys(cmd):
@@ -579,7 +596,7 @@ def check_host(cfg) -> list[tuple]:
     h = cfg["host"]
     d = WORK / "host"
     cpp = write(d / "smoke.cpp", SMOKE_CPP)
-    gpp = h["gcc"]["cmd"].replace("gcc.exe", "g++.exe")
+    gpp = h["gcc"].get("cxx", cxx_command(h["gcc"]["cmd"]))
     ok, out = run([gpp, "-std=c++17", "-Wall", str(cpp), "-o", str(d / "smoke.exe")])
     return [("host/gcc", PASS if ok else FAIL, "g++ -std=c++17", "", "" if ok else tail(out))]
 

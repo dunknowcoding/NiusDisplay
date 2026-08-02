@@ -179,7 +179,7 @@ Makefiles list sources by hand.
 Run the matrix yourself — it is the definition of "universal" used here:
 
 ```bash
-conda run -n embedded python tools/compile_matrix.py
+python tools/compile_matrix.py
 ```
 
 **Arduino — 17 compile‑verified:** `avr_uno` · `avr_mega` · `avr_1284` · `esp32` ·
@@ -270,16 +270,20 @@ tests/          host unit tests + golden traces
 
 | Guide | Covers |
 |---|---|
-| [docs/hardware/programming-8051.md](docs/hardware/programming-8051.md) | AT89S52, AT89C2051, STC89C52RC, STC15W408AS |
-| [docs/hardware/programming-pic.md](docs/hardware/programming-pic.md) | PIC12F675, PIC16F877A, PICkit 3 |
 | [docs/hardware/boards.md](docs/hardware/boards.md) | Boards with displays attached, and their pin traps |
 
-Toolchains live in `C:\embd_toolchains\`, never inside the repository.
-See [tools/install_toolchains.md](tools/install_toolchains.md) for reproducible setup.
+Toolchains live outside the repository. Set `EMBD_TOOLCHAINS` to your chosen
+toolchain root. Image building and packaging belong to
+[NiusBurner](https://github.com/dunknowcoding/NiusBurner); physical debug,
+programming, recovery, and restoration are delegated to an external programming backend.
 
 A companion simulator, **NiusDispVis**, renders what a physical panel would have shown by
 modelling the *controller* rather than the framebuffer — so driver and model become two
 independent readings of the same datasheet.
+
+NiusDisplay is also a `nobro-display` ecosystem member. The bounded integration
+and honest maturity boundary are documented in
+[docs/NOBRO_RTOS.md](docs/NOBRO_RTOS.md).
 
 ---
 

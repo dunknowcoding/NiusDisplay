@@ -33,7 +33,11 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-IAR="${1:-C:/Program Files (x86)/IAR Systems/Embedded Workbench 8.0/8051}"
+IAR="${1:-${IAR_8051_ROOT:-}}"
+if [ -z "$IAR" ]; then
+  echo "error: pass the IAR 8051 root or set IAR_8051_ROOT" >&2
+  exit 2
+fi
 
 if [ ! -x "$IAR/bin/icc8051.exe" ]; then
   echo "error: icc8051.exe not found under $IAR" >&2

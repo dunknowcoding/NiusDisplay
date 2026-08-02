@@ -11,7 +11,7 @@
 #   make size   report flash and RAM
 #   make clean
 
-TOOLCHAIN ?= C:/embd_toolchains/msp430/msp430-gcc-9.3.1.11_win64
+TOOLCHAIN ?= $(EMBD_TOOLCHAINS)/msp430/msp430-gcc-9.3.1.11_win64
 CC        := $(TOOLCHAIN)/bin/msp430-elf-gcc
 SIZE      := $(TOOLCHAIN)/bin/msp430-elf-size
 MCU       ?= msp430f5529
@@ -21,7 +21,7 @@ MCU       ?= msp430f5529
 # directory", which reads as a broken install rather than a missing second
 # download. Get msp430-gcc-support-files from TI and unpack it beside the
 # toolchain.
-SUPPORT ?= C:/embd_toolchains/msp430/msp430-gcc-support-files
+SUPPORT ?= $(EMBD_TOOLCHAINS)/msp430/msp430-gcc-support-files
 
 ROOT := ../..
 SRC  := $(ROOT)/src

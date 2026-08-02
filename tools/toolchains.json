@@ -5,25 +5,25 @@
     "'status' is honest: 'ready' means a smoke build has actually passed,",
     "'blocked' means the toolchain is not usable yet and why."
   ],
-  "toolchain_root": "C:/embd_toolchains",
+  "toolchain_root": "${EMBD_TOOLCHAINS}",
   "host": {
     "gcc": {
       "status": "ready",
-      "cmd": "C:/msys64/ucrt64/bin/gcc.exe",
+      "cmd": "gcc",
+      "cxx": "g++",
       "note": "Host builds for unit tests and NiusDispVis."
     },
     "msys2_bash": {
       "status": "ready",
-      "cmd": "C:/msys64/usr/bin/bash.exe",
+      "cmd": "bash",
       "note": "Use for Verilator. Git Bash perl lacks Pod::Usage and breaks the verilator wrapper."
     },
-    "conda_env": {
-      "status": "ready",
-      "name": "embedded",
-      "python": "3.12.13",
+    "python": {
+      "status": "required",
+      "minimum": "3.10",
       "packages": [
-        "pillow 12.3.0",
-        "numpy 2.5.1",
+        "pillow",
+        "numpy",
         "pyyaml",
         "jinja2",
         "pytest"
@@ -131,8 +131,8 @@
     "iar_8051": {
       "status": "ready",
       "tier": 2,
-      "cmd": "C:/Program Files (x86)/IAR Systems/Embedded Workbench 8.0/8051/bin/icc8051.exe",
-      "inc": "C:/Program Files (x86)/IAR Systems/Embedded Workbench 8.0/8051/inc",
+      "cmd": "${IAR_8051_ROOT}/bin/icc8051.exe",
+      "inc": "${IAR_8051_ROOT}/inc",
       "version": "10.20.1.5333",
       "cxx": true,
       "cxx_flag": "--eec++",
@@ -142,7 +142,7 @@
     "c2000": {
       "status": "ready",
       "tier": 2,
-      "root": "C:/embd_toolchains/c2000/25.11.1.LTS/ti-cgt-c2000_25.11.1.LTS",
+      "root": "${EMBD_TOOLCHAINS}/c2000/25.11.1.LTS/ti-cgt-c2000_25.11.1.LTS",
       "cmd": "bin/cl2000.exe",
       "version": "25.11.1.LTS",
       "cxx": true,
@@ -152,17 +152,17 @@
     "msp430_gcc": {
       "status": "ready",
       "tier": 3,
-      "root": "C:/embd_toolchains/msp430/msp430-gcc-9.3.1.11_win64",
+      "root": "${EMBD_TOOLCHAINS}/msp430/msp430-gcc-9.3.1.11_win64",
       "cmd": "bin/msp430-elf-gcc.exe",
       "version": "9.3.1",
       "cxx": true,
       "note": "Device headers and linker scripts ship SEPARATELY from the compiler. Without msp430-gcc-support-files a device build fails at 'msp430.h: No such file or directory', which reads as a broken install rather than a missing second download.",
-      "support_files": "C:/embd_toolchains/msp430/msp430-gcc-support-files"
+      "support_files": "${EMBD_TOOLCHAINS}/msp430/msp430-gcc-support-files"
     },
     "riscv_gcc": {
       "status": "ready",
       "tier": 2,
-      "root": "C:/embd_toolchains/riscv/xpack-riscv-none-elf-gcc-15.2.0-1",
+      "root": "${EMBD_TOOLCHAINS}/riscv/xpack-riscv-none-elf-gcc-15.2.0-1",
       "cmd": "bin/riscv-none-elf-gcc.exe",
       "version": "15.2.0",
       "cxx": true,
@@ -171,13 +171,13 @@
     "arm_gcc": {
       "status": "ready",
       "tier": 3,
-      "cmd": "C:/msys64/ucrt64/bin/arm-none-eabi-gcc.exe",
+      "cmd": "arm-none-eabi-gcc",
       "cxx": true
     },
     "xc8": {
       "status": "ready",
       "tier": 3,
-      "root": "C:/embd_toolchains/pic/xc8/v3.00",
+      "root": "${EMBD_TOOLCHAINS}/pic/xc8/v3.00",
       "cmd": "bin/xc8-cc.exe",
       "version": "V3.00",
       "cxx": false,
@@ -191,7 +191,7 @@
     "xc16": {
       "status": "ready",
       "tier": 3,
-      "root": "C:/embd_toolchains/pic/xc16/v2.10",
+      "root": "${EMBD_TOOLCHAINS}/pic/xc16/v2.10",
       "cmd": "bin/xc16-gcc.exe",
       "version": "v2.10",
       "cxx": false,
@@ -203,7 +203,7 @@
     "xc32": {
       "status": "ready",
       "tier": 3,
-      "root": "C:/embd_toolchains/pic/xc32/v6.00",
+      "root": "${EMBD_TOOLCHAINS}/pic/xc32/v6.00",
       "cmd": "bin/xc32-gcc.exe",
       "version": "v6.00 (GCC 13.2.1)",
       "cxx": true,
@@ -218,18 +218,18 @@
       "status": "ready",
       "version": "5.048",
       "cmd": "verilator",
-      "invoke": "C:/msys64/usr/bin/bash.exe -lc 'export PATH=/ucrt64/bin:$PATH; verilator ...'",
+      "invoke": "bash -lc 'verilator ...'",
       "note": "MUST run under MSYS2 bash - Git Bash perl lacks Pod::Usage."
     },
     "iverilog": {
       "status": "ready",
       "version": "13.0",
-      "cmd": "C:/msys64/ucrt64/bin/iverilog.exe"
+      "cmd": "iverilog"
     },
     "gtkwave": {
       "status": "ready",
       "version": "3.3.127",
-      "cmd": "C:/msys64/ucrt64/bin/gtkwave.exe"
+      "cmd": "gtkwave"
     }
   }
 }
