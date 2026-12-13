@@ -310,3 +310,20 @@ labels VCC, GND, DIN (MOSI), CLK (SCK), CS, DC, RST and BL. Follow the labels on
 the PCB, not cable colours. Use the default hardware SPI pins on STM32duino.
 Run `waveshare_183_rev2` and check all four edges, RGB order and inversion.
 This is a source-verified profile, pending a panel test.
+
+### Waveshare 1.47inch LCD Module
+
+Select `ND_MOD_WAVESHARE_1IN47` for the [172 × 320 ST7789V3 module](https://www.waveshare.com/wiki/1.47inch_LCD_Module).
+The [vendor demo](https://files.waveshare.com/upload/8/8d/LCD_Module_code.zip)
+uses a 34-column origin in portrait and a 34-row origin in landscape
+(`Arduino/LCD_1inch47/LCD_Driver.cpp`). The 170 × 320 profile uses 35.
+
+Check the [connector schematic](https://files.waveshare.com/upload/c/c5/1.47inch_LCD_Module_SchDoc.pdf)
+and the labels on your board. Match VCC and logic levels. DIN and CLK use
+hardware SPI MOSI and SCK. The sketch arguments select host CS, DC and RST.
+Check BL separately. Do not infer the connector order from cable colours.
+
+The `waveshare_147` example cycles four rotations. Check the entire white
+border and the red, green and blue markers at the top left, top right and
+bottom left respectively. Geometry is tested in software. Initialization,
+colour and backlight still need confirmation on the exact carrier.

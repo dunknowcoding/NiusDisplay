@@ -94,6 +94,7 @@ typedef enum {
     ND_MOD_ST7920_128X64,         /* "12864B"; GDRAM folds, CS active HIGH */
 
     ND_MOD_WAVESHARE_1IN83_REV2,  /* ST7789P, 240x284. Rev1 uses NV3030B. */
+    ND_MOD_WAVESHARE_1IN47,       /* ST7789V3, 172x320, column 34. */
     ND_MODULE_COUNT
 } nd_module_id;
 

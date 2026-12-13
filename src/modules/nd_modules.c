@@ -156,6 +156,9 @@ static ND_ROM nd_module_info MODULES[] = {
      * See LCD_1.83_Code_Rev2, Pico LCD_1in83_SetWindows and ESP32 LCD_SetCursor.
      * Append new IDs to preserve the existing public numeric values. */
     { ND_CTRL_ST7789, 240, 284, 240, 320, 0, 0, ND_TRUE, ND_ORDER_RGB, ND_FMT_RGB565, 0 },
+    /* Waveshare LCD_1inch47/LCD_Driver.cpp, LCD_SetCursor and MADCTL.
+     * 34 hidden columns on each side. The 1.9 inch panel uses 35. */
+    { ND_CTRL_ST7789, 172, 320, 240, 320, 34, 0, ND_TRUE, ND_ORDER_RGB, ND_FMT_RGB565, 0 },
 };
 
 #if ND_MODULE_NAMES
@@ -183,6 +186,7 @@ static const char *const MODULE_NAMES[] = {
     "SSD1306 0.42in 72x40 (col offset 28)",
     "ST7920 128x64 (12864B graphic LCD)",
     "Waveshare 1.83 Rev2 ST7789P 240x284",
+    "Waveshare 1.47 ST7789V3 172x320",
 };
 #endif
 

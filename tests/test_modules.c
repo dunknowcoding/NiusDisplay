@@ -98,6 +98,24 @@ ND_TEST(st7789_variants_share_memory_but_differ_in_window)
     ND_ASSERT_EQ(c.col_start, 35);
 }
 
+ND_TEST(waveshare_147_rotated_window)
+{
+    nd_panel panel;
+    nd_u8 r;
+    nd_coord col, row;
+    memset(&panel, 0, sizeof panel);
+    ND_ASSERT_EQ(nd_module_controller(ND_MOD_WAVESHARE_1IN47), ND_CTRL_ST7789);
+    ND_ASSERT_EQ(nd_module_config(ND_MOD_WAVESHARE_1IN47, &panel.cfg), ND_OK);
+    ND_ASSERT_EQ(panel.cfg.width, 172);
+    ND_ASSERT_EQ(panel.cfg.height, 320);
+    for (r = 0; r < 4; ++r) {
+        panel.rotation = r;
+        nd_panel_offsets(&panel, &col, &row);
+        ND_ASSERT_EQ(col, (r & 1) ? 0 : 34);
+        ND_ASSERT_EQ(row, (r & 1) ? 34 : 0);
+    }
+}
+
 ND_TEST(waveshare_183_rev2_portrait_origin)
 {
     nd_panel_cfg cfg;
@@ -206,6 +224,7 @@ static const nd_test_case CASES[] = {
     ND_CASE(every_id_has_an_entry),
     ND_CASE(the_visible_window_always_fits_inside_controller_memory),
     ND_CASE(unknown_ids_are_rejected_rather_than_defaulted),
+    ND_CASE(waveshare_147_rotated_window),
     ND_CASE(waveshare_183_rev2_portrait_origin),
     ND_CASE(st7789_variants_share_memory_but_differ_in_window),
     ND_CASE(st7735_tabs_are_distinct_entries),
