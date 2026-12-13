@@ -306,6 +306,18 @@ static int outcode(const nd_gfx *g, long x, long y)
     return c;
 }
 
+/* With 16-bit endpoints and an edge between them, each magnitude is at
+ * most 65535. The product fits nd_u32 and the quotient fits signed long.
+ * Restore the sign after dividing to retain truncation toward zero. */
+static long clip_mul_div(long delta, long offset, long span)
+{
+    nd_u32 a = (nd_u32)(delta < 0 ? -delta : delta);
+    nd_u32 b = (nd_u32)(offset < 0 ? -offset : offset);
+    nd_u32 d = (nd_u32)(span < 0 ? -span : span);
+    long q = (long)((a * b) / d);
+    return ((delta < 0) ^ (offset < 0) ^ (span < 0)) ? -q : q;
+}
+
 static nd_bool clip_segment(const nd_gfx *g, nd_coord *px0, nd_coord *py0,
                             nd_coord *px1, nd_coord *py1)
 {
@@ -328,10 +340,10 @@ static nd_bool clip_segment(const nd_gfx *g, nd_coord *px0, nd_coord *py0,
             int c = c0 ? c0 : c1;
             long x = 0, y = 0;
 
-            if (c & ND_OC_T)      { x = x0 + (x1 - x0) * (cyt - y0) / (y1 - y0); y = cyt; }
-            else if (c & ND_OC_B) { x = x0 + (x1 - x0) * (cyb - y0) / (y1 - y0); y = cyb; }
-            else if (c & ND_OC_R) { y = y0 + (y1 - y0) * (cxr - x0) / (x1 - x0); x = cxr; }
-            else                  { y = y0 + (y1 - y0) * (cxl - x0) / (x1 - x0); x = cxl; }
+            if (c & ND_OC_T)      { x = x0 + clip_mul_div(x1 - x0, cyt - y0, y1 - y0); y = cyt; }
+            else if (c & ND_OC_B) { x = x0 + clip_mul_div(x1 - x0, cyb - y0, y1 - y0); y = cyb; }
+            else if (c & ND_OC_R) { y = y0 + clip_mul_div(y1 - y0, cxr - x0, x1 - x0); x = cxr; }
+            else                  { y = y0 + clip_mul_div(y1 - y0, cxl - x0, x1 - x0); x = cxl; }
 
             if (c == c0) { x0 = x; y0 = y; c0 = outcode(g, x0, y0); }
             else         { x1 = x; y1 = y; c1 = outcode(g, x1, y1); }

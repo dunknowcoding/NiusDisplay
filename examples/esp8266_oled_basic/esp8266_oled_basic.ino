@@ -8,12 +8,12 @@
  * defaults. Wire.begin() with no arguments uses D1/GPIO5 for SCL and D2/GPIO4
  * for SDA, and on this board the OLED is wired to
  *
- *     SDA = D6 = GPIO14
- *     SCL = D5 = GPIO12
+ *     SDA = GPIO14
+ *     SCL = GPIO12
  *
  * so the default initialisation finds nothing at all. The screen stays black,
- * begin() reports failure if you check it, and there is no other symptom. It
- * is printed on the silkscreen next to the display for exactly this reason.
+ * begin() reports failure if you check it, and there is no other symptom. Use
+ * GPIO numbers: some integrated OLED boards use different D labels.
  *
  * Board:  Tools -> Board -> NodeMCU 1.0 (ESP-12E Module)
  * Panel:  SSD1306 128x64, I2C address 0x3C
@@ -22,9 +22,9 @@
 #include <Wire.h>
 #include <NiusDisplay.h>
 
-// From the board's own silkscreen. Not the NodeMCU defaults.
-#define OLED_SDA 14   // D6
-#define OLED_SCL 12   // D5
+// Integrated OLED wiring for this board variant; not the NodeMCU defaults.
+#define OLED_SDA 14
+#define OLED_SCL 12
 
 NiusOLED oled(ND_MOD_SSD1306_128X64_0IN96, 0x3C);
 
@@ -39,7 +39,7 @@ void setup() {
 
   if (!oled.begin()) {
     Serial.println(F("OLED not found."));
-    Serial.println(F("Check SDA=GPIO14 (D6) and SCL=GPIO12 (D5), and that the"));
+    Serial.println(F("Check SDA=GPIO14 and SCL=GPIO12, and that the"));
     Serial.println(F("address is 0x3C - a few of these boards use 0x3D."));
     while (1) delay(1000);
   }
@@ -49,8 +49,8 @@ void setup() {
   oled.setCursor(0, 0);
   oled.println(F("Hello World!"));
   oled.println(F("IM ESP8266 OLED!"));
-  oled.println(F("D5=GPIO12=SCL"));
-  oled.println(F("D6=GPIO14=SDA"));
+  oled.println(F("SCL=GPIO12"));
+  oled.println(F("SDA=GPIO14"));
 
   // Mono panels have no random access, so nothing appears until flush().
   oled.flush();

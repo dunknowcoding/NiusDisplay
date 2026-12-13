@@ -173,6 +173,23 @@ ND_TEST(horizontal_and_vertical_lines_are_inclusive)
     ND_ASSERT_EQ(px(8, 6), BLACK565);
 }
 
+ND_TEST(extreme_diagonal_is_clipped_in_both_directions)
+{
+    int reverse;
+    nd_coord x, y;
+
+    for (reverse = 0; reverse < 2; ++reverse) {
+        nd_coord a = (nd_coord)(reverse ? 32767 : -32768L);
+        nd_coord b = (nd_coord)(reverse ? -32768L : 32767);
+        setup_full();
+        nd_gfx_set_clip(&gfx, 4, 4, 8, 8);
+        nd_gfx_line(&gfx, a, a, b, b, ND_RED);
+        for (y = 0; y < H; ++y)
+            for (x = 0; x < W; ++x)
+                ND_ASSERT_EQ(px(x, y), x == y && x >= 4 && x <= 11 ? RED565 : BLACK565);
+    }
+}
+
 ND_TEST(diagonal_line_hits_both_endpoints)
 {
     setup_full();
@@ -431,6 +448,7 @@ static const nd_test_case CASES[] = {
     ND_CASE(rect_outline_is_hollow),
     ND_CASE(horizontal_and_vertical_lines_are_inclusive),
     ND_CASE(diagonal_line_hits_both_endpoints),
+    ND_CASE(extreme_diagonal_is_clipped_in_both_directions),
     ND_CASE(circle_is_symmetric),
     ND_CASE(filled_circle_is_solid),
     ND_CASE(round_rect_radius_is_clamped),
