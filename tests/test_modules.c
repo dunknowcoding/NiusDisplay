@@ -98,6 +98,17 @@ ND_TEST(st7789_variants_share_memory_but_differ_in_window)
     ND_ASSERT_EQ(c.col_start, 35);
 }
 
+ND_TEST(waveshare_183_rev2_portrait_origin)
+{
+    nd_panel_cfg cfg;
+    ND_ASSERT_EQ(nd_module_config(ND_MOD_WAVESHARE_1IN83_REV2, &cfg), ND_OK);
+    ND_ASSERT_EQ(cfg.width, 240);
+    ND_ASSERT_EQ(cfg.height, 284);
+    ND_ASSERT_EQ(cfg.row_start, 0);
+    ND_ASSERT_EQ(cfg.col_start, 0);
+    ND_ASSERT_EQ(nd_module_controller(ND_MOD_WAVESHARE_1IN83_REV2), ND_CTRL_ST7789);
+}
+
 ND_TEST(st7735_tabs_are_distinct_entries)
 {
     /*
@@ -195,6 +206,7 @@ static const nd_test_case CASES[] = {
     ND_CASE(every_id_has_an_entry),
     ND_CASE(the_visible_window_always_fits_inside_controller_memory),
     ND_CASE(unknown_ids_are_rejected_rather_than_defaulted),
+    ND_CASE(waveshare_183_rev2_portrait_origin),
     ND_CASE(st7789_variants_share_memory_but_differ_in_window),
     ND_CASE(st7735_tabs_are_distinct_entries),
     ND_CASE(sh1106_is_not_an_ssd1306),

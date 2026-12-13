@@ -297,3 +297,16 @@ no code was taken from any of them.
 <div align="center">
 <sub>Built by <b>dunknowcoding</b> · <a href="https://www.youtube.com/@NiusRobotLab">NiusRobotLab</a></sub>
 </div>
+
+### Waveshare 1.83 inch LCD Module, Rev2 only
+
+Check the revision before connecting. The [product page](https://www.waveshare.com/wiki/1.83inch_LCD_Module)
+lists **NV3030B 240×280** for Rev1 and **ST7789P 240×284** for Rev2.
+Only Rev2 uses `ND_MOD_WAVESHARE_1IN83_REV2`. It has a different portrait
+origin from the 1.69 inch ST7789V2 board. The profile follows the
+[vendor Rev2 examples](https://files.waveshare.com/wiki/1.83inch-LCD-Module/LCD_1.83_Code_Rev2.zip).
+The [connector schematic](https://files.waveshare.com/wiki/1.83inch-LCD-Module/1.83inch_LCD_Module-Sch.pdf)
+labels VCC, GND, DIN (MOSI), CLK (SCK), CS, DC, RST and BL. Follow the labels on
+the PCB, not cable colours. Use the default hardware SPI pins on STM32duino.
+Run `waveshare_183_rev2` and check all four edges, RGB order and inversion.
+This is a source-verified profile, pending a panel test.

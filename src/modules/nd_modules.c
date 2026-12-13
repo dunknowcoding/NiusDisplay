@@ -152,6 +152,10 @@ static ND_ROM nd_module_info MODULES[] = {
      * other panel in this table.
      */
     { ND_CTRL_ST7920, 128, 64, 128, 64, 0, 0, ND_FALSE, ND_ORDER_RGB, ND_FMT_MONO, 0 },
+    /* Waveshare 1.83 inch Rev2: 240x284, portrait CASET/RASET origin 0,0.
+     * See LCD_1.83_Code_Rev2, Pico LCD_1in83_SetWindows and ESP32 LCD_SetCursor.
+     * Append new IDs to preserve the existing public numeric values. */
+    { ND_CTRL_ST7789, 240, 284, 240, 320, 0, 0, ND_TRUE, ND_ORDER_RGB, ND_FMT_RGB565, 0 },
 };
 
 #if ND_MODULE_NAMES
@@ -178,6 +182,7 @@ static const char *const MODULE_NAMES[] = {
     "PCD8544 84x48 (Nokia 5110)",
     "SSD1306 0.42in 72x40 (col offset 28)",
     "ST7920 128x64 (12864B graphic LCD)",
+    "Waveshare 1.83 Rev2 ST7789P 240x284",
 };
 #endif
 

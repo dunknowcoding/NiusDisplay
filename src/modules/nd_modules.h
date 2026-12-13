@@ -93,6 +93,7 @@ typedef enum {
     ND_MOD_SSD1306_72X40_0IN42,   /* 0.42in; col offset 28 inside 128x64  */
     ND_MOD_ST7920_128X64,         /* "12864B"; GDRAM folds, CS active HIGH */
 
+    ND_MOD_WAVESHARE_1IN83_REV2,  /* ST7789P, 240x284. Rev1 uses NV3030B. */
     ND_MODULE_COUNT
 } nd_module_id;
 
