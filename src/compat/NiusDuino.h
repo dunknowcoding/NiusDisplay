@@ -90,7 +90,12 @@ extern "C" {
 #define constrain(x, lo, hi) ((x) < (lo) ? (lo) : ((x) > (hi) ? (hi) : (x)))
 
 #ifndef ND_ENABLE_MAP
-#  define ND_ENABLE_MAP (!ND_TINY)
+/* Arduino cores already supply map(). Keep the fallback for standalone C. */
+#  if defined(ARDUINO)
+#    define ND_ENABLE_MAP 0
+#  else
+#    define ND_ENABLE_MAP (!ND_TINY)
+#  endif
 #endif
 
 #if ND_ENABLE_MAP
