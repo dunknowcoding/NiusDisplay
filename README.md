@@ -238,7 +238,7 @@ one of three honest labels, and they are not interchangeable:
 | Label | Means |
 |---|---|
 | `compile-verified` | builds cleanly on that real toolchain |
-| `simulation-verified` | the emitted byte stream matches a datasheet‑derived golden trace **and** the rendered frame was inspected in [NiusDispVis](../NiusDispVis) |
+| `simulation-verified` | the emitted byte stream matches a datasheet‑derived golden trace **and** the rendered frame was inspected in NiusDispVis |
 | `hardware-verified` | ran on a physical panel |
 
 Simulation validates a **driver against a datasheet**. It cannot validate a datasheet
@@ -278,9 +278,13 @@ toolchain root. Image building and packaging belong to
 programming, recovery, and restoration are delegated to a separate
 programmer/debugger tool.
 
-A companion simulator, **NiusDispVis**, renders what a physical panel would have shown by
-modelling the *controller* rather than the framebuffer — so driver and model become two
-independent readings of the same datasheet.
+For a local check, run `python3 tools/compile_matrix.py --group tests`
+from the repository root with a C compiler installed. The [host tests](tests/)
+exercise drawing and trace contracts. A passing run does not establish
+panel timing, colors or controller wiring.
+
+NiusDispVis is a separate companion simulator. It is not included in this
+repository and the host tests do not require it.
 
 NiusDisplay is also a `nobro-display` ecosystem member. The bounded integration
 and honest maturity boundary are documented in
